@@ -20,6 +20,30 @@
         <span class="f-right">
           <span>点击列头筛选 · 结果 <b>{{ filteredRows.length }}</b> 人</span>
           <i class="sep"></i>
+          <el-popover placement="bottom-end" :width="272" trigger="click" popper-class="ins-colset-pop">
+            <template #reference>
+              <button class="chip">列设置</button>
+            </template>
+            <div class="colset">
+              <div class="colset-head">
+                <span class="colset-tip">勾选显示 · 按住 ⋮⋮ 拖动调顺序</span>
+                <button class="colset-reset" @click="resetCols">恢复默认</button>
+              </div>
+              <div class="colset-list">
+                <div v-for="(c, i) in allCols" :key="c.k" class="colset-row"
+                  :class="{ 'colset-dragging': dragColIndex === i }"
+                  draggable="true"
+                  @dragstart="onColDragStart(i, $event)"
+                  @dragover.prevent
+                  @drop.prevent="onColDrop(i)"
+                  @dragend="onColDragEnd">
+                  <span class="colset-grip" title="拖动排序">⋮⋮</span>
+                  <el-checkbox v-model="colVisible[c.k]" @change="persistCols">{{ c.t }}</el-checkbox>
+                </div>
+              </div>
+            </div>
+          </el-popover>
+          <i class="sep"></i>
           <button class="chip" @click="clearAll">清除全部筛选</button>
         </span>
       </div>
@@ -27,8 +51,9 @@
       <div class="tbl-wrap">
         <table class="grid">
           <colgroup>
-            <col class="c-idx"><col class="c-no"><col class="c-name"><col class="c-sex"><col class="c-age">
-            <col><col class="c-pkg"><col class="c-price"><col><col class="c-clinic"><col class="c-op">
+            <col class="c-idx">
+            <col v-for="c in cols" :key="'col-' + c.k" :class="c.cls">
+            <col class="c-op">
           </colgroup>
           <thead>
             <tr>
@@ -38,7 +63,7 @@
                   <span style="margin-left:2px">序号</span>
                 </div>
               </th>
-              <th v-for="c in COLS" :key="c.k" :class="[c.cls, { on: hasFilter(c.k) }]">
+              <th v-for="c in cols" :key="c.k" :class="[c.cls, { on: hasFilter(c.k) }]">
                 <el-popover
                   v-model:visible="fpop[c.k]" trigger="click" :width="230" placement="bottom-start"
                   popper-class="ins-fpop" @show="onPopShow(c)">
@@ -74,20 +99,28 @@
                     <span>{{ (page - 1) * size + i + 1 }}</span>
                   </div>
                 </td>
-                <td class="c-no">{{ r.no }}</td>
-                <td class="c-name">
-                  <span class="name-cell">{{ r.name }}
-                    <span v-if="r.vip" class="tag vip">VIP</span>
-                    <span v-if="r.contract" class="tag ent">单位</span>
-                  </span>
+                <td v-for="c in cols" :key="'d-' + c.k" :class="[c.cls, { unpaid: c.k === 'total' && r.total === 0 }]">
+                  <template v-if="c.k === 'name'">
+                    <span class="name-cell">{{ r.name }}
+                      <span v-if="r.vip" class="tag vip">VIP</span>
+                      <span v-if="r.contract" class="tag ent">单位</span>
+                    </span>
+                  </template>
+                  <template v-else-if="c.k === 'age'">{{ r.age === '—' ? '—' : r.age + '岁' }}</template>
+                  <template v-else-if="c.k === 'total'">{{ money(r.total) }}</template>
+                  <template v-else-if="c.k === 'originalPrice'">{{ money(r.originalPrice) }}</template>
+                  <template v-else-if="c.k === 'pkgName'"><span :title="r.pkgName">{{ r.pkgName }}</span></template>
+                  <template v-else-if="c.k === 'contract'">
+                    <span v-if="r.contract" :title="r.contract">{{ r.contract }}</span><span v-else class="muted">—</span>
+                  </template>
+                  <template v-else-if="isDateCol(c.k)">
+                    <span v-if="r[c.k]">{{ r[c.k] }}</span><span v-else class="muted">—</span>
+                  </template>
+                  <template v-else>
+                    <span v-if="r[c.k] !== undefined && r[c.k] !== null && r[c.k] !== ''" :title="String(r[c.k])">{{ r[c.k] }}</span>
+                    <span v-else class="muted">—</span>
+                  </template>
                 </td>
-                <td class="c-sex">{{ r.sex }}</td>
-                <td class="c-age">{{ r.age }}岁</td>
-                <td><span :title="r.contract">{{ r.contract || '' }}</span><span v-if="!r.contract" class="muted">—</span></td>
-                <td class="c-pkg"><span :title="r.pkgName">{{ r.pkgName }}</span></td>
-                <td class="c-price" :class="{ unpaid: r.total === 0 }">{{ money(r.total) }}</td>
-                <td><span v-if="r.remark">{{ r.remark }}</span><span v-else class="muted">—</span></td>
-                <td class="c-clinic"><span v-if="r.clinicNo">{{ r.clinicNo }}</span><span v-else class="muted">—</span></td>
                 <td class="c-op">
                   <div class="op-in" @click.stop>
                     <button class="btn sm danger" @click="onDel(r)">删除</button>
@@ -98,7 +131,7 @@
               </tr>
 
               <tr v-if="open[r.id]" class="exp-row">
-                <td colspan="11">
+                <td :colspan="cols.length + 2">
                   <div class="exp-inner">
                     <!-- 组合项目 -->
                     <div class="mini">
@@ -115,16 +148,16 @@
                         <table>
                           <thead>
                             <tr>
-                              <th style="width:38px">序号</th><th>组合项目名称</th><th style="width:96px">科室</th>
-                              <th style="width:74px" class="ta-r">原价</th><th style="width:54px">折扣</th>
-                              <th style="width:78px" class="ta-r">折后</th><th style="width:68px">项目状态</th>
-                              <th style="width:72px">结算状态</th><th style="width:72px">付费状态</th>
+                              <th class="c-idx">序号</th><th class="c-name">组合项目名称</th><th>科室</th>
+                              <th class="ta-r">原价</th><th>折扣</th>
+                              <th class="ta-r">折后</th><th>项目状态</th>
+                              <th>结算状态</th><th>付费状态</th>
                             </tr>
                           </thead>
                           <tbody>
                             <tr v-for="it in r.items" :key="it.idx">
                               <td class="muted">{{ it.idx }}</td>
-                              <td>{{ it.name }}</td>
+                              <td class="c-name">{{ it.name }}</td>
                               <td>{{ it.dept }}</td>
                               <td class="num">{{ money(it.origin) }}</td>
                               <td>{{ (it.disc / 100).toFixed(2) }}</td>
@@ -191,7 +224,7 @@
                 </td>
               </tr>
             </template>
-            <tr v-if="!pageRows.length"><td colspan="11" class="empty" style="padding:36px">没有符合条件的登记记录</td></tr>
+            <tr v-if="!pageRows.length"><td :colspan="cols.length + 2" class="empty" style="padding:36px">没有符合条件的登记记录</td></tr>
           </tbody>
         </table>
       </div>
@@ -914,6 +947,18 @@ async function loadRows() {
         total: Number(r.total || 0),
         remark: r.remark || '',
         clinicNo: r.clinicNo || '',
+        // 五个日期列 + 人员信息补充字段（后端 /admin/v2/inspect/page 已返回）
+        regDate: r.regDate || '',
+        examDate: r.examDate || '',
+        chiefDate: r.chiefDate || '',
+        auditDate: r.auditDate || '',
+        reportPrintDate: r.reportPrintDate || '',
+        statusText: r.statusText || '',
+        archiveNo: r.archiveNo || '',
+        idCard: r.idCard || '',
+        phone: r.phone || '',
+        originalPrice: Number(r.originalPrice || 0),
+        operator: r.operator || '',
         vip: !!r.vip,
         settled: r.settled || '未结算',
         paid: r.paidState || '未付费',
@@ -948,8 +993,80 @@ const COLS = [
   { k: 'pkgName', t: '套餐名称', cls: 'c-pkg', type: 'auto' },
   { k: 'total', t: '总价', cls: 'c-price', type: 'auto' },
   { k: 'remark', t: '备注', cls: '', type: 'text' },
-  { k: 'clinicNo', t: '门诊号', cls: 'c-clinic', type: 'text' }
+  { k: 'clinicNo', t: '门诊号', cls: 'c-clinic', type: 'text' },
+  // 五个日期列：登记 / 体检 / 总检 / 审核 / 报告打印
+  { k: 'regDate', t: '登记日期', cls: 'c-date', type: 'text' },
+  { k: 'examDate', t: '体检日期', cls: 'c-date', type: 'text' },
+  { k: 'chiefDate', t: '总检日期', cls: 'c-date', type: 'text' },
+  { k: 'auditDate', t: '审核日期', cls: 'c-date', type: 'text' },
+  { k: 'reportPrintDate', t: '报告打印日期', cls: 'c-date', type: 'text' },
+  // 人员信息表其余字段：默认隐藏，可在「列设置」里勾出来
+  { k: 'statusText', t: '人员状态', cls: '', type: 'auto', hidden: true },
+  { k: 'archiveNo', t: '档案号', cls: '', type: 'auto', hidden: true },
+  { k: 'idCard', t: '身份证号', cls: '', type: 'text', hidden: true },
+  { k: 'phone', t: '手机号', cls: '', type: 'auto', hidden: true },
+  { k: 'originalPrice', t: '原价', cls: 'c-price', type: 'auto', hidden: true },
+  { k: 'operator', t: '登记人', cls: '', type: 'auto', hidden: true }
 ]
+const DATE_KEYS = ['regDate', 'examDate', 'chiefDate', 'auditDate', 'reportPrintDate']
+const isDateCol = (k) => DATE_KEYS.includes(k)
+
+/* ---------- 列设置：勾选显示 + 拖动排序，本地持久化 ---------- */
+const COLS_STORE = 'hms-cols-inspect-1'
+const colOrder = ref(COLS.map((c) => c.k))
+const colVisible = reactive({})
+COLS.forEach((c) => { colVisible[c.k] = !c.hidden })
+const dragColIndex = ref(-1)
+/** 列设置面板里展示的全部列（按保存的顺序，含已隐藏的） */
+const allCols = computed(() => {
+  const map = new Map(COLS.map((c) => [c.k, c]))
+  const out = []
+  colOrder.value.forEach((k) => { const c = map.get(k); if (c) { out.push(c); map.delete(k) } })
+  map.forEach((c) => out.push(c))
+  return out
+})
+/** 表格实际渲染的列（可见 + 已排序） */
+const cols = computed(() => allCols.value.filter((c) => colVisible[c.k]))
+function persistCols() {
+  const visible = {}
+  COLS.forEach((c) => { visible[c.k] = !!colVisible[c.k] })
+  localStorage.setItem(COLS_STORE, JSON.stringify({ visible, order: colOrder.value.slice() }))
+}
+function onColDragStart(i, e) {
+  dragColIndex.value = i
+  if (e?.dataTransfer) {
+    e.dataTransfer.effectAllowed = 'move'
+    try { e.dataTransfer.setData('text/plain', String(i)) } catch (err) { /* 忽略 */ }
+  }
+}
+function onColDrop(i) {
+  const from = dragColIndex.value
+  dragColIndex.value = -1
+  if (from < 0 || from === i) return
+  const list = allCols.value.map((c) => c.k)
+  const [moved] = list.splice(from, 1)
+  list.splice(i, 0, moved)
+  colOrder.value = list
+  persistCols()
+}
+function onColDragEnd() { dragColIndex.value = -1 }
+function resetCols() {
+  colOrder.value = COLS.map((c) => c.k)
+  COLS.forEach((c) => { colVisible[c.k] = !c.hidden })
+  persistCols()
+}
+onMounted(() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(COLS_STORE) || '{}')
+    if (saved && saved.visible) {
+      Object.keys(saved.visible).forEach((k) => { if (k in colVisible) colVisible[k] = !!saved.visible[k] })
+    }
+    if (Array.isArray(saved?.order)) {
+      const known = new Set(COLS.map((c) => c.k))
+      colOrder.value = saved.order.filter((k) => known.has(k))
+    }
+  } catch (e) { /* 忽略损坏的本地配置 */ }
+})
 const MAX_SELECT = 5
 const filters = reactive({})
 const fpop = reactive({})
@@ -1978,8 +2095,12 @@ table.grid thead th.on .caret { opacity: .9; color: var(--pri); }
 .mbtn.solid:hover { background: #1765d0; }
 .mbtn.gray { border-color: var(--bd); background: #fff; color: var(--txt2); }
 .mini-scroll { max-height: 161px; overflow: auto; }
+/* 表格按内容自适应：除序号固定窄列外不写死列宽，名称列吃掉剩余宽度并按需换行 */
 .mini table { width: 100%; border-collapse: collapse; font-size: 11.5px; table-layout: auto; }
-.mini th, .mini td { padding: 0 6px; border-bottom: 1px solid #f6f8fb; text-align: left; white-space: nowrap; height: 27px; }
+.mini th, .mini td { padding: 0 8px; border-bottom: 1px solid #f6f8fb; text-align: left; white-space: nowrap; height: 27px; }
+.mini th.c-idx { width: 40px; }
+.mini th.c-name { width: 100%; white-space: normal; }
+.mini td.c-name { white-space: normal; word-break: break-word; }
 .mini thead th { background: #fcfdfe; color: var(--txt3); font-weight: 500; font-size: 10.5px; height: 26px; }
 .mini tbody tr:last-child td { border-bottom: 0; }
 .mini tbody tr:hover { background: #f8fbff; }
@@ -2109,20 +2230,22 @@ table.grid thead th.on .caret { opacity: .9; color: var(--pri); }
 .fld { position: relative; min-height: 38px; background: #fff; border: 1px solid var(--bd); border-radius: 7px; transition: border-color .14s, box-shadow .14s; }
 .fld:hover { border-color: #c7d4e6; }
 .fld:focus-within { border-color: var(--pri); box-shadow: 0 0 0 2px rgba(26, 115, 232, .12); }
-.fld > label { position: absolute; top: 4px; right: 8px; font-size: 10.5px; line-height: 13px; color: var(--txt3); white-space: nowrap; pointer-events: none; z-index: 1; }
+/* 标签固定在输入框上边框线上（不占框内空间，绝不遮住框里的值） */
+.fld > label { position: absolute; top: 0; left: 10px; right: auto; transform: translateY(-50%); padding: 0 4px; background: #fff; font-size: 10.5px; line-height: 13px; color: var(--txt3); white-space: nowrap; pointer-events: none; z-index: 2; }
 .fld > label.req::before { content: '*'; color: var(--red); margin-right: 2px; }
-.fld.has-btn > label { right: auto; left: 8px; }
-.fld input, .fld select { width: 100%; height: 38px; border: 0; outline: none; background: transparent; padding: 18px 8px 3px; font-size: 12.5px; font-family: inherit; color: var(--txt); }
+.fld.has-btn > label { right: auto; left: 10px; }
+.fld:focus-within > label { color: var(--pri); }
+.fld input, .fld select { width: 100%; height: 38px; border: 0; outline: none; background: transparent; padding: 0 8px; font-size: 12.5px; font-family: inherit; color: var(--txt); }
 .fld select { appearance: none; padding-right: 20px; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f959e' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 7px center/10px; }
 .fld input::placeholder { color: #aeb6c2; }
 .fld.w2 { grid-column: span 2; }
-.grp { display: flex; align-items: center; height: 38px; padding: 17px 0 4px; }
-.grp input { flex: 1; min-width: 0; height: 20px; padding: 0 8px; }
-.grp .add { flex: none; height: 22px; border: 0; border-left: 1px solid var(--bd-light); background: #f7faff; color: var(--pri); font-size: 11.5px; font-family: inherit; padding: 0 9px; cursor: pointer; white-space: nowrap; }
+.grp { display: flex; align-items: center; height: 38px; padding: 0; }
+.grp input { flex: 1; min-width: 0; height: 38px; padding: 0 8px; }
+.grp .add { flex: none; height: 24px; border: 0; border-left: 1px solid var(--bd-light); background: #f7faff; color: var(--pri); font-size: 11.5px; font-family: inherit; padding: 0 9px; cursor: pointer; white-space: nowrap; }
 .grp .add:hover { background: var(--pri-soft); }
-.age-grp { display: flex; gap: 7px; padding: 18px 8px 5px; }
+.age-grp { display: flex; gap: 7px; padding: 5px 8px; }
 .age-p { flex: 1; display: flex; align-items: center; border: 1px solid var(--bd); border-radius: 5px; overflow: hidden; }
-.age-p input { height: 19px; padding: 0 6px; }
+.age-p input { height: 24px; padding: 0 6px; }
 .age-p .u { flex: none; padding-right: 6px; font-size: 11px; color: var(--txt3); }
 
 /* 读卡卡 */
@@ -2389,6 +2512,26 @@ table.grid thead th.on .caret { opacity: .9; color: var(--pri); }
 :deep(.el-drawer.ltr.open) { transform: translateX(0) !important; }
 :deep(.el-overlay.is-drawer) { z-index: 3000; }
 :deep(.el-drawer) { box-shadow: -8px 0 30px rgba(15, 34, 66, .12); }
+
+/* 日期列（登记/体检/总检/审核/报告打印） */
+.c-date { width: 96px; color: var(--txt2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 列设置面板：勾选显示 + 拖动排序 */
+.colset { padding: 2px 2px 0; }
+.colset-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 8px;
+  border-bottom: 1px solid #eef1f6; margin-bottom: 6px; }
+.colset-tip { font-size: 11.5px; color: #8a93a0; }
+.colset-reset { border: 0; background: none; padding: 0; font-size: 12px; color: var(--pri); cursor: pointer; }
+.colset-reset:hover { text-decoration: underline; }
+.colset-list { max-height: 340px; overflow: auto; }
+.colset-row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; background: #fff;
+  border: 1px solid transparent; }
+.colset-row:hover { background: #f5f8ff; }
+.colset-row.colset-dragging { opacity: .5; border-color: var(--pri); background: #eef4ff; }
+.colset-grip { flex: none; font-size: 12px; line-height: 1; color: #b6bdc8; cursor: grab; letter-spacing: -1px; user-select: none; }
+.colset-grip:active { cursor: grabbing; }
+.colset-row :deep(.el-checkbox) { flex: 1; min-width: 0; height: 24px; }
+.colset-row :deep(.el-checkbox__label) { font-size: 12.5px; color: var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
 
 

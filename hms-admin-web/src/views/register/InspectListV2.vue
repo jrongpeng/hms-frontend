@@ -165,16 +165,16 @@
                         <table>
                           <thead>
                             <tr>
-                              <th style="width:38px">序号</th><th>组合项目名称</th><th style="width:96px">科室</th>
-                              <th style="width:74px" class="ta-r">原价</th><th style="width:54px">折扣</th>
-                              <th style="width:78px" class="ta-r">折后</th><th style="width:68px">项目状态</th>
-                              <th style="width:72px">结算状态</th><th style="width:72px">付费状态</th>
+                              <th class="c-idx">序号</th><th class="c-name">组合项目名称</th><th>科室</th>
+                              <th class="ta-r">原价</th><th>折扣</th>
+                              <th class="ta-r">折后</th><th>项目状态</th>
+                              <th>结算状态</th><th>付费状态</th>
                             </tr>
                           </thead>
                           <tbody>
                             <tr v-for="it in r.items" :key="it.idx">
                               <td class="muted">{{ it.idx }}</td>
-                              <td>{{ it.name }}</td>
+                              <td class="c-name">{{ it.name }}</td>
                               <td>{{ it.dept }}</td>
                               <td class="num">{{ money(it.origin) }}</td>
                               <td>{{ (it.disc / 100).toFixed(2) }}</td>
@@ -1697,8 +1697,12 @@ table.grid thead th.on .caret { opacity: .9; color: var(--pri); }
 .mbtn.solid:hover { background: #1765d0; }
 .mbtn.gray { border-color: var(--bd); background: #fff; color: var(--txt2); }
 .mini-scroll { max-height: 161px; overflow: auto; }
+/* 表格按内容自适应：除序号固定窄列外不写死列宽，名称列吃掉剩余宽度并按需换行 */
 .mini table { width: 100%; border-collapse: collapse; font-size: 11.5px; table-layout: auto; }
-.mini th, .mini td { padding: 0 6px; border-bottom: 1px solid #f6f8fb; text-align: left; white-space: nowrap; height: 27px; }
+.mini th, .mini td { padding: 0 8px; border-bottom: 1px solid #f6f8fb; text-align: left; white-space: nowrap; height: 27px; }
+.mini th.c-idx { width: 40px; }
+.mini th.c-name { width: 100%; white-space: normal; }
+.mini td.c-name { white-space: normal; word-break: break-word; }
 .mini thead th { background: #fcfdfe; color: var(--txt3); font-weight: 500; font-size: 10.5px; height: 26px; }
 .mini tbody tr:last-child td { border-bottom: 0; }
 .mini tbody tr:hover { background: #f8fbff; }
@@ -1798,20 +1802,22 @@ table.grid thead th.on .caret { opacity: .9; color: var(--pri); }
 .fld { position: relative; min-height: 38px; background: #fff; border: 1px solid var(--bd); border-radius: 7px; transition: border-color .14s, box-shadow .14s; }
 .fld:hover { border-color: #c7d4e6; }
 .fld:focus-within { border-color: var(--pri); box-shadow: 0 0 0 2px rgba(26, 115, 232, .12); }
-.fld > label { position: absolute; top: 4px; right: 8px; font-size: 10.5px; line-height: 13px; color: var(--txt3); white-space: nowrap; pointer-events: none; z-index: 1; }
+/* 标签固定在输入框上边框线上（不占框内空间，绝不遮住框里的值） */
+.fld > label { position: absolute; top: 0; left: 10px; right: auto; transform: translateY(-50%); padding: 0 4px; background: #fff; font-size: 10.5px; line-height: 13px; color: var(--txt3); white-space: nowrap; pointer-events: none; z-index: 2; }
 .fld > label.req::before { content: '*'; color: var(--red); margin-right: 2px; }
-.fld.has-btn > label { right: auto; left: 8px; }
-.fld input, .fld select { width: 100%; height: 38px; border: 0; outline: none; background: transparent; padding: 18px 8px 3px; font-size: 12.5px; font-family: inherit; color: var(--txt); }
+.fld.has-btn > label { right: auto; left: 10px; }
+.fld:focus-within > label { color: var(--pri); }
+.fld input, .fld select { width: 100%; height: 38px; border: 0; outline: none; background: transparent; padding: 0 8px; font-size: 12.5px; font-family: inherit; color: var(--txt); }
 .fld select { appearance: none; padding-right: 20px; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f959e' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 7px center/10px; }
 .fld input::placeholder { color: #aeb6c2; }
 .fld.w2 { grid-column: span 2; }
-.grp { display: flex; align-items: center; height: 38px; padding: 17px 0 4px; }
-.grp input { flex: 1; min-width: 0; height: 20px; padding: 0 8px; }
-.grp .add { flex: none; height: 22px; border: 0; border-left: 1px solid var(--bd-light); background: #f7faff; color: var(--pri); font-size: 11.5px; font-family: inherit; padding: 0 9px; cursor: pointer; white-space: nowrap; }
+.grp { display: flex; align-items: center; height: 38px; padding: 0; }
+.grp input { flex: 1; min-width: 0; height: 38px; padding: 0 8px; }
+.grp .add { flex: none; height: 24px; border: 0; border-left: 1px solid var(--bd-light); background: #f7faff; color: var(--pri); font-size: 11.5px; font-family: inherit; padding: 0 9px; cursor: pointer; white-space: nowrap; }
 .grp .add:hover { background: var(--pri-soft); }
-.age-grp { display: flex; gap: 7px; padding: 18px 8px 5px; }
+.age-grp { display: flex; gap: 7px; padding: 5px 8px; }
 .age-p { flex: 1; display: flex; align-items: center; border: 1px solid var(--bd); border-radius: 5px; overflow: hidden; }
-.age-p input { height: 19px; padding: 0 6px; }
+.age-p input { height: 24px; padding: 0 6px; }
 .age-p .u { flex: none; padding-right: 6px; font-size: 11px; color: var(--txt3); }
 
 /* 读卡卡 */

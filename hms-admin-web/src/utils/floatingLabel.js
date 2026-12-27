@@ -235,6 +235,9 @@ function nativeLabelOf(input) {
 
 function nativeSkip(input) {
   if (input.closest('.el-input, .el-textarea, .el-select, .el-date-editor, .el-input-number, .el-cascader')) return true
+  // .fld 是「自己带边框 + 自己画标签」的自定义字段盒（标签压在上边框线上），
+  // 不能再被全局浮动标签接管：那会把框内标签换成 nff-lb 画到输入行上、盖住框里的值
+  if (input.closest('.fld')) return true
   if (input.closest('td, th, .el-table, .el-pagination, .column-filter')) return true
   const type = (input.getAttribute('type') || 'text').toLowerCase()
   if (NATIVE_SKIP_TYPE.has(type)) return true
