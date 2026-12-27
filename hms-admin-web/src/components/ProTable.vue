@@ -15,16 +15,29 @@
       <div class="toolbar-right">
         <!-- 页面自定义工具按钮（如打印/预览），排在「列设置 / 导出」左侧 -->
         <slot name="toolbar-extra" />
-        <el-dropdown trigger="click">
-          <el-button :icon="Setting">列设置</el-button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item v-for="c in columns" :key="c.prop">
-                <el-checkbox v-model="visibleCols[c.prop]" @change="persistCols">{{ c.label }}</el-checkbox>
-              </el-dropdown-item>
-            </el-dropdown-menu>
+        <el-popover placement="bottom-end" :width="272" trigger="click" popper-class="colset-pop">
+          <template #reference>
+            <el-button :icon="Setting">列设置</el-button>
           </template>
-        </el-dropdown>
+          <div class="colset">
+            <div class="colset-head">
+              <span class="colset-tip">勾选显示 · 按住 ⋮⋮ 拖动调顺序</span>
+              <button class="colset-reset" @click="resetCols">恢复默认</button>
+            </div>
+            <div class="colset-list">
+              <div v-for="(c, i) in orderedColumns" :key="c.prop" class="colset-row"
+                :class="{ 'colset-dragging': dragColIndex === i }"
+                draggable="true"
+                @dragstart="onColDragStart(i, $event)"
+                @dragover.prevent="onColDragOver(i, $event)"
+                @drop.prevent="onColDrop(i, $event)"
+                @dragend="onColDragEnd">
+                <span class="colset-grip" title="拖动排序">⋮⋮</span>
+                <el-checkbox v-model="visibleCols[c.prop]" @change="persistCols">{{ c.label }}</el-checkbox>
+              </div>
+            </div>
+          </div>
+        </el-popover>
         <el-button :icon="Download" @click="$emit('export')">导出</el-button>
       </div>
     </div>
@@ -37,7 +50,7 @@
       <el-table-column v-if="expandable" type="expand" width="46">
         <template #default="scope"><slot name="expand" :row="scope.row" /></template>
       </el-table-column>
-      <template v-for="c in columns" :key="c.prop">
+      <template v-for="c in orderedColumns" :key="c.prop">
         <el-table-column v-if="visibleCols[c.prop]" :prop="c.prop" :label="c.label"
           :width="c.width" :min-width="c.minWidth || 110">
           <!-- V2.0：双击列头弹出筛选框；clickFilter 模式下单击列名弹出；排序按钮与筛选入口分离 -->
@@ -203,7 +216,54 @@ function keyOfRow(row) {
   return String(v ?? row.__key ?? '')
 }
 const visibleCols = reactive({})
-props.columns.forEach((c) => { visibleCols[c.prop] = true })
+props.columns.forEach((c) => { visibleCols[c.prop] = !c.defaultHidden })
+
+/** 列顺序：默认取 columns 声明顺序；在「列设置」里拖动后持久化到 localStorage */
+const colOrder = ref(props.columns.map((c) => c.prop))
+const dragColIndex = ref(-1)
+/** 按保存的顺序排列表格列；本地记录里没有的列（后续新增的）按声明位置插回原处 */
+const orderedColumns = computed(() => {
+  const map = new Map(props.columns.map((c) => [c.prop, c]))
+  const out = []
+  colOrder.value.forEach((p) => {
+    const c = map.get(p)
+    if (c) { out.push(c); map.delete(p) }
+  })
+  map.forEach((c, p) => {
+    const declaredAt = props.columns.findIndex((x) => x.prop === p)
+    let insertAt = out.length
+    for (let i = declaredAt + 1; i < props.columns.length; i++) {
+      const at = out.findIndex((o) => o.prop === props.columns[i].prop)
+      if (at >= 0) { insertAt = at; break }
+    }
+    out.splice(insertAt, 0, c)
+  })
+  return out
+})
+function onColDragStart(i, e) {
+  dragColIndex.value = i
+  if (e?.dataTransfer) {
+    e.dataTransfer.effectAllowed = 'move'
+    try { e.dataTransfer.setData('text/plain', String(i)) } catch (err) { /* 部分浏览器限制，忽略 */ }
+  }
+}
+function onColDrop(i) {
+  const from = dragColIndex.value
+  dragColIndex.value = -1
+  if (from < 0 || from === i) return
+  const list = colOrder.value.slice()
+  const [moved] = list.splice(from, 1)
+  list.splice(i, 0, moved)
+  colOrder.value = list
+  persistCols()
+}
+function onColDragEnd() { dragColIndex.value = -1 }
+/** 恢复默认：显示全部列 + 回到声明顺序 */
+function resetCols() {
+  colOrder.value = props.columns.map((c) => c.prop)
+  props.columns.forEach((c) => { visibleCols[c.prop] = true })
+  persistCols()
+}
 
 /** V2.0 列头筛选状态 */
 const columnFilters = reactive({})
@@ -408,12 +468,24 @@ function display(row, c) {
   if (c.formatter) return c.formatter(row, c, v)
   return v ?? '-'
 }
-function persistCols() { localStorage.setItem(props.storageKey, JSON.stringify(visibleCols)) }
+function persistCols() {
+  localStorage.setItem(props.storageKey, JSON.stringify({ visible: { ...visibleCols }, order: colOrder.value.slice() }))
+}
 
 onMounted(async () => {
   try {
     const saved = JSON.parse(localStorage.getItem(props.storageKey) || '{}')
-    Object.keys(saved).forEach((k) => { if (k in visibleCols) visibleCols[k] = saved[k] })
+    if (saved && typeof saved === 'object' && saved.visible) {
+      // 新格式：{ visible: {...}, order: [...] }
+      Object.keys(saved.visible).forEach((k) => { if (k in visibleCols) visibleCols[k] = saved.visible[k] })
+      if (Array.isArray(saved.order)) {
+        const known = new Set(props.columns.map((c) => c.prop))
+        colOrder.value = saved.order.filter((p) => known.has(p))
+      }
+    } else {
+      // 兼容旧格式：{ prop: true/false }
+      Object.keys(saved || {}).forEach((k) => { if (k in visibleCols && typeof saved[k] === 'boolean') visibleCols[k] = saved[k] })
+    }
   } catch (e) { /* 忽略损坏的本地配置 */ }
   document.addEventListener('click', onDocClick)
   document.addEventListener('mouseover', onDocMouseOver)
@@ -635,5 +707,21 @@ defineExpose({ load, rows, query, selected, columnFilters, clearAllFilters, togg
 .cf-check-label { line-height:1.4; }
 .cf-foot { display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
 /* 加载失败空态：给出原因 + 重新加载按钮，不再只显示「暂无数据」 */
+/* 列设置面板：勾选显示 + 拖动排序 */
+.colset { padding:2px 2px 0; }
+.colset-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 2px 8px;
+  border-bottom:1px solid #eef1f6; margin-bottom:6px; }
+.colset-tip { font-size:11.5px; color:#8a93a0; }
+.colset-reset { border:0; background:none; padding:0; font-size:12px; color:#1668dc; cursor:pointer; }
+.colset-reset:hover { text-decoration:underline; }
+.colset-list { max-height:340px; overflow:auto; }
+.colset-row { display:flex; align-items:center; gap:8px; padding:4px 6px; border-radius:6px; background:#fff;
+  border:1px solid transparent; cursor:default; }
+.colset-row:hover { background:#f5f8ff; }
+.colset-row.colset-dragging { opacity:.5; border-color:#1668dc; background:#eef4ff; }
+.colset-grip { flex:none; font-size:12px; line-height:1; color:#b6bdc8; cursor:grab; letter-spacing:-1px; user-select:none; }
+.colset-grip:active { cursor:grabbing; }
+.colset-row :deep(.el-checkbox) { flex:1; min-width:0; height:24px; }
+.colset-row :deep(.el-checkbox__label) { font-size:12.5px; color:#374151; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .empty-retry { margin-top:10px; }
 </style>

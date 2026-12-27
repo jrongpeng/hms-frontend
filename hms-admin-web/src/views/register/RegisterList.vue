@@ -291,7 +291,20 @@ const columns = [
   { prop: 'totalPrice', label: '总价', width: 96, minWidth: 96, align: 'right', filterType: 'range' },
   { prop: 'remark', label: '备注', width: 54, minWidth: 54 },
   { prop: 'outpatientNo', label: '门诊号', width: 76, minWidth: 76 },
-  { prop: 'checkinTime', label: '登记时间', width: 120, minWidth: 120, search: true, searchType: 'daterange' }
+  // 五个日期列：登记 / 体检 / 总检 / 审核 / 报告打印
+  { prop: 'regDate', label: '登记日期', width: 106, minWidth: 106, search: true, searchType: 'daterange' },
+  { prop: 'examDate', label: '体检日期', width: 106, minWidth: 106, search: true, searchType: 'daterange' },
+  { prop: 'chiefDate', label: '总检日期', width: 106, minWidth: 106, search: true, searchType: 'daterange' },
+  { prop: 'auditDate', label: '审核日期', width: 106, minWidth: 106, search: true, searchType: 'daterange' },
+  { prop: 'reportPrintDate', label: '报告打印日期', width: 118, minWidth: 118, search: true, searchType: 'daterange' },
+  // 人员信息表其余字段：默认隐藏，可在「列设置」里勾出来
+  { prop: 'statusText', label: '人员状态', width: 100, minWidth: 100, defaultHidden: true },
+  { prop: 'archiveNo', label: '档案号', width: 104, minWidth: 104, defaultHidden: true },
+  { prop: 'idCard', label: '身份证号', width: 176, minWidth: 176, defaultHidden: true },
+  { prop: 'phone', label: '手机号', width: 118, minWidth: 118, defaultHidden: true },
+  { prop: 'originalPrice', label: '原价', width: 96, minWidth: 96, align: 'right', defaultHidden: true },
+  { prop: 'operator', label: '登记人', width: 92, minWidth: 92, defaultHidden: true },
+  { prop: 'checkinTime', label: '登记时间', width: 120, minWidth: 120, search: true, searchType: 'daterange', defaultHidden: true }
 ]
 
 /* ---------- 顶部统计 ---------- */
