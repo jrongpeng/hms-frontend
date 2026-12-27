@@ -1,0 +1,25 @@
+/* 报告模板样式：与 Web 后台、团体端 rs-* 类名与配色完全一致，三端预览统一。
+   小程序不支持 table 标签，使用 flex 行模拟表格，视觉保持一致。 */
+.rs-sheet { background:#fff; color:#1f2937; padding:32rpx 36rpx; font-size:26rpx; line-height:1.7; }
+.rs-header { text-align:center; border-bottom:4rpx solid #1668dc; padding-bottom:24rpx; margin-bottom:28rpx; }
+.rs-org { font-size:30rpx; font-weight:600; letter-spacing:2rpx; }
+.rs-title { font-size:46rpx; font-weight:700; letter-spacing:8rpx; margin-top:8rpx; }
+.rs-sub { font-size:20rpx; color:#6b7280; letter-spacing:2rpx; margin-top:6rpx; }
+.rs-info { display:flex; flex-wrap:wrap; margin-bottom:30rpx; }
+.rs-info-item { width:50%; box-sizing:border-box; font-size:24rpx; padding:4rpx 0; }
+.rs-info-item:nth-child(odd) { padding-right:16rpx; }
+.rs-label { display:inline-block; color:#6b7280; margin-right:12rpx; min-width:110rpx; }
+.rs-section { margin-bottom:30rpx; }
+.rs-section-title { font-size:28rpx; font-weight:700; border-left:6rpx solid #1668dc; padding-left:16rpx; margin-bottom:16rpx; }
+.rs-table { border:1rpx solid #e5e9f0; }
+.rs-tr { display:flex; border-bottom:1rpx solid #e5e9f0; }
+.rs-tr:last-child { border-bottom:none; }
+.rs-th { background:#f4f7fb; font-weight:600; }
+.rs-td { flex:1; min-width:0; padding:12rpx 10rpx; font-size:23rpx; border-right:1rpx solid #e5e9f0; word-break:break-all; }
+.rs-td:last-child { border-right:none; }
+.rs-value { font-weight:600; }
+.rs-abnormal { background:#fff7f6; }
+.rs-abnormal .rs-value { color:#d93026; font-weight:700; }
+.rs-abnormal .rs-td:last-child { color:#d93026; font-weight:700; }
+.rs-text { padding:18rpx 20rpx; background:#f9fafb; border:1rpx solid #e5e9f0; border-radius:8rpx; font-size:25rpx; white-space:pre-wrap; }
+.rs-footer { display:flex; justify-content:space-between; border-top:1rpx dashed #d1d5db; padding-top:22rpx; color:#6b7280; font-size:21rpx; margin-top:36rpx; }

@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>单位登记 · 建档向导（重设计 v4）</title>
+<style>
+:root{
+  --bg:#f6f4ef; --paper:#fff; --ink:#232a26; --ink2:#41504a; --sub:#75837c;
+  --line:#e6e1d7; --line2:#f0ece4;
+  --green:#2f5d50; --green2:#3d7a66; --green-soft:#eaf2ee; --green-line:#cfe2d9;
+  --clay:#b5713a; --clay-soft:#fbf1e5; --red:#b4443a; --red-soft:#fbeceb;
+  --r:9px; --shadow:0 1px 2px rgba(40,45,38,.05);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#d4cec2;border-radius:9px;border:2px solid transparent;background-clip:content-box}
+a{color:var(--green);text-decoration:none}
+
+/* ---------- 顶栏 ---------- */
+.top{height:54px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 22px;position:sticky;top:0;z-index:30}
+.logo{display:flex;align-items:center;gap:9px;font-weight:650}
+.logo i{width:26px;height:26px;border-radius:6px;background:var(--green);color:#f7f4ec;display:grid;place-items:center;font-size:12px;font-style:normal;font-weight:700}
+.logo small{font-size:10.5px;color:var(--sub);font-weight:400;letter-spacing:1.2px}
+.nav{display:flex;gap:2px;margin-left:12px}
+.nav a{padding:6px 11px;border-radius:6px;font-size:12.5px;color:var(--ink2)}
+.nav a:hover{background:#f5f2ec}
+.nav a.on{color:var(--green);font-weight:600;background:var(--green-soft)}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:12px;color:var(--sub)}
+.who b{width:25px;height:25px;border-radius:50%;background:#eee9df;color:var(--ink2);display:inline-grid;place-items:center;font-size:11px;margin-right:6px;vertical-align:-8px}
+
+.main{max-width:1480px;margin:0 auto;padding:16px 22px 26px}
+.phead{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px}
+.phead h1{margin:0;font-size:20px;font-weight:650;letter-spacing:.4px;display:flex;align-items:center;gap:10px}
+.vtag{font-size:10.5px;font-weight:500;color:var(--clay);border:1px solid #e9d3bb;background:var(--clay-soft);border-radius:5px;padding:2px 7px;letter-spacing:.4px}
+.phead p{margin:3px 0 0;font-size:12px;color:var(--sub)}
+.phead .acts{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+.btn{height:33px;padding:0 14px;border-radius:7px;border:1px solid #d9d3c7;background:#fff;color:var(--ink2);font-size:12.5px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn:hover{border-color:#bfb7a7;background:#fcfbf8}
+.btn.pri{background:var(--green);border-color:var(--green);color:#f7f4ec}
+.btn.pri:hover{background:#28503f;color:#fff}
+.btn.pri[disabled]{background:#c8d3ce;border-color:#c8d3ce;color:#fff;cursor:not-allowed}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--green)}
+.btn.ghost:hover{background:var(--green-soft)}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.btn.link{border:none;background:none;color:var(--green);padding:0;height:auto}
+.btn.link:hover{text-decoration:underline;background:none}
+
+.seg{display:inline-flex;border:1px solid #d9d3c7;border-radius:7px;overflow:hidden;background:#fff}
+.seg button{border:none;background:none;height:31px;padding:0 13px;font-size:12.3px;color:var(--ink2);cursor:pointer;font-family:inherit}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--green);color:#f7f4ec;font-weight:600}
+
+/* ---------- 向导头 ---------- */
+.wiz-head{display:flex;align-items:center;gap:18px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:11px 16px;margin-bottom:13px;box-shadow:var(--shadow);flex-wrap:wrap}
+.wiz-head .pick{display:flex;align-items:center;gap:9px}
+.wiz-head .pick label{font-size:11.5px;color:var(--sub)}
+.wiz-head select{height:32px;min-width:290px;border:1px solid #d9d3c7;border-radius:7px;background:#fff;font-size:12.8px;font-family:inherit;color:var(--ink);padding:0 8px}
+.wiz-head .prog{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--sub)}
+.wiz-head .prog b{color:var(--green);font-size:13px}
+.pbar{width:150px;height:6px;border-radius:6px;background:#ece7dd;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#4d8f79,#2f5d50)}
+.wiz-head .acts{margin-left:auto;display:flex;gap:8px}
+
+/* ---------- 布局 ---------- */
+.wiz{display:grid;grid-template-columns:242px minmax(0,1fr);gap:14px;align-items:start}
+.rail{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:13px 11px;box-shadow:var(--shadow);position:sticky;top:68px}
+.rail .cap{font-size:10.5px;letter-spacing:1.1px;color:#9aa79f;padding:0 8px 9px;text-transform:uppercase}
+.step{position:relative;display:flex;gap:9px;width:100%;text-align:left;border:none;background:none;padding:8px;border-radius:7px;cursor:pointer;font-family:inherit;margin-bottom:2px}
+.step:hover{background:#f8f6f1}
+.step .no{width:23px;height:23px;border-radius:50%;border:1px solid #d8d2c6;color:#8b978f;display:grid;place-items:center;font-size:11px;flex:0 0 auto;background:#fff;font-weight:600}
+.step .tx{min-width:0;flex:1}
+.step .tx b{display:block;font-size:12.7px;font-weight:600;color:var(--ink2)}
+.step .tx span{display:block;font-size:10.8px;color:#93a099;margin-top:1px}
+.step.on{background:var(--green-soft);box-shadow:inset 2px 0 0 var(--green)}
+.step.on .no{background:var(--green);border-color:var(--green);color:#fff}
+.step.on .tx b{color:var(--green)}
+.step.done .no{background:#eef4f0;border-color:var(--green-line);color:var(--green);font-size:12px}
+.rail .sep{height:1px;background:var(--line2);margin:9px 4px}
+.rail .linkrow{display:flex;gap:8px;padding:0 8px 4px;font-size:11.8px;color:var(--sub)}
+.mini-sum{margin-top:6px;padding:10px 11px;border:1px solid var(--line2);border-radius:8px;background:#fbfaf6}
+.mini-sum label{font-size:10.5px;color:#93a099;display:block}
+.mini-sum .row{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2);margin-top:6px}
+.mini-sum .row b{font-variant-numeric:tabular-nums}
+.mini-sum .row b.g{color:var(--green)}
+.mini-sum .row b.c{color:var(--clay)}
+
+/* ---------- 舞台 ---------- */
+.stage{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.stage-h{padding:15px 20px 13px;border-bottom:1px solid var(--line2);display:flex;align-items:flex-start;gap:12px;background:linear-gradient(180deg,#fffdf9,#fff)}
+.stage-h .stepno{font-size:10.5px;letter-spacing:1.4px;color:var(--clay);border:1px solid #ead8c4;background:#fdf6ec;border-radius:4px;padding:2px 6px;margin-top:4px}
+.stage-h h2{margin:0;font-size:17px;font-weight:650;letter-spacing:.3px}
+.stage-h p{margin:3px 0 0;font-size:11.8px;color:var(--sub)}
+.stage-h .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.stage-b{padding:17px 20px 20px}
+
+.sect{font-size:12px;font-weight:650;color:var(--ink);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.sect::before{content:'';width:3px;height:11px;border-radius:2px;background:var(--green)}
+.sect .tip{font-size:11px;color:#93a099;font-weight:400}
+.sect:not(:first-child){margin-top:18px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
+.form-card{border:1px solid var(--line2);border-radius:8px;padding:14px 15px;background:#fff}
+.form-card.tint{background:#fcfbf7}
+
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f.full{grid-column:1/-1}
+.f label{font-size:11.4px;color:#5f6d66}
+.f label i{color:var(--red);font-style:normal;margin-left:2px}
+.f input,.f select,.f textarea{height:33px;border:1px solid #ddd7cb;border-radius:6px;padding:0 9px;font-size:12.6px;font-family:inherit;color:var(--ink);outline:none;background:#fff;width:100%}
+.f textarea{height:auto;padding:7px 9px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:#8fb5a6;box-shadow:0 0 0 3px rgba(47,93,80,.09)}
+.f .tip{font-size:10.7px;color:#9aa79f}
+.f input[readonly]{background:#f8f6f1;color:var(--sub)}
+
+.note{display:flex;gap:9px;align-items:flex-start;border:1px solid #e3ddd0;background:#fcfaf5;border-radius:7px;padding:9px 11px;font-size:11.8px;color:#5d6a62;line-height:1.65}
+.note b{color:var(--green);flex:0 0 auto}
+.note.warn{border-color:#ecd9c2;background:#fdf7ee}
+.note.warn b{color:var(--clay)}
+
+/* ---------- 表格 ---------- */
+table.tb{width:100%;border-collapse:collapse;font-size:12.35px}
+table.tb th{text-align:left;font-size:11.4px;font-weight:600;color:#6b7a72;background:#faf8f3;border-bottom:1px solid var(--line);padding:8px 10px;white-space:nowrap}
+table.tb td{padding:8px 10px;border-bottom:1px solid var(--line2);color:var(--ink2);vertical-align:middle}
+table.tb tr:last-child td{border-bottom:none}
+table.tb tbody tr:hover td{background:#fcfbf7}
+table.tb td.num,table.tb th.num{text-align:right;font-variant-numeric:tabular-nums}
+table.tb td.strong{color:var(--ink);font-weight:600}
+table.tb td.muted{color:var(--sub)}
+
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;border-radius:4px;padding:1px 7px;border:1px solid #e2ded3;background:#faf9f5;color:#6b7a72;white-space:nowrap}
+.chip.green{color:var(--green);border-color:var(--green-line);background:var(--green-soft)}
+.chip.clay{color:var(--clay);border-color:#ecd9c2;background:var(--clay-soft)}
+.chip.red{color:var(--red);border-color:#f0d5d2;background:var(--red-soft)}
+.chip.gray{color:#95a29a}
+
+/* 套餐选择卡 */
+.pkg-pick{display:flex;flex-direction:column;gap:9px}
+.pk{display:flex;align-items:flex-start;gap:10px;border:1px solid #e3ded3;border-radius:8px;padding:11px 12px;cursor:pointer;background:#fff}
+.pk:hover{border-color:#c6d6cd}
+.pk.on{border-color:var(--green);background:#f7fbf8;box-shadow:inset 0 0 0 1px var(--green)}
+.pk input{margin-top:2px;accent-color:var(--green);width:14px;height:14px}
+.pk .tx{flex:1;min-width:0}
+.pk .tx b{display:block;font-size:12.6px}
+.pk .tx span{display:block;font-size:11px;color:var(--sub);margin-top:2px;line-height:1.5}
+.pk .price{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--green)}
+
+/* 校验 */
+.checks{display:flex;flex-direction:column;gap:9px}
+.ck{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--line2);border-radius:7px;padding:9px 11px;font-size:12.2px;background:#fcfbf7}
+.ck i{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10.5px;flex:0 0 auto;margin-top:1px}
+.ck.ok i{background:var(--green-soft);color:var(--green);border:1px solid var(--green-line)}
+.ck.no i{background:var(--clay-soft);color:var(--clay);border:1px solid #ecd9c2}
+.ck b{display:block;font-size:12.3px;font-weight:600;color:var(--ink)}
+.ck span{display:block;font-size:11px;color:var(--sub)}
+
+.sum-card{border:1px solid var(--line2);border-radius:8px;background:#fcfbf7;padding:13px 14px}
+.sum-card .r{display:flex;justify-content:space-between;gap:12px;font-size:12.2px;padding:5px 0;color:var(--sub)}
+.sum-card .r b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.sum-card .r.total{border-top:1px dashed var(--line);margin-top:6px;padding-top:9px}
+.sum-card .r.total b{color:var(--green);font-size:15px}
+
+.stage-f{display:flex;align-items:center;gap:10px;padding:11px 20px;border-top:1px solid var(--line);background:#fdfcf8}
+.stage-f .hint{font-size:11.3px;color:#9aa79f}
+.stage-f .spacer{flex:1}
+
+/* 台账 */
+.ledger .stats{display:flex;gap:22px;padding:11px 16px;border-bottom:1px solid var(--line2);background:#fdfcf8;font-size:12px;color:var(--sub);flex-wrap:wrap}
+.ledger .stats b{color:var(--ink);font-size:13.5px;font-variant-numeric:tabular-nums;margin-left:4px}
+.prog5{display:inline-flex;gap:3px;vertical-align:1px}
+.prog5 i{width:13px;height:5px;border-radius:2px;background:#eae5da;display:block}
+.prog5 i.on{background:var(--green2)}
+.cell-unit{display:flex;align-items:center;gap:9px}
+.cell-unit .ava{width:27px;height:27px;border-radius:6px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-size:11.5px;font-weight:650}
+.cell-unit b{display:block;font-size:12.6px;color:var(--ink);line-height:1.35}
+.cell-unit span{font-size:10.7px;color:var(--sub)}
+.pager{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:11.6px;color:var(--sub);border-top:1px solid var(--line2)}
+.pager .spacer{flex:1}
+.pager button{width:23px;height:23px;border:1px solid #ded8cc;background:#fff;border-radius:5px;font-size:11.3px;color:var(--ink2);cursor:pointer}
+.pager button.on{background:var(--green);border-color:var(--green);color:#fff}
+
+/* toast */
+.toasts{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:#26362f;color:#f0f5f2;font-size:12.4px;padding:9px 15px;border-radius:7px;box-shadow:0 10px 26px rgba(30,40,34,.26);opacity:0;transform:translateY(-6px);transition:.2s}
+.toast.on{opacity:1;transform:none}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><i>检</i>慧检健康管理<small>HMS</small></div>
+  <nav class="nav">
+    <a href="javascript:;">工作台</a>
+    <a href="javascript:;" class="on">检前登记</a>
+    <a href="javascript:;">检中管理</a>
+    <a href="javascript:;">检后报告</a>
+    <a href="javascript:;">结算中心</a>
+  </nav>
+  <div class="right">
+    <span>滨江院区 · 体检中心</span>
+    <span id="today"></span>
+    <span class="who"><b>戴</b>戴***康</span>
+  </div>
+</header>
+
+<main class="main">
+  <div class="phead">
+    <div>
+      <h1>单位登记<span class="vtag">重设计 v4 · 建档向导</span></h1>
+      <p>把「登记」还原成一次建档：主体信息 → 合同 → 套餐 → 名单 → 提交开检，五步走完即可接单</p>
+    </div>
+    <div class="acts">
+      <div class="seg" id="modeSeg">
+        <button data-act="mode" data-v="wizard" class="on">建档流程</button>
+        <button data-act="mode" data-v="ledger">单位台账</button>
+      </div>
+      <button class="btn" data-act="ledger-export">导出台账</button>
+      <button class="btn pri" data-act="newUnit">＋ 新建单位</button>
+    </div>
+  </div>
+
+  <section id="view"></section>
+</main>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* =========================================================
+   数据
+   ========================================================= */
+const UNITS = [
+  { id:'u1', name:'杭州华泰精密机械有限公司', code:'DW20240018', type:'企业', area:'滨江区', industry:'装备制造', scale:'中型 · 500-999 人',
+    credit:'91330108MA28H7XK3B', legal:'陈建国', contact:'王敏', phone:'138 6612 0043',
+    addr:'杭州市滨江区江陵路 88 号 3 幢 2 层', created:'2024-03-12', hidden:false, manager:'戴***康', level:'重点客户',
+    billing:'杭州华泰精密机械有限公司', taxNo:'91330108MA28H7XK3B', bank:'中国银行滨江支行', acct:'3762 0188 0091 220',
+    people:186, examined:142, pending:86400, pkgs:['TC500018','TC500024'], submitted:true,
+    contracts:[
+      {no:'HT2025-0418',name:'华泰精密 2025 年度职工体检',type:'职业健康体检',from:'2025-03-01',to:'2025-12-31',people:186,amount:118080,settled:86400,status:'执行中'},
+      {no:'HT2024-0392',name:'华泰精密 2024 年度职工体检',type:'健康体检',from:'2024-03-01',to:'2024-12-31',people:172,amount:103200,settled:103200,status:'已结束'}
+    ]},
+  { id:'u2', name:'浙江天成建设集团有限公司', code:'DW20240021', type:'企业', area:'上城区', industry:'建筑工程', scale:'大型 · 1000 人以上',
+    credit:'91330102MA2GX8YU6L', legal:'李国强', contact:'张丽', phone:'139 5718 2260',
+    addr:'杭州市上城区秋涛路 258 号天成大厦 18 层', created:'2024-04-02', hidden:false, manager:'戴***康', level:'战略客户',
+    billing:'浙江天成建设集团有限公司', taxNo:'91330102MA2GX8YU6L', bank:'建设银行秋涛支行', acct:'3301 0288 0100 6677',
+    people:240, examined:180, pending:112000, pkgs:['TC500031'], submitted:true,
+    contracts:[
+      {no:'HT2025-0521',name:'天成建设 2025 年度职工体检',type:'职业健康体检',from:'2025-04-01',to:'2026-03-31',people:240,amount:158400,settled:112000,status:'执行中'},
+      {no:'HT2025-0522',name:'天成建设高处作业岗专项体检',type:'上岗前体检',from:'2025-06-01',to:'2025-09-30',people:68,amount:24480,settled:0,status:'待结算'}
+    ]},
+  { id:'u3', name:'杭州市西湖区第三小学', code:'DW20240009', type:'事业单位', area:'西湖区', industry:'基础教育', scale:'小型 · 100-299 人',
+    credit:'123301064702831562', legal:'—', contact:'周敏', phone:'136 0651 7788',
+    addr:'杭州市西湖区文二路 21 号', created:'2024-02-26', hidden:false, manager:'王***莉', level:'常规客户',
+    billing:'杭州市西湖区第三小学', taxNo:'123301064702831562', bank:'杭州银行文二路支行', acct:'7570 8100 2266 001',
+    people:96, examined:96, pending:0, pkgs:['TC500018'], submitted:true,
+    contracts:[{no:'HT2025-0308',name:'西湖三小 2025 年度教职工体检',type:'健康体检',from:'2025-07-01',to:'2025-10-31',people:96,amount:56640,settled:56640,status:'已结束'}]},
+  { id:'u4', name:'国网杭州供电公司余杭分公司', code:'DW20240026', type:'企业', area:'余杭区', industry:'电力供应', scale:'大型 · 1000 人以上',
+    credit:'91330110MA27KQ6X8T', legal:'赵伟', contact:'蒋晓峰', phone:'137 5820 4419',
+    addr:'杭州市余杭区南苑街道文一西路 1500 号', created:'2024-05-18', hidden:false, manager:'戴***康', level:'战略客户',
+    billing:'国网浙江省电力有限公司杭州供电公司', taxNo:'91330100143000000M', bank:'工商银行武林支行', acct:'1202 0210 0990 0011',
+    people:312, examined:260, pending:152000, pkgs:['TC500031','TC500036'], submitted:true,
+    contracts:[{no:'HT2025-0633',name:'余杭供电 2025 年度职工体检',type:'健康体检',from:'2025-05-01',to:'2026-04-30',people:312,amount:205920,settled:152000,status:'执行中'}]},
+  { id:'u5', name:'杭州云栖科技发展有限公司', code:'DW20240031', type:'企业', area:'西湖区', industry:'软件与信息服务', scale:'小型 · 100-299 人',
+    credit:'91330106MA2J4F8H2N', legal:'黄晟', contact:'林小雨', phone:'135 8819 6620',
+    addr:'杭州市西湖区云栖小镇创业大街 7 号楼 5 层', created:'2024-06-11', hidden:false, manager:'王***莉', level:'成长客户',
+    billing:'杭州云栖科技发展有限公司', taxNo:'91330106MA2J4F8H2N', bank:'招商银行西溪支行', acct:'5719 0288 3301 002',
+    people:78, examined:40, pending:36000, pkgs:[], submitted:false,
+    contracts:[{no:'HT2025-0712',name:'云栖科技 2025 年度员工体检',type:'健康体检',from:'2025-08-01',to:'2026-01-31',people:78,amount:46800,settled:36000,status:'执行中'}]},
+  { id:'u6', name:'杭州市拱墅区人民法院', code:'DW20240005', type:'机关', area:'拱墅区', industry:'司法行政', scale:'小型 · 100-299 人',
+    credit:'11330105002455118R', legal:'—', contact:'钱立', phone:'133 0571 9021',
+    addr:'杭州市拱墅区莫干山路 100 号', created:'2024-01-15', hidden:false, manager:'王***莉', level:'常规客户',
+    billing:'杭州市拱墅区人民法院', taxNo:'11330105002455118R', bank:'杭州银行拱墅支行', acct:'7570 8100 1122 088',
+    people:64, examined:64, pending:0, pkgs:['TC500018'], submitted:true,
+    contracts:[{no:'HT2025-0201',name:'拱墅法院 2025 年度干警体检',type:'健康体检',from:'2025-03-01',to:'2025-06-30',people:64,amount:38272,settled:38272,status:'已结束'}]},
+  { id:'u7', name:'杭州医学院附属医院后勤服务中心', code:'DW20240033', type:'事业单位', area:'临平区', industry:'医疗卫生', scale:'中型 · 300-499 人',
+    credit:'12330100MB1A88273K', legal:'—', contact:'孙晓雯', phone:'138 6805 7712',
+    addr:'杭州市临平区迎宾路 369 号', created:'2024-07-08', hidden:true, manager:'戴***康', level:'常规客户',
+    billing:'杭州医学院附属医院', taxNo:'12330100MB1A88273K', bank:'农业银行临平支行', acct:'1905 0104 0011 668',
+    people:120, examined:88, pending:48000, pkgs:[], submitted:false,
+    contracts:[{no:'HT2025-0805',name:'后勤服务中心 2025 年度职工体检',type:'健康体检',from:'2025-09-01',to:'2026-02-28',people:120,amount:69600,settled:48000,status:'执行中'}]},
+  { id:'u8', name:'浙江康恩贝制药股份有限公司（杭州厂）', code:'DW20240012', type:'企业', area:'钱塘区', industry:'医药制造', scale:'中型 · 500-999 人',
+    credit:'91330000142918057W', legal:'胡季强', contact:'吴敏', phone:'136 7588 0123',
+    addr:'杭州市钱塘区白杨街道 12 号大街 1 号', created:'2024-03-04', hidden:false, manager:'戴***康', level:'重点客户',
+    billing:'浙江康恩贝制药股份有限公司', taxNo:'91330000142918057W', bank:'中信银行钱塘支行', acct:'8110 7010 1420 0033',
+    people:205, examined:150, pending:96000, pkgs:['TC500018','TC500024'], submitted:true,
+    contracts:[{no:'HT2025-0466',name:'康恩贝杭州厂 2025 年度职工体检',type:'职业健康体检',from:'2025-04-15',to:'2026-04-14',people:205,amount:135300,settled:96000,status:'执行中'}]}
+];
+
+const PKGS = [
+  {code:'TC500018', name:'优选套餐B（男）', desc:'内科 + 外科 + 检验 8 项 + 心电图 + 胸部 DR', price:618},
+  {code:'TC500024', name:'女职工专项', desc:'妇科检查 + 乳腺彩超 + TCT + HPV 分型', price:260},
+  {code:'TC500031', name:'精英套餐A（男）', desc:'在优选B基础上增加腹部彩超、肿瘤标志物 2 项', price:892},
+  {code:'TC500036', name:'职业专项套餐（噪声岗）', desc:'纯音听阈 + 肺功能 + 职业问诊 + 血铅', price:400}
+];
+
+const STEPS = [
+  {n:1, key:'info', title:'单位主体信息', hint:'工商信息、联系人与开票'},
+  {n:2, key:'contract', title:'体检合同', hint:'合同期、人数与金额'},
+  {n:3, key:'package', title:'单位套餐', hint:'套餐组合与协议价'},
+  {n:4, key:'roster', title:'人员名单', hint:'导入名单并校验'},
+  {n:5, key:'confirm', title:'确认并提交', hint:'校验通过后开检'}
+];
+
+const NAME_POOL = ['郑海峰','林小雨','陈志强','王丽娟','周建国','吴敏','徐鹏','孙晓雯','胡俊杰','何静','高峰','李娜','张伟民','黄婷','马晓东','杨帆'];
+const DEPT_POOL = ['生产部','质检部','行政部','财务部','研发中心','仓储物流','设备部'];
+const ST_POOL = ['已检','已检','在检','待检','待检','已检','待检'];
+
+/* =========================================================
+   状态
+   ========================================================= */
+const state = { mode:'wizard', unitId:'u1', step:1, draft:false };
+const $ = (s,r=document)=>r.querySelector(s);
+const money = n => '¥' + Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const unit = () => UNITS.find(u=>u.id===state.unitId) || UNITS[0];
+
+function toast(t){
+  const w=$('#toasts'); const el=document.createElement('div');
+  el.className='toast'; el.textContent=t; w.appendChild(el);
+  requestAnimationFrame(()=>el.classList.add('on'));
+  setTimeout(()=>{el.classList.remove('on'); setTimeout(()=>el.remove(),240);},2200);
+}
+
+/* 步骤完成判定 */
+function stepDone(u){
+  const info = !!(u.name && u.credit && u.credit!=='—' && u.contact && u.contact!=='—');
+  return [info, u.contracts.length>0, u.pkgs.length>0, u.people>0, !!u.submitted];
+}
+function doneCount(u){ return stepDone(u).filter(Boolean).length; }
+function roster(u,n=14){
+  const seed = parseInt(u.id.replace('u',''),10)||1;
+  return Array.from({length:n},(_,i)=>{
+    const idx=(i*3+seed*5)%NAME_POOL.length;
+    const sex=(idx+i)%2===0?'男':'女';
+    return { name:NAME_POOL[idx], sex, age:24+((i*7+seed*3)%33),
+      dept:DEPT_POOL[(i+seed)%DEPT_POOL.length],
+      pkg: u.pkgs.length ? (u.pkgs[(i+seed)%u.pkgs.length]) : '未分配',
+      status: ST_POOL[(i+seed)%ST_POOL.length] };
+  });
+}
+function tagOf(s){
+  const m={'已检':'green','已结算':'green','执行中':'green','在检':'clay','待检':'gray','待结算':'clay','已结束':'gray'};
+  return '<span class="chip '+(m[s]||'')+'">'+s+'</span>';
+}
+
+/* =========================================================
+   页面
+   ========================================================= */
+function render(){
+  if(state.mode==='ledger'){ renderLedger(); return; }
+  renderWizard();
+}
+
+function renderWizard(){
+  const u = unit();
+  const done = doneCount(u);
+  const head =
+    '<div class="wiz-head">'+
+      '<div class="pick"><label>当前建档单位</label>'+
+        '<select id="unitSel">'+UNITS.map(x=>'<option value="'+x.id+'"'+(x.id===u.id?' selected':'')+'>'+x.name+'　·　'+x.code+'</option>').join('')+'</select>'+
+      '</div>'+
+      '<div class="prog">建档进度 <b>'+done+' / 5</b><div class="pbar"><i style="width:'+(done/5*100)+'%"></i></div>'+
+        '<span class="chip '+(u.submitted?'green':'clay')+'">'+(u.submitted?'已建档 · 可开检':'草稿中')+'</span></div>'+
+      '<div class="acts">'+
+        '<button class="btn" data-act="saveDraft">保存草稿</button>'+
+        '<button class="btn" data-act="toLedger">查看台账</button>'+
+      '</div>'+
+    '</div>';
+
+  const doneArr = stepDone(u);
+  const rail =
+    '<aside class="rail">'+
+      '<div class="cap">建 档 五 步</div>'+
+      STEPS.map((s,i)=>{
+        const cls = state.step===s.n ? ' on' : (doneArr[i] ? ' done' : '');
+        return '<button class="step'+cls+'" data-act="step" data-v="'+s.n+'">'+
+          '<span class="no">'+(doneArr[i] && state.step!==s.n ? '✓' : s.n)+'</span>'+
+          '<span class="tx"><b>'+s.title+'</b><span>'+s.hint+'</span></span></button>';
+      }).join('')+
+      '<div class="sep"></div>'+
+      '<div class="linkrow"><button class="btn link" data-act="assign">套餐分配</button><button class="btn link" data-act="import">导入名单</button></div>'+
+      '<div class="mini-sum">'+
+        '<label>本次建档摘要</label>'+
+        '<div class="row"><span>合同</span><b>'+u.contracts.length+' 份</b></div>'+
+        '<div class="row"><span>合同金额</span><b class="g">'+(u.contracts[0]?money(u.contracts[0].amount):'—')+'</b></div>'+
+        '<div class="row"><span>在册人数</span><b>'+u.people+' 人</b></div>'+
+        '<div class="row"><span>待结算</span><b class="c">'+(u.pending?money(u.pending):'¥0.00')+'</b></div>'+
+      '</div>'+
+    '</aside>';
+
+  const meta = STEPS[state.step-1];
+  let body='', foot='';
+  if(state.step===1) body = stepInfo(u);
+  if(state.step===2) body = stepContract(u);
+  if(state.step===3) body = stepPackage(u);
+  if(state.step===4) body = stepRoster(u);
+  if(state.step===5) body = stepConfirm(u);
+
+  const prev = state.step>1 ? '<button class="btn" data-act="prev">← 上一步</button>' : '<button class="btn" disabled>← 上一步</button>';
+  const nextLabel = state.step<5 ? '下一步：'+STEPS[state.step].title+' →' : '提交并生成开检单';
+  const nextAct = state.step<5 ? 'next' : 'submit';
+  const nextDis = state.step===5 && doneArr.filter(Boolean).length<4 ? ' disabled' : '';
+  foot = '<div class="stage-f">'+prev+'<span class="hint">'+ (state.step===5?'提交后生成体检号段，可在检前登记直接接单':'每步都可保存草稿，退出后可继续') +'</span>'+
+    '<span class="spacer"></span>'+
+    '<button class="btn" data-act="saveDraft">保存草稿</button>'+
+    '<button class="btn pri" data-act="'+nextAct+'"'+nextDis+'>'+nextLabel+'</button></div>';
+
+  const stage = '<section class="stage">'+
+    '<div class="stage-h"><span class="stepno">STEP 0'+meta.n+' / 05</span>'+
+      '<div><h2>'+meta.title+'</h2><p>'+stageDesc(meta.key)+'</p></div>'+
+      '<div class="right">'+ (state.step===3?'<span class="chip green">协议价生效</span>':'') +'</div>'+
+    '</div>'+
+    '<div class="stage-b">'+body+'</div>'+foot+'</section>';
+
+  $('#view').innerHTML = head + '<div class="wiz">'+rail+stage+'</div>';
+}
+
+function stageDesc(key){
+  return {
+    info:'工商登记口径录入，带 * 为必填；保存后即可建合同',
+    contract:'一个单位可有多份合同（年度体检、专项体检分别建档）',
+    package:'为单位选择可用套餐并设定默认分配规则，影响名单写入',
+    roster:'导入 Excel 或手工补录，系统按身份证号去重并校验',
+    confirm:'系统自动校验四件事，全部通过才能提交建档'
+  }[key];
+}
+
+/* ---------- 步骤 1 ---------- */
+function stepInfo(u){
+  return '<div class="note"><b>OCR</b><span>可直接上传营业执照，自动带出单位名称、统一社会信用代码、法定代表人与地址；识别结果需人工确认。</span>'+
+      '<button class="btn sm" style="margin-left:auto" data-act="ocr">上传执照识别</button></div>'+
+    '<div class="sect" style="margin-top:16px">主体信息</div>'+
+    '<div class="grid3">'+
+      f('单位名称','f-name','text',u.name,true,'与营业执照完全一致',true)+
+      f('单位编码','f-code','text',u.code,false,'留空自增')+
+      f('单位类型','f-type','select',u.type,true)+
+      f('统一社会信用代码','f-credit','text',u.credit,true,'18 位')+
+      f('法定代表人','f-legal','text',u.legal,false)+
+      f('所属行业','f-industry','text',u.industry,false)+
+      f('所属地区','f-area','text',u.area,false,'如：滨江区')+
+      f('单位规模','f-scale','select',u.scale,false)+
+      f('客户等级','f-level','select',u.level,false)+
+      f('单位地址','f-addr','text',u.addr,false,'省市区 + 门牌',true)+
+    '</div>'+
+    '<div class="grid2" style="margin-top:14px">'+
+      '<div class="form-card"><div class="sect" style="margin-top:0">联系人</div><div class="grid2">'+
+        f('联系人','f-contact','text',u.contact,true)+
+        f('手机号','f-phone','text',u.phone,true,'到检提醒')+
+        f('客户经理','f-manager','select',u.manager,false)+
+        f('建档日期','f-created','text',u.created,false,'',false)+
+      '</div></div>'+
+      '<div class="form-card tint"><div class="sect" style="margin-top:0">开票信息 <span class="tip">结算单抬头</span></div><div class="grid2">'+
+        f('开票名称','f-billing','text',u.billing,false)+
+        f('纳税人识别号','f-tax','text',u.taxNo,false)+
+        f('开户银行','f-bank','text',u.bank,false)+
+        f('银行账号','f-acct','text',u.acct,false)+
+      '</div></div>'+
+    '</div>';
+}
+
+/* ---------- 步骤 2 ---------- */
+function stepContract(u){
+  const c = u.contracts[0] || {};
+  return '<div class="note"><b>说明</b><span>合同是结算与名单的载体：人数决定套餐数量，金额决定收款目标；同一单位可建多份合同。</span></div>'+
+    '<div class="sect" style="margin-top:16px">新合同</div>'+
+    '<div class="grid3">'+
+      f('合同名称','c-name','text', u.name.slice(0,6)+' 2026 年度职工体检', true, '', true)+
+      f('合同编号','c-no','text','',false,'留空自动生成 HT2026-xxxx')+
+      f('体检类型','c-type','select','职业健康体检',true)+
+      f('合同金额','c-amount','text', c.amount?String(c.amount):'128000',true,'含税金额')+
+      f('约定人数','c-people','text',String(u.people),false)+
+      f('合同状态','c-status','select','执行中',false)+
+      f('起始时间','c-from','date','2026-01-01',true)+
+      f('结束时间','c-to','date','2026-12-31',true)+
+      f('合同联系人','c-contact','text',u.contact,false)+
+      f('联系人手机号','c-phone','text',u.phone,false)+
+      f('备注','c-remark','text','',false,'含女职工专项、复检一次免费等约定',true)+
+    '</div>'+
+    '<div class="sect" style="margin-top:18px">该单位已有合同 <span class="tip">'+u.contracts.length+' 份</span></div>'+
+    '<table class="tb"><thead><tr><th>合同名称 / 编号</th><th>体检类型</th><th>合同期</th><th class="num">人数</th><th class="num">金额</th><th class="num">已收</th><th>状态</th></tr></thead><tbody>'+
+      (u.contracts.length? u.contracts.map(x=>'<tr>'+
+        '<td><b style="display:block;font-size:12.4px;color:#232a26">'+x.name+'</b><span style="font-size:10.8px;color:#75837c">'+x.no+'</span></td>'+
+        '<td class="muted">'+x.type+'</td><td class="muted" style="font-size:11.6px">'+x.from+' ~ '+x.to+'</td>'+
+        '<td class="num">'+x.people+'</td><td class="num strong">'+money(x.amount)+'</td><td class="num">'+money(x.settled)+'</td>'+
+        '<td>'+tagOf(x.status)+'</td></tr>').join('') : '<tr><td colspan="7" style="text-align:center;color:#8b978f;padding:22px">还没有合同，填写上方表单即可建档</td></tr>')+
+    '</tbody></table>';
+}
+
+/* ---------- 步骤 3 ---------- */
+function stepPackage(u){
+  const selected = u.pkgs || [];
+  const pk = PKGS.map(p=>{
+    const on = selected.includes(p.code);
+    return '<label class="pk'+(on?' on':'')+'"><input type="checkbox" data-act="pkgToggle" data-code="'+p.code+'"'+(on?' checked':'')+' />'+
+      '<span class="tx"><b>'+p.name+'</b><span>'+p.code+' · '+p.desc+'</span></span>'+
+      '<span class="price">'+money(p.price)+'</span></label>';
+  }).join('');
+  const total = selected.reduce((a,code)=>a+(PKGS.find(p=>p.code===code)||{price:0}).price,0)*u.people;
+  return '<div class="note"><b>编码</b><span>单位套餐编码固定 TC5 + 5 位流水，TC500000 以下留给个人套餐；已分配的套餐会按性别与岗位写入名单。</span></div>'+
+    '<div class="grid2" style="margin-top:16px;grid-template-columns:1.15fr .85fr">'+
+      '<div class="form-card"><div class="sect" style="margin-top:0">可选单位套餐 <span class="tip">可多选</span></div>'+
+        '<div class="pkg-pick">'+pk+'</div></div>'+
+      '<div>'+
+        '<div class="form-card"><div class="sect" style="margin-top:0">分配规则</div>'+
+          '<div class="f" style="margin-bottom:11px"><label>默认套餐</label>'+
+            '<select id="defPkg">'+PKGS.map(p=>'<option value="'+p.code+'"'+((selected[0]===p.code)?' selected':'')+'>'+p.name+'（'+p.code+'）</option>').join('')+'</select></div>'+
+          '<div class="f" style="margin-bottom:11px"><label>未匹配人员</label>'+
+            '<select><option>按性别自动匹配（男/女套餐）</option><option>统一使用默认套餐</option><option>暂不分配，名单里手工指定</option></select></div>'+
+          '<div class="f"><label>协议折扣</label><input id="discount" type="text" value="8.5" /><span class="tip">用于结算单折算，1-10 折</span></div>'+
+        '</div>'+
+        '<div class="sum-card" style="margin-top:12px">'+
+          '<div class="r"><span>已选套餐</span><b>'+selected.length+' 个</b></div>'+
+          '<div class="r"><span>适用人数</span><b>'+u.people+' 人</b></div>'+
+          '<div class="r"><span>人均单价</span><b>'+(selected.length?money(total/u.people):'—')+'</b></div>'+
+          '<div class="r total"><span>预估合同额</span><b>'+money(total)+'</b></div>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+}
+
+/* ---------- 步骤 4 ---------- */
+function stepRoster(u){
+  const rows = roster(u);
+  return '<div class="grid2" style="grid-template-columns:1.3fr .7fr">'+
+      '<div class="form-card" style="display:flex;gap:14px;align-items:center">'+
+        '<div style="flex:1"><div class="sect" style="margin-top:0">导入名单</div>'+
+          '<div class="drop" style="border:1.5px dashed #d3cec2;border-radius:7px;padding:14px;text-align:center;background:#fcfbf7;color:#75837c;font-size:11.8px">'+
+            '<b style="display:block;color:#232a26;font-size:12.5px;margin-bottom:3px">拖入 Excel / CSV 或点击选择</b>支持 .xlsx / .csv，单次 ≤ 2000 行'+
+            '<div style="margin-top:8px"><button class="btn sm" data-act="import">选择文件</button> <button class="btn sm">下载模板</button></div></div>'+
+        '</div>'+
+        '<div style="width:190px"><div class="sect" style="margin-top:0">快速补录</div>'+
+          '<div class="f" style="margin-bottom:8px"><input placeholder="姓名" /></div>'+
+          '<div class="f" style="margin-bottom:8px"><input placeholder="身份证号" /></div>'+
+          '<div class="f"><button class="btn sm" style="width:100%;justify-content:center" data-act="addOne">加入名单</button></div></div>'+
+      '</div>'+
+      '<div class="form-card tint"><div class="sect" style="margin-top:0">名单统计</div>'+
+        '<div class="sum-card" style="padding:9px 11px;background:#fff">'+
+          '<div class="r"><span>在册人数</span><b>'+u.people+' 人</b></div>'+
+          '<div class="r"><span>男 / 女</span><b>96 / 90</b></div>'+
+          '<div class="r"><span>部门数</span><b>7 个</b></div>'+
+          '<div class="r"><span>套餐覆盖率</span><b class="'+(u.pkgs.length?'':'')+'">'+(u.pkgs.length?'78%':'0%')+'</b></div>'+
+          '<div class="r total"><span>校验通过</span><b>'+(u.people-4)+' / '+u.people+'</b></div>'+
+        '</div>'+
+        '<div class="note" style="margin-top:10px"><b>去重</b><span>身份证号为唯一键，重复导入仅更新部门与套餐。</span></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="sect" style="margin-top:18px">名单预览 <span class="tip">前 '+rows.length+' 条</span></div>'+
+    '<table class="tb"><thead><tr><th class="num" style="width:44px">#</th><th>姓名</th><th>性别 / 年龄</th><th>部门</th><th>套餐</th><th>体检状态</th><th>证件校验</th></tr></thead><tbody>'+
+      rows.map((r,i)=>'<tr><td class="num muted">'+(i+1)+'</td><td class="strong">'+r.name+'</td><td class="muted">'+r.sex+' / '+r.age+'</td><td>'+r.dept+'</td>'+
+        '<td>'+(r.pkg==='未分配'?'<span class="chip clay">未分配</span>':r.pkg)+'</td><td>'+tagOf(r.status)+'</td>'+
+        '<td>'+(i===6?'<span class="chip red">证件号缺失</span>':'<span class="chip green">通过</span>')+'</td></tr>').join('')+
+    '</tbody></table>'+
+    '<div class="note warn" style="margin-top:11px"><b>待处理</b><span>名单中 4 人证件信息不完整、2 人套餐未分配，可在提交前修正，也可提交后由体检中心补录。</span></div>';
+}
+
+/* ---------- 步骤 5 ---------- */
+function stepConfirm(u){
+  const done = stepDone(u);
+  const checks = [
+    {ok:done[0], t:'主体信息完整', s:done[0]?'名称、信用代码、联系人均已填写':'缺少统一社会信用代码或联系人'},
+    {ok:done[1], t:'已建立体检合同', s:done[1]?u.contracts.length+' 份合同，金额 '+money(u.contracts.reduce((a,c)=>a+c.amount,0)):'至少需要 1 份合同'},
+    {ok:done[2], t:'单位套餐已配置', s:done[2]?'已选 '+u.pkgs.length+' 个套餐并设置默认分配规则':'尚未选择单位套餐'},
+    {ok:done[3], t:'人员名单已导入', s:done[3]?'在册 '+u.people+' 人，校验通过 '+(u.people-4)+' 人':'名单为空，无法开检'}
+  ];
+  const allOk = checks.every(c=>c.ok);
+  const amount = u.contracts.reduce((a,c)=>a+c.amount,0);
+  return '<div class="grid2" style="grid-template-columns:1.1fr .9fr">'+
+      '<div><div class="sect" style="margin-top:0">提交前校验</div><div class="checks">'+
+        checks.map(c=>'<div class="ck '+(c.ok?'ok':'no')+'"><i>'+(c.ok?'✓':'!')+'</i><div><b>'+c.t+'</b><span>'+c.s+'</span></div></div>').join('')+
+      '</div>'+
+      '<div class="note" style="margin-top:12px"><b>'+(allOk?'可提交':'未完成')+'</b><span>'+(allOk?'通过校验后将生成 2026 年度体检号段（A001 起），单位状态变为「已建档 · 可开检」。':'补齐上方标黄项后可提交；草稿状态不影响已录入数据。')+'</span></div></div>'+
+      '<div><div class="form-card tint"><div class="sect" style="margin-top:0">建档摘要</div>'+
+        '<div class="sum-card" style="background:#fff">'+
+          '<div class="r"><span>单位名称</span><b style="max-width:60%;text-align:right">'+u.name+'</b></div>'+
+          '<div class="r"><span>单位编码</span><b>'+u.code+'</b></div>'+
+          '<div class="r"><span>单位类型 / 地区</span><b>'+u.type+' · '+u.area+'</b></div>'+
+          '<div class="r"><span>合同</span><b>'+u.contracts.length+' 份</b></div>'+
+          '<div class="r"><span>套餐</span><b>'+(u.pkgs.length?u.pkgs.join('、'):'未配置')+'</b></div>'+
+          '<div class="r"><span>在册人数</span><b>'+u.people+' 人</b></div>'+
+          '<div class="r"><span>合同总额</span><b>'+money(amount)+'</b></div>'+
+          '<div class="r total"><span>预计体检号段</span><b>A001 - A'+String(u.people).padStart(3,'0')+'</b></div>'+
+        '</div></div>'+
+        '<div class="note" style="margin-top:12px"><b>后续</b><span>建档完成后，可在「检前登记」中按单位调取名单批量建单，结算在「结算中心」按合同核销。</span></div>'+
+      '</div>'+
+    '</div>';
+}
+
+/* ---------- 台账 ---------- */
+function renderLedger(){
+  const totalP = UNITS.reduce((a,u)=>a+u.people,0);
+  const totalM = UNITS.reduce((a,u)=>a+u.pending,0);
+  const rows = UNITS.map(u=>{
+    const d = stepDone(u); const n = d.filter(Boolean).length;
+    return '<tr>'+
+      '<td><div class="cell-unit"><div class="ava">'+u.name.slice(0,1)+'</div><div><b>'+u.name+'</b><span>'+u.code+' · 建档 '+u.created+'</span></div></div></td>'+
+      '<td class="muted">'+u.type+' · '+u.area+'</td>'+
+      '<td><span class="prog5">'+d.map(x=>'<i class="'+(x?'on':'')+'"></i>').join('')+'</span><span style="font-size:11px;color:#75837c;margin-left:7px">'+n+'/5</span></td>'+
+      '<td class="num">'+u.contracts.length+'</td>'+
+      '<td class="num">'+u.people+'</td>'+
+      '<td class="num '+(u.pending?'strong':'muted')+'">'+(u.pending?money(u.pending):'—')+'</td>'+
+      '<td>'+(u.submitted?'<span class="chip green">已建档 · 可开检</span>':'<span class="chip clay">草稿中</span>')+'</td>'+
+      '<td><button class="btn link" data-act="continue" data-id="'+u.id+'">继续建档</button>　<button class="btn link" data-act="openLedgerStep" data-id="'+u.id+'" data-v="5">摘要</button></td>'+
+    '</tr>';
+  }).join('');
+
+  $('#view').innerHTML =
+    '<div class="wiz-head" style="margin-bottom:13px">'+
+      '<div class="pick"><label>单位类型</label><select><option>全部</option><option>企业</option><option>事业单位</option><option>机关</option></select></div>'+
+      '<div class="pick"><label>建档状态</label><select><option>全部</option><option>已建档</option><option>草稿中</option></select></div>'+
+      '<div class="acts"><div class="search" style="display:flex;align-items:center;gap:7px;height:32px;border:1px solid #d9d3c7;border-radius:7px;padding:0 9px;background:#fff;width:270px">'+
+        '<span style="color:#a4afa8;font-size:12px">⌕</span><input id="lq" placeholder="搜索单位名称 / 编码" style="border:none;outline:none;flex:1;font-size:12.5px;font-family:inherit;background:none" /></div>'+
+        '<button class="btn" data-act="mode" data-v="wizard">返回建档流程</button></div>'+
+    '</div>'+
+    '<section class="stage ledger">'+
+      '<div class="stage-h"><span class="stepno">LEDGER</span><div><h2>单位建档台账</h2><p>五段进度表示：信息 / 合同 / 套餐 / 名单 / 提交，点击可跳回对应步骤</p></div>'+
+        '<div class="right"><span class="chip green">'+UNITS.filter(u=>u.submitted).length+' 家已建档</span><span class="chip clay">'+UNITS.filter(u=>!u.submitted).length+' 家草稿</span></div></div>'+
+      '<div class="stats"><span>单位<b>'+UNITS.length+'</b> 家</span><span>在册<b>'+totalP.toLocaleString()+'</b> 人</span>'+
+        '<span>合同<b>'+UNITS.reduce((a,u)=>a+u.contracts.length,0)+'</b> 份</span><span>待结算<b>'+money(totalM)+'</b></span></div>'+
+      '<table class="tb"><thead><tr><th>单位</th><th>类型 / 地区</th><th style="width:150px">建档进度</th><th class="num">合同</th><th class="num">在册</th><th class="num">待结算</th><th>状态</th><th style="width:190px">操作</th></tr></thead>'+
+      '<tbody>'+rows+'</tbody></table>'+
+      '<div class="pager"><span>共 '+UNITS.length+' 条</span><span class="spacer"></span><button class="on">1</button><button>›</button></div>'+
+    '</section>';
+}
+
+/* 表单控件 */
+function f(label,id,type,val,req,tip,full){
+  let input;
+  if(type==='select'){
+    const map={
+      'f-type':['企业','事业单位','机关','社会团体'],
+      'f-scale':['大型 · 1000 人以上','中型 · 500-999 人','中型 · 300-499 人','小型 · 100-299 人','微型 · 100 人以下'],
+      'f-level':['战略客户','重点客户','成长客户','常规客户'],
+      'f-manager':['戴***康','王***莉','李***峰'],
+      'c-type':['职业健康体检','健康体检','上岗前体检','离岗体检','入职体检'],
+      'c-status':['执行中','待结算','已结束']
+    }[id]||[];
+    input='<select id="'+id+'">'+map.map(o=>'<option'+(o===val?' selected':'')+'>'+o+'</option>').join('')+'</select>';
+  } else if(type==='date'){
+    input='<input id="'+id+'" type="date" value="'+val+'" />';
+  } else {
+    input='<input id="'+id+'" type="text" value="'+(val||'')+'" placeholder="请输入'+label+'" />';
+  }
+  return '<div class="f'+(full?' full':'')+'"><label>'+label+(req?'<i>*</i>':'')+'</label>'+input+(tip?'<span class="tip">'+tip+'</span>':'')+'</div>';
+}
+
+/* =========================================================
+   交互
+   ========================================================= */
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-act]');
+  if(!el) return;
+  const act = el.dataset.act;
+  const u = unit();
+
+  if(act==='mode'){ state.mode = el.dataset.v; document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v===state.mode)); render(); return; }
+  if(act==='toLedger'){ state.mode='ledger'; document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v==='ledger')); render(); return; }
+  if(act==='step'){ state.step = Number(el.dataset.v); render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  if(act==='prev'){ state.step = Math.max(1,state.step-1); render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  if(act==='next'){ applyForm(u); state.step = Math.min(5,state.step+1); render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+
+  if(act==='saveDraft'){
+    if(state.step===1) applyForm(u);
+    toast('已保存草稿 · ' + u.name);
+    render(); return;
+  }
+  if(act==='ocr'){ toast('已打开营业执照识别（原型演示，识别结果待确认）'); return; }
+  if(act==='import'){ toast('已选 46 行，44 行校验通过（原型演示）'); return; }
+  if(act==='addOne'){ toast('已加入 1 人并校验证件'); return; }
+  if(act==='assign'){ state.step=3; render(); return; }
+  if(act==='pkgToggle'){ return; } /* 由 change 处理 */
+  if(act==='ledger-export'){ toast('单位台账导出任务已提交'); return; }
+  if(act==='continue'){ state.unitId = el.dataset.id; state.mode='wizard'; state.step = Math.min(5, doneCount(unit())+1); document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v==='wizard')); render(); return; }
+  if(act==='openLedgerStep'){ state.unitId = el.dataset.id; state.mode='wizard'; state.step=5; document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v==='wizard')); render(); return; }
+  if(act==='newUnit'){
+    const id = 'u'+Date.now();
+    UNITS.unshift({ id, name:'新单位（未命名）', code:'待生成', type:'企业', area:'—', industry:'—',
+      scale:'小型 · 100-299 人', credit:'', legal:'—', contact:'', phone:'',
+      addr:'', created:'2025-12-19', hidden:false, manager:'戴***康', level:'常规客户',
+      billing:'', taxNo:'', bank:'', acct:'', people:0, examined:0, pending:0, pkgs:[], submitted:false, contracts:[] });
+    state.unitId=id; state.mode='wizard'; state.step=1;
+    document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v==='wizard'));
+    render();
+    toast('已新建单位草稿，从第 1 步开始录入');
+    return;
+  }
+  if(act==='submit'){
+    applyForm(u);
+    const d = stepDone(u);
+    if(d.filter(Boolean).length<4){ toast('校验未通过，请先补齐信息'); return; }
+    u.submitted = true;
+    toast('建档完成 · 体检号段 A001 - A'+String(u.people).padStart(3,'0'));
+    render(); return;
+  }
+});
+
+document.addEventListener('change', e=>{
+  if(e.target.id==='unitSel'){
+    state.unitId = e.target.value;
+    state.step = Math.min(5, doneCount(unit())+1);
+    render(); return;
+  }
+  if(e.target.dataset && e.target.dataset.act==='pkgToggle'){
+    const u = unit(); const code = e.target.dataset.code;
+    const i = u.pkgs.indexOf(code);
+    if(e.target.checked){ if(i<0) u.pkgs.push(code); } else { if(i>=0) u.pkgs.splice(i,1); }
+    render(); return;
+  }
+});
+
+function applyForm(u){
+  const val = id => { const el=$('#'+id); return el? el.value : ''; };
+  if($('#f-name')) u.name = val('f-name') || u.name;
+  if($('#f-code')) u.code = val('f-code') || u.code;
+  if($('#f-type')) u.type = val('f-type');
+  if($('#f-credit')) u.credit = val('f-credit') || '—';
+  if($('#f-legal')) u.legal = val('f-legal') || '—';
+  if($('#f-industry')) u.industry = val('f-industry') || '—';
+  if($('#f-area')) u.area = val('f-area') || '—';
+  if($('#f-scale')) u.scale = val('f-scale');
+  if($('#f-level')) u.level = val('f-level');
+  if($('#f-addr')) u.addr = val('f-addr');
+  if($('#f-contact')) u.contact = val('f-contact');
+  if($('#f-phone')) u.phone = val('f-phone');
+  if($('#f-billing')) u.billing = val('f-billing');
+  if($('#f-tax')) u.taxNo = val('f-tax');
+  if($('#f-bank')) u.bank = val('f-bank');
+  if($('#f-acct')) u.acct = val('f-acct');
+  if(state.step===2 && $('#c-name')){
+    const cname = val('c-name');
+    if(cname && !u.contracts.some(c=>c.name===cname)){
+      u.contracts.unshift({ no: val('c-no') || ('HT2026-'+String(1000+u.contracts.length)), name:cname,
+        type:val('c-type'), from:val('c-from'), to:val('c-to'),
+        people:Number(val('c-people')||0), amount:Number((val('c-amount')||'0').replace(/[^\d.]/g,'')),
+        settled:0, status:val('c-status') });
+      if(!u.people) u.people = Number(val('c-people')||0);
+    }
+  }
+}
+
+/* 启动 */
+(function boot(){
+  const d=new Date(); const w='日一二三四五六'[d.getDay()];
+  $('#today').textContent = d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+' 周'+w;
+  render();
+})();
+</script>
+</body>
+</html>

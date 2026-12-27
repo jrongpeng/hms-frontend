@@ -1,0 +1,19 @@
+{
+  "name": "健康体检客户小程序",
+  "appid": "",
+  "description": "多院区体检健康管理平台 - 客户小程序（uni-app）",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "vueVersion": "3",
+  "mp-weixin": {
+    "appid": "wx0000000000000000",
+    "setting": { "urlCheck": false, "es6": true, "minified": true },
+    "usingComponents": true,
+    "requiredPrivateInfos": []
+  },
+  "h5": {
+    "title": "健康体检",
+    "router": { "mode": "hash", "base": "./" }
+  }
+}

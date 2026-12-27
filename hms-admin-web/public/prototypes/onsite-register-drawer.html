@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>现场登记 · 抽屉版</title>
+<style>
+  /* ================= 变量 ================= */
+  :root{
+    --bg:#f3f6f9;
+    --ink:#12293d;
+    --ink-2:#33485e;
+    --sub:#63788d;
+    --muted:#93a5b7;
+    --line:#e3eaf1;
+    --line-2:#d3dfe9;
+    --card:#fff;
+    --accent:#0f766e;
+    --accent-2:#14a09a;
+    --accent-soft:#e9f6f4;
+    --blue:#2f6bff;
+    --warn:#c47c12;
+    --warn-soft:#fdf6e7;
+    --danger:#d9503f;
+    --ok:#0f8f63;
+    --mono:"SF Mono","JetBrains Mono",Consolas,monospace;
+    --r:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;color:var(--ink);
+    background:
+      radial-gradient(900px 380px at 8% -8%,#e6f3f1 0%,transparent 62%),
+      radial-gradient(760px 340px at 100% 0,#eaf1fb 0%,transparent 58%),
+      var(--bg);
+    font:12.5px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  input,select,textarea{font:inherit;color:inherit}
+  input::placeholder,textarea::placeholder{color:#a9b7c6}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ================= 顶部 ================= */
+  .hd{
+    position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:16px;
+    padding:9px 18px;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand .mk{
+    width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;
+    background:linear-gradient(140deg,#0f766e,#20b3a8);color:#fff;font-size:13px;font-weight:700;
+    box-shadow:0 6px 14px rgba(15,118,110,.26);
+  }
+  .brand h1{margin:0;font-size:14px;font-weight:600;letter-spacing:.2px;display:flex;align-items:center;gap:7px}
+  .brand .who{
+    font-size:10.5px;height:18px;padding:0 6px;border-radius:5px;display:inline-flex;align-items:center;
+    background:var(--accent-soft);color:var(--accent);font-weight:500;
+  }
+  .brand .meta{font-size:11px;color:var(--muted);margin-top:1px}
+  .brand .meta b{color:var(--sub);font-weight:500}
+  .hd-sp{flex:1}
+  .hd-act{display:flex;align-items:center;gap:7px}
+
+  .btn{
+    height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--line-2);background:#fff;
+    color:var(--ink-2);font-size:12px;display:inline-flex;align-items:center;gap:6px;
+    transition:.15s;white-space:nowrap;
+  }
+  .btn:hover{border-color:#bcccdc;background:#fbfdfe;color:var(--ink)}
+  .btn.primary{
+    background:linear-gradient(180deg,#15887f,#0f766e);border-color:#0f766e;color:#fff;font-weight:600;
+    box-shadow:0 6px 16px rgba(15,118,110,.22);
+  }
+  .btn.primary:hover{filter:brightness(1.05)}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--sub)}
+  .btn.ghost:hover{background:#eef2f6;color:var(--ink)}
+  .btn.sm{height:26px;padding:0 9px;font-size:11.5px;border-radius:7px}
+  .btn svg{width:13px;height:13px;flex:none}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+
+  /* ================= 骨架 ================= */
+  .shell{
+    display:grid;grid-template-columns:78px minmax(0,1fr) 356px;
+    gap:14px;padding:14px 18px 92px;max-width:1620px;margin:0 auto;align-items:start;
+  }
+
+  /* 左侧竖向步骤 */
+  .rail{
+    position:sticky;top:58px;display:flex;flex-direction:column;gap:6px;
+    background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 8px;
+    box-shadow:0 1px 2px rgba(18,41,61,.03);
+  }
+  .rail-step{
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px;border-radius:10px;
+    color:var(--muted);font-size:10.5px;letter-spacing:.2px;transition:.15s;border:1px solid transparent;
+  }
+  .rail-step b{
+    width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+    background:#eff3f7;color:#8ea0b3;font-size:11px;font-weight:600;transition:.15s;
+  }
+  .rail-step:hover{color:var(--accent);background:#f7fbfa}
+  .rail-step.on{color:var(--accent);background:var(--accent-soft);border-color:#cfe9e5;font-weight:600}
+  .rail-step.on b{background:var(--accent);color:#fff;box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+  .rail-step.done b{background:#e6f6f1;color:var(--ok)}
+  .rail-line{height:10px;width:1px;background:var(--line-2);margin:0 auto}
+
+  /* 主列 */
+  .main{display:flex;flex-direction:column;gap:12px;min-width:0}
+
+  /* 受检人摘要 */
+  .summary{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:0 1px 2px rgba(18,41,61,.03);
+  }
+  .sum-av{
+    width:48px;height:48px;border-radius:12px;flex:none;display:grid;place-items:center;
+    font-size:18px;font-weight:600;color:#0f766e;background:linear-gradient(140deg,#dff3ef,#f1faf8);
+    border:1px solid #d5ebe7;
+  }
+  .sum-id{min-width:0;flex:0 1 auto}
+  .sum-name{display:flex;align-items:center;gap:7px;font-size:16px;font-weight:600;letter-spacing:.3px}
+  .tag{
+    display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:5px;font-size:10.5px;
+    font-weight:500;background:#eef2f7;color:#5f7186;white-space:nowrap;
+  }
+  .tag.ok{background:#e7f7f0;color:var(--ok)}
+  .tag.warn{background:var(--warn-soft);color:var(--warn)}
+  .tag.male{background:#e9f0ff;color:#3568d4}
+  .tag.female{background:#ffeef4;color:#c9436f}
+  .tag.soon{background:var(--warn-soft);color:var(--warn)}
+  .sum-meta{font-size:11.5px;color:var(--sub);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .sum-meta i{color:#c4d1de;font-style:normal}
+  .sum-kv{display:flex;gap:16px;margin-left:auto;padding-left:14px;border-left:1px dashed var(--line-2)}
+  .kv{font-size:10.5px;color:var(--muted);line-height:1.45}
+  .kv b{display:block;font-size:12px;color:var(--ink-2);font-weight:600;font-variant-numeric:tabular-nums}
+  .sum-prog{flex:none;min-width:132px;position:relative}
+  .prog-top{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--muted)}
+  .prog-top b{font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+  .prog-bar{height:5px;border-radius:99px;background:#eaf0f5;overflow:hidden;margin-top:5px}
+  .prog-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#14a09a,#0f766e);transition:width .3s}
+  .prog-btn{margin-top:4px;font-size:10.5px;color:var(--sub);text-decoration:underline dotted;text-underline-offset:2px}
+  .prog-pop{
+    position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:220px;background:#fff;
+    border:1px solid var(--line-2);border-radius:10px;box-shadow:0 14px 32px rgba(18,41,61,.14);
+    padding:8px 10px;display:none;
+  }
+  .prog-pop.show{display:block}
+  .prog-pop ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+  .prog-pop li{display:flex;align-items:center;gap:6px;font-size:11px;color:#67798c}
+  .prog-pop li i{width:13px;height:13px;border-radius:50%;border:1px solid #d7e2ec;display:grid;place-items:center;flex:none}
+  .prog-pop li i svg{width:7px;height:7px;stroke:#fff;stroke-width:2.4;fill:none}
+  .prog-pop li.ok i{background:var(--ok);border-color:var(--ok)}
+  .prog-pop li.miss i{border-style:dashed}
+
+  /* 面板 */
+  .panel{display:none;flex-direction:column;gap:12px}
+  .panel.on{display:flex}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 2px rgba(18,41,61,.03)}
+  .card-hd{display:flex;align-items:center;gap:9px;padding:11px 14px;border-bottom:1px solid #eef3f7}
+  .card-hd h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.2px}
+  .card-hd .hint{font-size:11px;color:var(--muted)}
+  .card-hd .right{margin-left:auto;display:flex;align-items:center;gap:7px}
+  .card-bd{padding:14px}
+
+  /* ================= 读卡 + 表单 ================= */
+  .idgrid{display:grid;grid-template-columns:232px minmax(0,1fr);gap:16px;align-items:start}
+  .readbox{
+    position:relative;overflow:hidden;border:1px dashed #c6d9e2;border-radius:12px;padding:14px 12px;
+    text-align:center;background:radial-gradient(170px 100px at 50% 0,#eaf6f4,transparent 72%),#fbfdfd;
+  }
+  .readbox .scan{position:absolute;left:12%;right:12%;height:2px;top:18%;opacity:0;
+    background:linear-gradient(90deg,transparent,#28b6ac,transparent)}
+  .readbox.scanning .scan{opacity:1;animation:scan 1.2s ease-in-out infinite}
+  @keyframes scan{0%{top:14%}50%{top:80%}100%{top:14%}}
+  .readbox .ico{
+    width:50px;height:50px;margin:0 auto 8px;border-radius:13px;display:grid;place-items:center;
+    background:#fff;border:1px solid #d5e8e5;color:var(--accent);
+  }
+  .readbox .ico svg{width:24px;height:24px}
+  .readbox h3{margin:0 0 3px;font-size:12px;font-weight:600}
+  .readbox p{margin:0 0 10px;font-size:10.5px;color:var(--muted);line-height:1.55}
+  .readbox .btn{width:100%;justify-content:center;height:32px}
+  .readbox .rd-foot{margin-top:7px;font-size:10.5px;color:#a4b3c2}
+  .readbox .rd-foot span{color:#8799ab}
+  .readbox .manual{margin-top:5px;font-size:10.5px;color:var(--sub)}
+  .readbox .manual b{color:var(--accent);font-weight:500;cursor:pointer}
+  .readbox.ok{border-style:solid;border-color:#c6e5de;background:linear-gradient(160deg,#f0faf7,#fcfffe)}
+  .readbox.ok .ico{color:var(--ok)}
+  .readbox.ok .rd-foot span{color:var(--ok);font-weight:600}
+
+  /* 影像小卡 */
+  .imgrow{display:flex;gap:8px;margin-top:12px}
+  .imgchip{
+    flex:1;display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px dashed #d3dfe9;
+    border-radius:9px;background:#fbfdfe;color:var(--muted);font-size:10.5px;min-width:0;
+  }
+  .imgchip svg{width:16px;height:16px;flex:none;opacity:.7}
+  .imgchip .txt{min-width:0}
+  .imgchip b{display:block;font-size:11px;color:var(--ink-2);font-weight:500;white-space:nowrap}
+  .imgchip span{display:block;font-size:10px;color:#a4b3c2;white-space:nowrap}
+  .imgchip.done{border-style:solid;border-color:#cfe6e0;background:#f2fbf8}
+  .imgchip.done span{color:var(--ok)}
+  .imgchip .mini-act{margin-left:auto;flex:none;font-size:10.5px;color:var(--accent);padding:2px 5px;border-radius:5px}
+  .imgchip .mini-act:hover{background:var(--accent-soft)}
+  .imgchip.done .mini-act{color:var(--sub)}
+
+  .grid{display:grid;gap:10px 12px}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .field{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .field > .lb{font-size:10.5px;color:#7b8c9d;display:flex;align-items:center;gap:3px}
+  .field > .lb .req{color:var(--danger);font-size:10px;line-height:1}
+  .field > .lb .opt{color:#b1becb;font-size:10px}
+  .inp{
+    height:31px;border:1px solid #dde6ee;border-radius:8px;background:#fcfdfe;padding:0 9px;width:100%;
+    outline:none;transition:.15s;font-size:12.5px;color:var(--ink);
+  }
+  .inp:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(15,118,110,.1)}
+  .inp[disabled]{background:#f4f7fa;color:#8c9cad}
+  select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9fb0c0 50%),linear-gradient(135deg,#9fb0c0 50%,transparent 50%);
+    background-position:calc(100% - 14px) 13px,calc(100% - 9px) 13px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+  .with-btn{display:flex;gap:6px}
+  .with-btn .btn{height:31px;flex:none}
+  .switch{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#485b6f;height:31px;cursor:pointer}
+  .switch i{width:30px;height:17px;border-radius:99px;background:#dde5ee;position:relative;transition:.18s}
+  .switch i::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;
+    box-shadow:0 1px 3px rgba(0,0,0,.18);transition:.18s}
+  .switch.on i{background:var(--accent)}
+  .switch.on i::after{left:15px}
+
+  /* 折叠 */
+  .fold{border-top:1px dashed var(--line);margin-top:12px}
+  .fold-hd{display:flex;align-items:center;gap:7px;padding:8px 0 0;cursor:pointer;font-size:11.5px;color:#5b6e81;user-select:none}
+  .fold-hd .cnt{font-size:10.5px;color:var(--muted)}
+  .fold-hd .arw{margin-left:auto;width:6px;height:6px;border-right:1.4px solid #97a8b8;border-bottom:1.4px solid #97a8b8;
+    transform:rotate(45deg);transition:.2s}
+  .fold-body{max-height:0;overflow:hidden;transition:max-height .3s ease}
+  .fold.open .fold-body{max-height:760px}
+  .fold.open .fold-hd .arw{transform:rotate(-135deg)}
+  .fold-body .inner{padding-top:10px}
+
+  /* 体检设置（可折叠块） */
+  .acc-hd{display:flex;align-items:center;gap:8px;padding:11px 14px;cursor:pointer;user-select:none}
+  .acc-hd h2{margin:0;font-size:13px;font-weight:600}
+  .acc-hd .sm{font-size:11px;color:var(--muted)}
+  .acc-hd .arw{margin-left:auto;width:6px;height:6px;border-right:1.4px solid #97a8b8;border-bottom:1.4px solid #97a8b8;
+    transform:rotate(45deg);transition:.2s}
+  .acc.open .arw{transform:rotate(-135deg)}
+  .acc-body{max-height:0;overflow:hidden;transition:max-height .3s ease}
+  .acc.open .acc-body{max-height:520px}
+  .acc-body .inner{padding:0 14px 14px}
+
+  /* ================= 套餐卡 ================= */
+  .pkgband{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid #eef3f7}
+  .pkgband h2{margin:0;font-size:13px;font-weight:600}
+  .pkgband .hint{font-size:11px;color:var(--muted)}
+  .pkgband .right{margin-left:auto;display:flex;gap:6px}
+  .pkg-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:12px 14px 4px}
+  .pkg-card{
+    text-align:left;border:1px solid var(--line-2);border-radius:10px;padding:10px;background:#fff;
+    display:flex;flex-direction:column;gap:3px;transition:.15s;position:relative;
+  }
+  .pkg-card:hover{border-color:#b9d8d3;box-shadow:0 6px 16px rgba(15,118,110,.08)}
+  .pkg-card .pt{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted)}
+  .pkg-card .nm{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.4}
+  .pkg-card .ds{font-size:10.5px;color:var(--muted)}
+  .pkg-card .ft{margin-top:5px;display:flex;align-items:baseline;gap:4px}
+  .pkg-card .pr{font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .pkg-card .un{font-size:10.5px;color:var(--muted)}
+  .pkg-card .pick{margin-left:auto;font-size:10.5px;color:var(--accent)}
+  .pkg-card.on{border-color:var(--accent);background:linear-gradient(160deg,#f2fbf9,#fff);box-shadow:0 0 0 2px rgba(15,118,110,.1)}
+  .pkg-card.on .pick{color:var(--ok);font-weight:600}
+  .pkg-card.custom{background:#fbfcfd;border-style:dashed}
+
+  /* 项目区 */
+  .addbar{display:flex;gap:8px;align-items:center;padding:10px 14px;flex-wrap:wrap}
+  .addbar .combo{flex:1 1 300px;min-width:200px;position:relative}
+  .addbar .tip{font-size:10.5px;color:var(--muted)}
+  .sug{
+    position:absolute;left:0;right:0;top:calc(100% + 5px);z-index:25;background:#fff;border:1px solid var(--line-2);
+    border-radius:10px;box-shadow:0 16px 34px rgba(18,41,61,.13);padding:5px;display:none;max-height:230px;overflow:auto;
+  }
+  .sug.show{display:block}
+  .sug-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:12px}
+  .sug-item:hover,.sug-item.act{background:#f2faf8}
+  .sug-item .dp{color:var(--muted);font-size:10.5px}
+  .sug-item .pp{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+  .sug-item .sn{font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sug-item .sc2{font-size:10px;color:var(--muted);background:#f2f6fa;padding:1px 4px;border-radius:4px;flex:none}
+  .sug-item .sp{margin-left:auto;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--accent);flex:none}
+  .sug-none{padding:10px;color:#93a5b7;font-size:11px}
+
+  .tblwrap{overflow-x:auto;border-top:1px solid #eef3f7;border-bottom:1px solid #eef3f7}
+  table{width:100%;border-collapse:separate;border-spacing:0;min-width:640px}
+  thead th{
+    background:#f8fafc;color:#7c8d9e;font-weight:500;font-size:10.5px;letter-spacing:.3px;text-align:left;
+    padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  tbody td{padding:7px 10px;border-bottom:1px solid #f2f6fa;font-size:12px;vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover td{background:#fbfdfe}
+  th.r,td.r{text-align:right}
+  th.c,td.c{text-align:center}
+  .item-name{font-weight:500;color:var(--ink-2)}
+  .item-sub{font-size:10px;color:var(--muted);margin-top:1px}
+  #itemTable th:nth-child(3),#itemTable td:nth-child(3){min-width:180px}
+  .money{font-variant-numeric:tabular-nums;color:var(--ink-2)}
+  .money.b{font-weight:600;color:var(--ink)}
+  .mini-inp{
+    width:58px;height:26px;border:1px solid #e2eaf1;border-radius:6px;background:#fff;text-align:right;
+    padding:0 6px;font-size:11.5px;outline:none;font-variant-numeric:tabular-nums;
+  }
+  .mini-inp:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(15,118,110,.1)}
+  .mini-sel{height:26px;border:1px solid #e2eaf1;border-radius:6px;background:#fff;font-size:11.5px;padding:0 4px;outline:none;color:var(--ink-2);width:100%}
+  .link-del{color:#a9b8c6;font-size:11.5px;padding:2px 4px;border-radius:5px}
+  .link-del:hover{color:var(--danger);background:#fdf1ef}
+  .emptybox{padding:22px 12px;text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7}
+  .emptybox b{color:var(--accent);font-weight:500}
+
+  /* 合计条 */
+  .totals{display:flex;align-items:center;gap:12px;padding:10px 14px;flex-wrap:wrap;background:#fbfdfe}
+  .tot{font-size:11px;color:var(--sub);display:flex;align-items:baseline;gap:4px}
+  .tot b{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .tot-sep{width:1px;height:14px;background:var(--line-2)}
+  .totals .right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .totals .tip{font-size:10.5px;color:var(--muted)}
+
+  /* ================= 收费 ================= */
+  .fee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  .feebox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfdfe}
+  .feebox h3{margin:0 0 5px;font-size:11px;color:#7c8d9e;font-weight:500;letter-spacing:.3px}
+  .frow{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#5b6e81;padding:5px 0}
+  .frow b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+  .frow .mini-inp{width:92px;height:28px;font-size:12.5px}
+  .fdue{border-top:1px dashed #dbe5ee;margin-top:5px;padding-top:9px}
+  .fdue .lb{font-size:11.5px;color:var(--ink-2)}
+  .fdue b{font-size:21px;color:var(--accent);letter-spacing:.3px}
+  .paychips{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+  .paychips button{height:28px;padding:0 11px;border-radius:7px;border:1px solid var(--line-2);background:#fff;font-size:11.5px;color:#5b6e81}
+  .paychips button.on{border-color:#a9d5ce;background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .optrow{display:flex;align-items:center;gap:8px;font-size:12px;color:#485b6f;padding:6px 0}
+  .optrow input{accent-color:#0f766e;width:14px;height:14px}
+  .optrow .lb2{margin-left:auto;font-size:10.5px;color:var(--muted)}
+  .feeact{display:flex;gap:8px;margin-top:12px}
+  .feeact .btn{flex:1;justify-content:center;height:34px}
+
+  .note{display:flex;gap:7px;padding:8px 10px;border-radius:9px;background:var(--warn-soft);color:#8a6216;font-size:10.5px;line-height:1.55}
+  .note.blue{background:#eef4ff;color:#3c5a92}
+  .note svg{width:12px;height:12px;flex:none;margin-top:1px}
+
+  /* ================= 语音助手（右栏） ================= */
+  .voice{
+    position:sticky;top:58px;background:#fff;border:1px solid var(--line);border-radius:12px;
+    box-shadow:0 1px 2px rgba(18,41,61,.03);display:flex;flex-direction:column;
+    max-height:calc(100vh - 152px);overflow:hidden;
+  }
+  .voice-hd{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #eef3f7}
+  .voice-hd h2{margin:0;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px}
+  .voice-hd .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  .voice-hd .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+  .voice-bd{padding:10px 12px;overflow:auto;display:flex;flex-direction:column;gap:9px}
+  .vcchat{
+    height:196px;overflow:auto;border:1px solid var(--line);border-radius:9px;background:#fafcfd;
+    padding:8px;display:flex;flex-direction:column;gap:6px;flex:none;
+  }
+  .bubble{max-width:92%;font-size:11.5px;line-height:1.55;padding:6px 9px;border-radius:9px;background:#fff;border:1px solid #e7eef5;color:var(--ink-2);animation:tin .18s}
+  .bubble .who{display:block;font-size:9.5px;color:var(--muted);margin-bottom:1px}
+  .bubble.me{align-self:flex-end;background:#e9f6f4;border-color:#d3ece8}
+  .chat-empty{margin:auto;text-align:center;color:#a4b3c2;font-size:10.5px;line-height:1.7}
+  .chat-empty svg{width:20px;height:20px;opacity:.5;display:block;margin:0 auto 4px}
+  .microw{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .mic{
+    height:32px;padding:0 12px;border-radius:8px;color:#fff;font-size:11.5px;font-weight:600;
+    display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#15887f,#0f766e);
+    box-shadow:0 5px 14px rgba(15,118,110,.22);
+  }
+  .mic.live{background:linear-gradient(180deg,#f4695a,#dd4a3a);box-shadow:0 5px 14px rgba(221,74,58,.24)}
+  .mic svg{width:13px;height:13px}
+  .waves{display:flex;align-items:flex-end;gap:2px;height:18px;opacity:0;transition:.2s}
+  .waves.on{opacity:1}
+  .waves i{width:2px;border-radius:2px;background:#5cc2b8;height:5px;animation:wv .9s ease-in-out infinite}
+  @keyframes wv{0%,100%{height:4px}50%{height:16px}}
+  .vctime{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .vctime b{color:var(--ink-2)}
+  .vctools{margin-left:auto;display:flex;gap:5px}
+  .vchint{font-size:10px;color:#a4b3c2;line-height:1.55}
+  .vchint code{font-family:var(--mono);font-size:9.5px;background:#f3f6f9;border-radius:4px;padding:1px 3px;color:#7b8c9d}
+
+  .rechead{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sub);margin-top:2px}
+  .rechead b{font-size:11.5px;color:var(--ink-2)}
+  .reclist{display:flex;flex-direction:column;gap:7px;flex:none}
+  .recrow{border:1px solid #e6eef4;border-radius:9px;padding:8px 9px;background:#fff}
+  .recrow.pkg{border-color:#bfe3de;background:linear-gradient(150deg,#f3fbf9,#fff)}
+  .recrow .rt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .recrow .nm{font-size:12px;font-weight:600;color:var(--ink)}
+  .recrow .ds{font-size:10.5px;color:var(--muted);margin-top:1px}
+  .recrow .act{margin-left:auto;flex:none}
+  .score{font-size:9.5px;height:17px;padding:0 5px;border-radius:5px;display:inline-flex;align-items:center;
+    background:#e9f6f4;color:var(--accent);font-weight:600;flex:none}
+  .score.hi{background:#e7f7f0;color:var(--ok)}
+  .quote{margin-top:5px;font-size:10px;color:#7b8c9d;line-height:1.5;background:#f7fafc;border-left:2px solid #bfe3de;
+    padding:3px 6px;border-radius:0 5px 5px 0}
+  .recempty{border:1px dashed #cfdde8;border-radius:9px;padding:20px 10px;text-align:center;color:#93a5b7;font-size:11px;line-height:1.7}
+  .recempty b{color:var(--accent);font-weight:500}
+  .recact{display:flex;gap:6px}
+  .recact .btn{flex:1;justify-content:center;height:30px;font-size:11.5px}
+
+  /* ================= 底部 ================= */
+  .bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:center;gap:16px;
+    padding:9px 18px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(18,41,61,.04);
+  }
+  .bar-sum{display:flex;align-items:center;gap:14px;min-width:0}
+  .bar-kv{font-size:10.5px;color:var(--muted);line-height:1.3}
+  .bar-kv b{display:block;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+  .bar-kv.big b{font-size:17px;color:var(--accent)}
+  .bar-act{margin-left:auto;display:flex;gap:8px}
+
+  /* 提示 */
+  .toasts{position:fixed;right:16px;bottom:70px;z-index:90;display:flex;flex-direction:column;gap:7px}
+  .toast{display:flex;align-items:center;gap:7px;background:#15303f;color:#fff;font-size:11.5px;padding:8px 12px;
+    border-radius:8px;box-shadow:0 12px 28px rgba(12,30,44,.26);animation:tin .18s;max-width:320px}
+  .toast .tk{width:13px;height:13px;border-radius:50%;background:#3ecf9a;display:grid;place-items:center;flex:none}
+  .toast .tk svg{width:7px;height:7px;stroke:#0b3326;stroke-width:2.6;fill:none}
+  .toast.warn .tk{background:#ffcb61}
+  @keyframes tin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+  /* ================= 响应式 ================= */
+  @media (max-width:1320px){
+    .shell{grid-template-columns:74px minmax(0,1fr) 328px}
+    .pkg-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:1120px){
+    .shell{grid-template-columns:minmax(0,1fr);padding:12px 14px 92px;gap:12px}
+    .main{display:contents}
+    .rail{order:0;position:static;flex-direction:row;gap:4px;padding:6px;overflow:auto}
+    .rail-step{flex-direction:row;gap:5px;padding:7px 10px;font-size:11px;flex:none}
+    .rail-line{display:none}
+    .summary{order:1}
+    .voice{order:2;position:static;max-height:none;border-radius:12px}
+    .panel{order:3}
+    .vcchat{height:148px}
+    .reclist{max-height:none}
+    .idgrid{grid-template-columns:1fr}
+    .readbox{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:10px}
+    .readbox .ico{width:40px;height:40px;margin:0}
+    .readbox .ico svg{width:19px;height:19px}
+    .readbox p{margin:0;font-size:10px}
+    .readbox .btn{width:auto;padding:0 13px}
+    .readbox .manual,.readbox .rd-foot{display:none}
+    .readbox .scan{display:none}
+    .sum-kv{margin-left:0;border-left:0;padding-left:0;width:100%;border-top:1px dashed var(--line-2);padding-top:8px;gap:22px}
+    .sum-prog{width:100%;margin-left:0;border-top:1px dashed var(--line-2);padding-top:8px}
+    .prog-pop{left:0;right:auto}
+  }
+  @media (max-width:860px){
+    .fee{grid-template-columns:1fr}
+    .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:640px){
+    .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .g2{grid-template-columns:1fr}
+    .pkg-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .hd{padding:8px 10px}
+    .hd-act .btn span{display:none}
+    .shell{padding:10px 10px 96px}
+    .bar-act .btn span{display:none}
+  }
+  /* ================= 套餐检索 + 候选表 ================= */
+  .pkgbar{display:flex;gap:8px;align-items:center;padding:10px 14px 8px;flex-wrap:wrap}
+  .pkgbar .combo{position:relative;flex:1 1 230px;min-width:190px}
+  .chipfilter{display:flex;gap:4px;flex-wrap:wrap}
+  .chipfilter button{height:26px;padding:0 9px;border-radius:99px;border:1px solid var(--line-2);background:#fff;font-size:11px;color:#5b6e81}
+  .chipfilter button:hover{border-color:#b9d8d3;color:var(--accent)}
+  .chipfilter button.on{border-color:#a9d5ce;background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .candwrap{overflow-x:auto;border-top:1px solid #eef3f7;border-bottom:1px solid #eef3f7}
+  .candtable{width:100%;border-collapse:separate;border-spacing:0;min-width:620px}
+  .candtable th{
+    background:#f8fafc;color:#7c8d9e;font-weight:500;font-size:10.5px;letter-spacing:.3px;text-align:left;
+    padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  .candtable td{padding:7px 10px;border-bottom:1px solid #f2f6fa;font-size:12px;vertical-align:middle}
+  .candtable tr:last-child td{border-bottom:0}
+  .candtable tr:hover td{background:#fbfdfe}
+  .candtable tr.on td{background:#f4fbf9}
+  .candtable tr.hit td{background:#f7fdfb}
+  .candtable tr.hit{animation:hitGlow 1.8s ease-out 2}
+  @keyframes hitGlow{
+    0%{box-shadow:inset 0 0 0 1.5px rgba(15,118,110,.5)}
+    100%{box-shadow:inset 0 0 0 1.5px rgba(15,118,110,0)}
+  }
+  .candtable .cnm{font-weight:600;color:var(--ink)}
+  .candtable .csub{font-size:10px;color:var(--muted);margin-top:1px}
+  .candtable .cf{font-size:10.5px;color:#6b7f92;white-space:nowrap}
+  .candtable .sc.dash{background:#f4f7fa;color:#9aabbb}
+  .candtable .sc{display:inline-flex;align-items:center;height:17px;padding:0 5px;border-radius:5px;background:#eef4f8;color:#6b7f92;font-size:10px;font-weight:600}
+  .candtable .sc.hi{background:#e7f7f0;color:var(--ok)}
+  .candtable .src{font-size:10px;color:var(--muted)}
+  .cand-empty{padding:20px 12px;text-align:center;color:var(--muted);font-size:11.5px;line-height:1.7}
+  .cand-empty b{color:var(--accent);font-weight:500}
+  .candfoot{display:flex;align-items:center;gap:8px;padding:7px 14px;font-size:10.5px;color:var(--muted);flex-wrap:wrap}
+  .candfoot .tip{margin-left:auto;color:#a4b3c2}
+  .selstrip{
+    display:flex;align-items:center;gap:10px;margin:10px 14px 0;padding:9px 11px;border:1px solid #cbe7e1;
+    border-radius:9px;background:linear-gradient(120deg,#f3fbf9,#fff);
+  }
+  .selstrip.empty{border-color:var(--line-2);background:#fbfcfd}
+  .ss-ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#e9f6f4;color:var(--accent);font-size:11px;font-weight:600;flex:none}
+  .selstrip.empty .ss-ico{background:#eff4f8;color:#8ea0b3}
+  .ss-main{min-width:0}
+  .ss-name{font-size:12.5px;font-weight:600}
+  .ss-meta{font-size:10.5px;color:var(--muted);margin-top:1px}
+  .ss-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+  .ss-right b{font-size:14px;color:var(--accent);font-variant-numeric:tabular-nums}
+  .selstrip.empty .ss-right b{color:#8ea0b3}
+
+  /* 语音助手只在第二步出现（与客户对话、选套餐时使用） */
+  @media (min-width:1121px){
+    body[data-step="1"] .shell,body[data-step="3"] .shell{grid-template-columns:78px minmax(0,1fr)}
+    body[data-step="1"] .voice,body[data-step="3"] .voice{display:none}
+  }
+  @media (max-width:1120px){
+    body:not([data-step="2"]) .voice{display:none}
+  }
+
+  /* ================= 抽屉版：登记列表 + 右侧抽屉 ================= */
+  .lpage{min-height:100vh;padding-bottom:22px}
+  .lhd{
+    position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:9px 20px;
+    background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);
+  }
+  .lstats{display:flex;gap:6px;flex-wrap:wrap}
+  .lstat{
+    display:flex;align-items:baseline;gap:4px;font-size:10.5px;color:var(--muted);
+    background:#f5f8fb;border:1px solid var(--line);border-radius:7px;padding:3px 8px;
+  }
+  .lstat b{font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+  .lstat.warn{background:#fffaf1;border-color:#f6e4c7;color:#a7681a}
+  .lstat.warn b{color:#a7681a}
+  .lsearch{
+    position:relative;display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;
+    border:1px solid var(--line-2);border-radius:8px;background:#fff;min-width:250px;
+  }
+  .lsearch svg{width:13px;height:13px;color:#9aabbb;flex:none}
+  .lsearch input{border:0;outline:0;background:none;font-size:12px;width:100%}
+  .lmain{max-width:1620px;margin:0 auto;padding:14px 20px}
+  .lbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .lbar .ltip{font-size:10.5px;color:#95a6b6}
+  .lbar .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+  .ltablewrap{
+    background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto;
+    box-shadow:0 1px 2px rgba(18,41,61,.03);
+  }
+  .ltable{width:100%;border-collapse:separate;border-spacing:0;min-width:1080px}
+  .ltable th{
+    background:#f8fafc;color:#7c8d9e;font-weight:500;font-size:10.5px;letter-spacing:.3px;
+    text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  .ltable td{padding:9px 12px;border-bottom:1px solid #f1f5f9;font-size:12px;vertical-align:middle}
+  .ltable tbody tr:last-child td{border-bottom:0}
+  .ltable tbody tr:hover td{background:#fafcfd}
+  .ltable .lname{font-weight:600;color:var(--ink)}
+  .ltable .lsub{font-size:10px;color:var(--muted);margin-top:1px}
+  .ltable .lno{font-variant-numeric:tabular-nums;color:var(--sub);font-size:11.5px}
+  .ltable .opcell{white-space:nowrap}
+  .ltable .link{color:var(--accent);font-size:11.5px;padding:0 2px}
+  .ltable .link:hover{text-decoration:underline}
+  .ltable tr.fresh td{animation:rowIn 1.6s ease}
+  @keyframes rowIn{0%{background:#e9f7f3}70%{background:#f3fbf8}100%{background:transparent}}
+  .st{display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:5px;font-size:10px;font-weight:500}
+  .st.wait{background:#fff5e3;color:#a7681a}
+  .st.done{background:#e9f7f1;color:#0f8f63}
+  .st.print{background:#eef4ff;color:#3c5a92}
+  .st.draft{background:#f1f5f9;color:#7b8c9d}
+
+  .mask{
+    position:fixed;inset:0;z-index:55;background:rgba(12,30,44,.34);backdrop-filter:blur(1.5px);
+    display:none;
+  }
+  .mask.on{display:block}
+
+  .drawer{
+    position:fixed;top:0;right:0;bottom:0;z-index:60;width:760px;max-width:100vw;
+    display:none;flex-direction:column;overflow:hidden;background:#f6f9fb;
+    box-shadow:-26px 0 64px rgba(12,30,44,.2);
+  }
+  .drawer.open{display:flex}
+  .drawer .hd{position:relative;top:auto;flex:none;padding:9px 14px;gap:10px}
+  .drawer .shell{
+    display:block;flex:1;min-height:0;overflow:auto;max-width:none;margin:0;padding:12px 14px 14px;
+  }
+  .drawer .main{display:flex;flex-direction:column;gap:12px}
+  .drawer .sum-prog{min-width:158px}
+  /* 步骤条改成横向标签 */
+  .drawer .rail{
+    position:sticky;top:0;z-index:6;flex-direction:row;align-items:stretch;gap:6px;
+    padding:5px;margin-bottom:11px;border-radius:12px;background:rgba(255,255,255,.96);
+    backdrop-filter:blur(8px);
+  }
+  .drawer .rail .rail-step{
+    flex:1;flex-direction:row;justify-content:center;gap:7px;padding:8px 6px;font-size:11.5px;border-radius:9px;
+  }
+  .drawer .rail .rail-step b{width:19px;height:19px;font-size:10.5px}
+  .drawer .rail .rail-line{display:none}
+  /* 语音助手改成抽屉内的可收起浮层 */
+  .drawer .voice{
+    position:fixed;top:0;right:0;bottom:0;width:392px;max-width:96vw;z-index:80;max-height:none;
+    background:#fff;border:0;border-left:1px solid var(--line);border-radius:0;display:none;
+    box-shadow:-24px 0 48px rgba(12,30,44,.18);
+  }
+  .drawer[data-voice="on"] .voice{display:flex}
+  /* 语音面板展开时正文让位，避免表格被盖住 */
+  .drawer[data-voice="on"] .shell{padding-right:410px}
+  .drawer[data-voice="on"] .bar{padding-right:412px}
+  .drawer .voice-bd{flex:1;min-height:0;padding-bottom:24px}
+  .drawer .bar{position:relative;left:auto;right:auto;bottom:auto;flex:none;padding:9px 16px;z-index:8}
+
+  /* ============ 收窄到 760px（原 1140 的 2/3）后的排版 ============ */
+  /* 读卡 + 表单从左右两栏改成上下两块，读卡压成一条横条 */
+  .drawer .idgrid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .drawer .readbox{
+    display:grid;grid-template-columns:38px minmax(0,1fr) auto;grid-template-rows:auto auto;
+    gap:1px 10px;align-items:center;text-align:left;padding:10px 12px;
+  }
+  .drawer .readbox .scan{display:none}
+  .drawer .readbox .ico{grid-row:1 / 3;width:38px;height:38px;margin:0;border-radius:11px}
+  .drawer .readbox .ico svg{width:18px;height:18px}
+  .drawer .readbox h3{margin:0;font-size:12px}
+  .drawer .readbox p{display:none}
+  .drawer .readbox .rd-foot{display:none}
+  .drawer .readbox .manual{grid-column:2;grid-row:2;margin:0;font-size:10px}
+  .drawer .readbox .btn{grid-column:3;grid-row:1 / 3;width:auto;height:30px;padding:0 14px}
+  /* 表单统一两列，跨列字段（证件号码、家庭地址、套餐备注）自动占满整行 */
+  .drawer .grid{gap:15px 12px}
+  .drawer .grid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .drawer .card-bd{padding:18px 14px 14px}
+  .drawer .acc .inner{padding:16px 14px 14px}
+  .drawer .fold-body .inner{padding-top:14px}
+
+  /* 摘要卡：头像一行、证件信息一行、完成度一行 */
+  .drawer .summary{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;padding:10px 12px}
+  .drawer .sum-av{width:40px;height:40px;font-size:15px;border-radius:11px}
+  .drawer .sum-name{font-size:15px}
+  .drawer .sum-kv{
+    grid-column:1 / -1;margin:0;padding:8px 0 0;border-left:0;border-top:1px dashed var(--line-2);
+    display:flex;gap:20px;flex-wrap:wrap;
+  }
+  .drawer .sum-prog{grid-column:1 / -1;width:100%;min-width:0;padding-top:2px}
+  .drawer .prog-pop{left:0;right:auto}
+
+  /* 表单标签改成压在控件上边框线上（与系统其它页面同一形态，省一行高度） */
+  .drawer .field{position:relative;gap:0}
+  .drawer .field > .lb{
+    position:absolute;left:8px;top:0;transform:translateY(-50%);z-index:3;
+    max-width:calc(100% - 16px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+    font-size:10.5px;font-weight:600;line-height:1.3;color:var(--accent);
+    background:#fff;padding:1px 5px;border-radius:3px;pointer-events:none;
+  }
+  .drawer .field > .lb .req{font-size:9px}
+  /* 输入框底色改纯白，和压在上面的标签底色一致 */
+  .drawer .field .inp{background:#fff}
+
+  /* 步骤 2/3 的表格在窄抽屉里改为横向滚动，别把列挤成一团 */
+  .drawer .candtable{min-width:720px}
+  .drawer .tblwrap table{min-width:720px}
+  .drawer .pkgband{flex-wrap:wrap;gap:6px 8px}
+  .drawer .pkgband .hint{flex:1 1 100%;order:3;font-size:10.5px}
+  .drawer .bar-sum{gap:10px}
+  .drawer .bar-kv.big b{font-size:15px}
+  /* 开关本身没有边框，标签照旧放在上方 */
+  .drawer .field:has(> .switch){gap:3px}
+  .drawer .field:has(> .switch) > .lb{
+    position:static;transform:none;padding:0;background:transparent;
+    font-size:10.5px;font-weight:400;color:#7b8c9d;
+  }
+  body.lock{overflow:hidden}
+</style>
+</head>
+<body>
+
+<!-- ================= 登记列表（背景页） ================= -->
+<div class="lpage">
+  <header class="lhd">
+    <div class="brand">
+      <div class="mk">登</div>
+      <div>
+        <h1>现场登记 <span class="who">个人</span></h1>
+        <div class="meta">刷身份证 / 手工录入 → 选套餐 → 收费打印</div>
+      </div>
+    </div>
+    <div class="hd-sp"></div>
+    <div class="lstats">
+      <div class="lstat">今日已登记<b id="stToday">0</b></div>
+      <div class="lstat warn">待收费<b id="stWait">0</b></div>
+      <div class="lstat">已打印<b id="stPrint">0</b></div>
+    </div>
+    <div class="lsearch">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="listSearch" placeholder="搜体检号 / 姓名 / 单位 / 手机号" />
+    </div>
+    <button class="btn ghost" id="btnExport">导出</button>
+    <button class="btn primary" id="btnNewDrawer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      新增登记
+    </button>
+  </header>
+
+  <main class="lmain">
+    <div class="lbar">
+      <div class="chipfilter" id="listCats">
+        <button class="on" data-st="全部">全部</button>
+        <button data-st="待收费">待收费</button>
+        <button data-st="已收费">已收费</button>
+        <button data-st="已打印">已打印</button>
+      </div>
+      <span class="ltip">点「新增登记」从右侧滑出抽屉，三步走完即落单</span>
+      <div class="right">
+        <select class="inp" id="listUnit" style="height:28px;width:206px;font-size:11.5px">
+          <option>全部单位 / 散客</option>
+        </select>
+        <span class="ltip" id="listCount">共 0 条</span>
+      </div>
+    </div>
+
+    <div class="ltablewrap">
+      <table class="ltable">
+        <thead>
+          <tr>
+            <th>体检号</th>
+            <th>受检人</th>
+            <th>性别 / 年龄</th>
+            <th>单位 / 岗位</th>
+            <th>套餐</th>
+            <th>项目</th>
+            <th>应收</th>
+            <th>状态</th>
+            <th>登记时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="listBody"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- ================= 遮罩 ================= -->
+<div class="mask" id="mask"></div>
+
+<!-- ================= 右侧抽屉 ================= -->
+<aside class="drawer" id="drawer" data-voice="off" aria-hidden="true">
+
+<!-- ================= 顶部 ================= -->
+<header class="hd">
+  <div class="brand">
+    <div class="mk">登</div>
+    <div>
+      <h1>现场登记 <span class="who">个人</span></h1>
+      <div class="meta">体检号 <b class="num" id="tbNo">保存后生成</b> · 总院 3 楼 · 1 号台</div>
+    </div>
+  </div>
+  <div class="hd-sp"></div>
+  <div class="hd-act">
+    <button class="btn ghost" id="btnReuse" title="按证件号带出上次登记的组合项目">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      <span>复用上次</span>
+    </button>
+    <button class="btn ghost" id="btnReset" title="清空重填">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+      <span>清空</span>
+    </button>
+    <button class="btn ghost" id="btnVoiceToggle" title="语音助手：边聊边选套餐">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      <span>语音助手</span>
+    </button>
+    <button class="btn primary" id="btnSaveTop">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h8V4"/><path d="M8 15h8"/></svg>
+      保存信息
+    </button>
+    <button class="btn ghost" id="btnCloseDrawer" title="关闭（Esc）" style="padding:0 8px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+
+  <!-- ================= 左：步骤 ================= -->
+  <nav class="rail" id="rail">
+    <button class="rail-step on" data-go="1"><b>1</b>人员</button>
+    <span class="rail-line"></span>
+    <button class="rail-step" data-go="2"><b>2</b>套餐</button>
+    <span class="rail-line"></span>
+    <button class="rail-step" data-go="3"><b>3</b>收费</button>
+  </nav>
+
+  <!-- ================= 中：主流程 ================= -->
+  <main class="main">
+
+    <!-- 受检人摘要 -->
+    <section class="summary">
+      <div class="sum-av" id="heroAvatar">张</div>
+      <div class="sum-id">
+        <div class="sum-name">
+          <span id="heroName">张建国</span>
+          <span class="tag male" id="heroSex">男</span>
+          <span class="tag" id="heroAge">45 岁</span>
+          <span class="tag warn" id="heroStatus">待采集照片</span>
+        </div>
+        <div class="sum-meta">
+          <span id="heroUnit">杭州精工机械制造有限公司</span><i>·</i>
+          <span id="heroDept">装配车间 / 钳工</span><i>·</i>
+          <span id="heroPkg">未选套餐</span>
+        </div>
+      </div>
+      <div class="sum-kv">
+        <div class="kv">证件号码<b class="num" id="heroId">3301**********1234</b></div>
+        <div class="kv">手机号<b class="num" id="heroPhone">138****6621</b></div>
+        <div class="kv">档案<b id="heroArch">首次来检</b></div>
+      </div>
+      <div class="sum-prog">
+        <div class="prog-top"><span>资料完成度</span><b><span id="progPct">88</span>%</b></div>
+        <div class="prog-bar"><i id="progFill" style="width:88%"></i></div>
+        <button class="prog-btn" id="progBtn">还差 1 项 · 查看清单</button>
+        <div class="prog-pop" id="progPop"><ul id="progList"></ul></div>
+      </div>
+    </section>
+
+    <!-- ========== 步骤 1 ========== -->
+    <section class="panel on" data-step="1">
+      <section class="card">
+        <div class="card-hd">
+          <h2>人员信息</h2>
+          <span class="hint">读卡或录入证件号自动带出；必填 3 项</span>
+          <div class="right"><span class="tag" id="readTag">未读卡</span></div>
+        </div>
+        <div class="card-bd">
+          <div class="idgrid">
+            <!-- 读卡 -->
+            <div class="readbox" id="reader">
+              <div class="scan"></div>
+              <div class="ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8" cy="11" r="2.1"/><path d="M5 16c.8-1.7 1.9-2.5 3-2.5s2.2.8 3 2.5M13.5 9.5h5M13.5 13h4M13.5 16.5h2.5"/></svg>
+              </div>
+              <div>
+                <h3>读卡 / 输入身份证号</h3>
+                <p>读卡设备在线时自动带出；未接设备时按号码解析出生日期与性别</p>
+              </div>
+              <button class="btn primary" id="btnRead">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>
+                读卡 / 输入号码
+              </button>
+              <div class="rd-foot">状态：<span id="readState">未读卡</span></div>
+              <div class="manual">没有身份证？<b id="linkManual">手工填写</b></div>
+            </div>
+
+            <!-- 表单 -->
+            <div>
+              <div class="grid g3">
+                <label class="field">
+                  <span class="lb">体检方式<i class="req">*</i></span>
+                  <select class="inp" id="fExamMethod">
+                    <option value="体检">体检</option>
+                    <option value="复检">复检</option>
+                    <option value="代检">代检</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="lb">证件类型</span>
+                  <select class="inp" id="fIdType">
+                    <option>居民身份证</option>
+                    <option>护照</option>
+                    <option>港澳台居住证</option>
+                    <option>其他</option>
+                  </select>
+                </label>
+                <label class="field" style="grid-column:span 2">
+                  <span class="lb">证件号码<i class="req">*</i></span>
+                  <input class="inp" id="fIdNo" placeholder="读卡自动填入，或手工录入 18 位号码" />
+                </label>
+
+                <label class="field">
+                  <span class="lb">姓名<i class="req">*</i></span>
+                  <input class="inp" id="fName" placeholder="请输入姓名" />
+                </label>
+                <label class="field">
+                  <span class="lb">性别<i class="req">*</i></span>
+                  <select class="inp" id="fSex">
+                    <option value="">请选择</option>
+                    <option>男</option>
+                    <option>女</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="lb">出生日期</span>
+                  <input class="inp" id="fBirth" type="date" />
+                </label>
+
+                <label class="field">
+                  <span class="lb">手机号<i class="req">*</i></span>
+                  <input class="inp" id="fPhone" placeholder="接收报告与短信通知" />
+                </label>
+                <label class="field">
+                  <span class="lb">体检号</span>
+                  <input class="inp num" id="fExamNo" value="保存后生成" readonly />
+                </label>
+                <label class="field">
+                  <span class="lb">登记台</span>
+                  <input class="inp" id="fDesk" value="—" readonly />
+                </label>
+              </div>
+
+              <!-- 影像 -->
+              <div class="imgrow">
+                <div class="imgchip" id="shotIdCard">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.8-1.6 1.9-2.3 3-2.3s2.2.7 3 2.3M14 9.5h4M14 13h3"/></svg>
+                  <div class="txt"><b>身份证读卡照</b><span>未采集</span></div>
+                  <button class="mini-act" id="btnShotId">读卡获取</button>
+                </div>
+                <div class="imgchip" id="shotLive">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="9" r="3.4"/><path d="M4.5 20c1.3-3.4 4.1-5 7.5-5s6.2 1.6 7.5 5"/></svg>
+                  <div class="txt"><b>现场摄像头照</b><span>未采集</span></div>
+                  <button class="mini-act" id="btnShotCam">打开摄像头</button>
+                </div>
+              </div>
+
+              <!-- 补充信息 -->
+              <div class="fold" id="foldMore">
+                <div class="fold-hd" id="foldHead">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#7b8c9d" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.2 3.9-4.8 7-4.8s5.8 1.6 7 4.8"/></svg>
+                  补充信息（单位、民族、住址、介绍人等）
+                  <span class="cnt" id="foldCnt">已填 0 项</span>
+                  <span class="arw"></span>
+                </div>
+                <div class="fold-body">
+                  <div class="inner">
+                    <div class="grid g3">
+                      <label class="field">
+                        <span class="lb">工作单位</span>
+                        <div class="with-btn">
+                          <input class="inp" id="fUnit" list="unitList" placeholder="输入关键字，从合同单位里选" />
+                          <button class="btn sm" id="btnUnit">选择</button>
+                          <datalist id="unitList"></datalist>
+                        </div>
+                      </label>
+                      <label class="field"><span class="lb">部门 / 岗位</span><input class="inp" id="fDept" placeholder="车间 / 岗位" /></label>
+                      <label class="field"><span class="lb">职业</span><input class="inp" id="fOccupation" placeholder="如 钳工" /></label>
+                      <label class="field"><span class="lb">民族</span><input class="inp" id="fNation" placeholder="如 汉族" /></label>
+                      <label class="field"><span class="lb">国籍</span><input class="inp" id="fNationality" placeholder="如 中国" /></label>
+                      <label class="field"><span class="lb">婚姻状况</span><select class="inp" id="fMarriage"><option value="">选择</option></select></label>
+                      <label class="field"><span class="lb">文化程度</span><select class="inp" id="fCulture"><option value="">选择</option></select></label>
+                      <label class="field"><span class="lb">户口类型</span><select class="inp" id="fResidenceType"><option value="">选择</option></select></label>
+                      <label class="field"><span class="lb">户籍地址</span><input class="inp" id="fResidenceAddr" placeholder="选填" /></label>
+                      <label class="field" style="grid-column:span 2"><span class="lb">家庭地址</span><input class="inp" id="fHomeAddr" placeholder="选填" /></label>
+                      <label class="field"><span class="lb">家庭联系方式</span><input class="inp" id="fFamilyPhone" placeholder="选填" /></label>
+                      <label class="field"><span class="lb">介绍人</span><input class="inp" id="fIntroducer" placeholder="姓名 / 工号" /></label>
+                      <label class="field"><span class="lb">用户等级</span><select class="inp" id="fUserLevel"><option value="">选择</option></select></label>
+                      <label class="field"><span class="lb">备注</span><input class="inp" id="fRemark" placeholder="特殊情况说明，随登记单存档" /></label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 体检设置（折叠） -->
+      <section class="card acc" id="accSetting">
+        <div class="acc-hd" id="accHead">
+          <h2>体检设置</h2>
+          <span class="sm" id="accSummary">体检类别 / 院区 / 报告领取 —— 默认取登录人配置</span>
+          <span class="arw"></span>
+        </div>
+        <div class="acc-body">
+          <div class="inner">
+            <div class="grid g3">
+              <label class="field">
+                <span class="lb">体检类别<i class="req">*</i></span>
+                <select class="inp" id="fKind"><option value="">加载中…</option></select>
+              </label>
+              <label class="field"><span class="lb">数据来源</span><input class="inp" value="现场登记" readonly /></label>
+              <label class="field"><span class="lb">院区类型</span><select class="inp" id="fCampus"><option value="1">总院区</option></select></label>
+              <label class="field"><span class="lb">预检时段</span><select class="inp" id="fPeriod"><option value="">选择时段</option></select></label>
+              <label class="field"><span class="lb">使用地点</span><input class="inp" id="fUsePlace" placeholder="如 总院 3 楼体检中心" /></label>
+              <label class="field"><span class="lb">报告领取方式</span><select class="inp" id="fReportGet"><option value="">选择</option></select></label>
+              <label class="field" style="grid-column:span 2"><span class="lb">套餐名称备注 <span class="opt">（打印在导检单抬头）</span></span><input class="inp" id="fPkgRemark" placeholder="如 2026 年度职业健康检查 · 装配车间" /></label>
+              <div class="field"><span class="lb">免费早餐</span><div class="switch on" id="swBreakfast"><i></i><span>已提供</span></div></div>
+              <label class="field"><span class="lb">分组说明</span><input class="inp" id="fGroupDesc" placeholder="如：噪声作业组" /></label>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ========== 步骤 2 ========== -->
+    <section class="panel" data-step="2">
+      <section class="card">
+        <div class="pkgband">
+          <h2>选择套餐</h2>
+          <span class="hint" id="pkgLibHint">套餐库共 — 个 · 检索或语音匹配后进候选表</span>
+          <div class="right">
+            <button class="btn sm" id="btnDiscountAll">统一折扣</button>
+            <button class="btn sm" id="btnBatchPrice">批量改价</button>
+          </div>
+        </div>
+
+        <!-- 检索条 -->
+        <div class="pkgbar">
+          <div class="combo">
+            <input class="inp" id="pkgSearch" placeholder="搜套餐：名称 / 编码 / 类别，如 入职、贵宾、000340" autocomplete="off" />
+            <div class="sug" id="pkgSug"></div>
+          </div>
+          <div class="chipfilter" id="pkgCats"></div>
+          <select class="inp" id="pkgSort" style="width:112px;flex:none">
+            <option value="match">按匹配度</option>
+            <option value="priceAsc">价格升序</option>
+            <option value="priceDesc">价格降序</option>
+          </select>
+        </div>
+
+        <!-- 候选表 -->
+        <div class="candwrap">
+          <table class="candtable">
+            <thead>
+              <tr>
+                <th>套餐候选</th>
+                <th style="width:112px">类别</th>
+                <th class="c" style="width:52px">项目</th>
+                <th class="r" style="width:80px">单价</th>
+                <th class="c" style="width:68px">匹配度</th>
+                <th class="c" style="width:54px">来源</th>
+                <th class="c" style="width:54px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="candBody"></tbody>
+          </table>
+          <div class="cand-empty" id="candEmpty" style="display:none">
+            没有匹配的套餐。换个关键词，或让客户再说一遍需求。
+          </div>
+        </div>
+        <div class="candfoot">
+          <span id="candInfo">列出 0 个候选</span>
+          <span class="tip">「带入」会把套餐项目写进下方项目表，可再增删</span>
+        </div>
+
+        <!-- 已带入套餐 -->
+        <div class="selstrip empty" id="selStrip">
+          <div class="ss-ico">套</div>
+          <div class="ss-main">
+            <div class="ss-name" id="selName">尚未带入套餐</div>
+            <div class="ss-meta" id="selMeta">在上方候选表点「带入」，项目会自动进入下方明细</div>
+          </div>
+          <div class="ss-right">
+            <b id="selPrice">¥0.00</b>
+            <button class="btn sm" id="btnPkgClear">清空</button>
+          </div>
+        </div>
+
+        <div class="addbar">
+          <div class="combo">
+            <input class="inp" id="itemInput" placeholder="快速添加：项目名称 / 简码 / 科室，回车连续添加" autocomplete="off" />
+            <div class="sug" id="itemSug"></div>
+          </div>
+          <button class="btn" id="btnBrowse">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="15" width="7" height="5" rx="1.5"/><rect x="14" y="15" width="7" height="5" rx="1.5"/></svg>
+            浏览全部 (F2)
+          </button>
+          <button class="btn" id="btnQueryPerson">查询人员项目</button>
+          <span class="tip" id="itemHint">已选 12 项 · 覆盖 9 个科室</span>
+        </div>
+
+        <div class="tblwrap">
+          <table id="itemTable">
+            <thead>
+              <tr>
+                <th class="c" style="width:32px"><input type="checkbox" id="chkAll" /></th>
+                <th style="width:40px">#</th>
+                <th>组合项目名称</th>
+                <th class="r" style="width:76px">单价</th>
+                <th class="c" style="width:82px">折扣</th>
+                <th class="r" style="width:80px">折扣价</th>
+                <th style="width:106px">支付</th>
+                <th class="c" style="width:54px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="itemBody"></tbody>
+          </table>
+          <div class="emptybox" id="itemEmpty" style="display:none">
+            还没有检查项目。上方选择<b>套餐</b>一键带入，或用左侧语音推荐、快速添加框逐项添加。
+          </div>
+        </div>
+
+        <div class="totals">
+          <span class="tot">共 <b id="sumCount">12</b> 项</span>
+          <span class="tot-sep"></span>
+          <span class="tot">原价 <b id="sumOrigin">¥680.00</b></span>
+          <span class="tot">优惠 <b id="sumDiscount" style="color:#0f8f63">-¥0.00</b></span>
+          <span class="tot-sep"></span>
+          <span class="tot">应收 <b id="sumDue" style="color:#0f766e;font-size:15px">¥680.00</b></span>
+          <div class="right">
+            <span class="tip">减免、实收在下一步填写</span>
+            <button class="btn primary sm" id="btnToFee">下一步：收费</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ========== 步骤 3 ========== -->
+    <section class="panel" data-step="3">
+      <section class="card">
+        <div class="card-hd">
+          <h2>收费与打印</h2>
+          <span class="hint">收款后打印导检单，受检人按单到各科室检查</span>
+          <div class="right"><span class="tag" id="feePkgTag">单位套餐</span></div>
+        </div>
+        <div class="card-bd">
+          <div class="fee">
+            <div>
+              <div class="feebox">
+                <h3>收费明细</h3>
+                <div class="frow"><span>项目合计（<span id="feeCount">0</span> 项原价）</span><b id="feeOrigin">¥0.00</b></div>
+                <div class="frow"><span>套餐 / 折扣优惠</span><b id="feeDiscount" style="color:#0f8f63">-¥0.00</b></div>
+                <div class="frow"><span>减免</span><input class="mini-inp" id="sumReduce" value="0.00" /></div>
+                <div class="frow fdue"><span class="lb">应收</span><b id="feeDue">¥0.00</b></div>
+              </div>
+              <div class="feebox" style="margin-top:10px">
+                <h3>收款</h3>
+                <div class="frow"><span>实收</span><input class="mini-inp" id="sumPaid" value="0.00" /></div>
+                <div class="frow"><span>找零</span><b id="feeChange">¥0.00</b></div>
+                <div class="paychips" id="payChips">
+                  <button class="on" data-pay="1">现金</button>
+                  <button data-pay="2">微信</button>
+                  <button data-pay="3">支付宝</button>
+                  <button data-pay="4">银行卡</button>
+                  <button data-pay="5">单位结算</button>
+                </div>
+                <div class="frow" style="border-top:1px dashed #dbe5ee;margin-top:6px;padding-top:7px">
+                  <span>收费备注</span>
+                  <input class="inp" id="feeRemark" style="width:56%;height:28px;font-size:11.5px" placeholder="如：单位挂账，月底结算" />
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="feebox">
+                <h3>打印与通知</h3>
+                <label class="optrow"><input type="checkbox" id="chkGuide" checked /> 导检单（A4）<span class="lb2">含条码与科室顺序</span></label>
+                <label class="optrow"><input type="checkbox" id="chkBarcode" checked /> 条码贴（每科 1 张）<span class="lb2" id="barcodeCount">按科室数生成</span></label>
+                <label class="optrow"><input type="checkbox" id="chkReceipt" /> 收费凭条<span class="lb2">热敏小票</span></label>
+                <label class="optrow"><input type="checkbox" id="chkSms" checked /> 短信通知<span class="lb2" id="smsHint">报告领取：—</span></label>
+                <div class="frow" style="border-top:1px dashed #dbe5ee;margin-top:5px;padding-top:7px">
+                  <span>预计出报告</span><b id="feeReportDate">保存后按项目周期计算</b>
+                </div>
+              </div>
+              <div class="note blue" style="margin-top:10px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+                <span>保存后进入「在检管理」，导检单条码用于各科室扫码调项目。</span>
+              </div>
+              <div class="feeact">
+                <button class="btn" id="btnSaveOnly">仅保存</button>
+                <button class="btn primary" id="btnSavePrint">保存并打印导检单</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- ================= 右：语音助手 ================= -->
+  <aside class="voice">
+    <div class="voice-hd">
+      <h2><span class="dot"></span>语音助手</h2>
+      <span class="tag soon" id="voiceTag">ASR</span>
+      <div class="right">
+        <button class="btn sm" id="btnVoiceClose">收起</button>
+        <button class="btn sm" id="btnVoiceReset">重置</button>
+      </div>
+    </div>
+    <div class="voice-bd">
+      <div class="vcchat" id="vcChat">
+        <div class="chat-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          边聊边登记：点「开始倾听」<br />或粘贴聊天记录生成推荐
+        </div>
+      </div>
+      <div class="microw">
+        <button class="mic" id="btnMic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          <span id="micLabel">开始倾听</span>
+        </button>
+        <div class="waves" id="waves">
+          <i style="animation-delay:0s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.2s"></i>
+          <i style="animation-delay:.3s"></i><i style="animation-delay:.15s"></i><i style="animation-delay:.05s"></i>
+          <i style="animation-delay:.25s"></i><i style="animation-delay:.35s"></i>
+        </div>
+        <div class="vctime">时长 <b id="vcTimer">00:00</b></div>
+        <div class="vctools">
+          <button class="btn sm" id="btnVoiceText">粘贴</button>
+        </div>
+      </div>
+      <div id="voiceTextWrap" style="display:none">
+        <textarea class="inp" id="voiceText" rows="3" style="height:auto;padding:7px 9px;resize:vertical"
+          placeholder="粘贴与受检人的聊天记录，如：车间噪音大，最近耳朵嗡嗡响，想查听力和血脂"></textarea>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button class="btn primary sm" id="btnVoiceAnalyze">生成推荐</button>
+          <span style="font-size:10px;color:#a4b3c2;align-self:center">按关键词匹配，替代 ASR 联调</span>
+        </div>
+      </div>
+      <div class="vchint">识别接口：<code>POST /admin/v2/reg/voice/recommend</code>（对话文本 + 性别 + 年龄 → 套餐候选与加项）。浏览器不支持语音识别时用「粘贴」。</div>
+
+      <div class="rechead" id="recHead"><b>推荐结果</b><span>等待对话输入</span></div>
+      <div class="reclist" id="recList">
+        <div class="recempty">结束倾听后给出<br /><b>1 个套餐 + 若干项目</b>，每条带依据</div>
+      </div>
+      <div class="recact">
+        <button class="btn primary" id="btnRecApply" disabled>套用套餐</button>
+        <button class="btn" id="btnRecApplyAll" disabled>套餐 + 项目</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- ================= 底部 ================= -->
+<footer class="bar">
+  <div class="bar-sum">
+    <div class="bar-kv big">应收<b id="abDue">¥0.00</b></div>
+    <div class="bar-kv" style="border-left:1px solid #e6edf4;padding-left:14px">
+      完成度<b style="font-size:12.5px"><span id="abPct">0</span>% · <span id="abCount">0</span> 项</b>
+    </div>
+  </div>
+  <div class="bar-act">
+    <button class="btn primary" id="btnNext1">下一步：选套餐</button>
+    <button class="btn" id="btnPrev2" style="display:none">上一步</button>
+    <button class="btn primary" id="btnNext2" style="display:none">下一步：收费</button>
+    <button class="btn" id="btnPrev3" style="display:none">上一步</button>
+    <button class="btn" id="btnDraft3" style="display:none">存草稿</button>
+    <button class="btn primary" id="btnPrint3" style="display:none">保存并打印导检单</button>
+  </div>
+</footer>
+
+</aside>
+
+<div class="toasts" id="toastHost"></div>
+
+<script>
+/* ============================================================================
+ * 现场登记（个人）—— 全部数据来自后端 /admin/v2/reg，保存落库
+ * 页面内不保留任何演示数据：套餐、组合项目、单位、字典、人员全部实时读取；
+ * 登记提交走 POST /admin/v2/reg/save（人员 + 单头 + 明细 + 小项 + 收费 + 改价留痕）。
+ * ========================================================================== */
+
+const API = {
+  base: '/admin/v2/reg',
+  token() { try { return localStorage.getItem('hms_token') || '' } catch (e) { return '' } },
+  user() { try { return JSON.parse(localStorage.getItem('hms_user') || 'null') || {} } catch (e) { return {} } },
+  async call(method, path, body) {
+    const headers = { 'Content-Type': 'application/json' };
+    const tk = this.token();
+    if (tk) headers.Authorization = 'Bearer ' + tk;
+    let r;
+    try {
+      r = await fetch(path, {
+        method, headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+        credentials: 'include',
+        signal: AbortSignal.timeout(20000)
+      });
+    } catch (e) {
+      throw new Error('网络异常，后端未响应');
+    }
+    if (r.status === 401 || r.status === 403) throw new Error('登录已过期，请重新登录后再登记');
+    let j;
+    try { j = await r.json() } catch (e) { throw new Error('接口返回异常（HTTP ' + r.status + '）') }
+    if (j && j.code === '0') return j.data;
+    throw new Error((j && (j.message || j.msg)) || ('接口失败（HTTP ' + r.status + '）'));
+  },
+  get(p, q) { return this.call('GET', p + (q ? (p.includes('?') ? '&' : '?') + q : '')) },
+  post(p, b) { return this.call('POST', p, b || {}) }
+};
+
+const money = n => '¥' + (Math.round(Number(n || 0) * 100) / 100).toFixed(2);
+const $ = id => document.getElementById(id);
+const V = id => { const el = $(id); return el ? el.value : ''; };
+const SV = (id, v) => { const el = $(id); if (el) el.value = v == null ? '' : v; };
+const setTxt = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+const num = v => { const n = Number(String(v == null ? '' : v).replace(/[^\d.-]/g, '')); return isNaN(n) ? 0 : n; };
+const pad2 = n => String(n).padStart(2, '0');
+
+function toast(msg, kind) {
+  const host = $('toastHost'); if (!host) return;
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind === 'warn' ? ' warn' : '');
+  el.innerHTML = '<span class="tk"><svg viewBox="0 0 12 12"><path d="M2 6.2 4.6 8.8 10 3.4"/></svg></span><span></span>';
+  el.lastElementChild.textContent = msg;
+  host.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(4px)'; el.style.transition = '.2s'; }, 3000);
+  setTimeout(() => el.remove(), 3400);
+}
+
+/* ===================== 状态（无演示内容） ===================== */
+const state = {
+  step: 1,
+  dict: {},                 // dictCode -> [{code,name}]
+  itemSeq: 0,               // 明细临时 id
+  items: [],                // {key,comboId,code,name,deptId,dept,price,disc,payWay,fromPkg,subs[]}
+  pkg: null,                // {packageId,code,name,price,type,comboCount}
+  cands: [],                // 候选 [{packageId,code,name,price,comboCount,category,type,score,source,basis}]
+  cat: '全部',
+  cats: [],
+  pkgTotal: 0,
+  units: [],
+  unit: null,               // 选中的合同单位 {unitName,unitId,unitCode,contractId}
+  rec: null,                // 语音推荐结果
+  reduce: 0,
+  paid: 0,
+  paidTouched: false,
+  payCode: '1',
+  picked: new Set(),
+  readCard: false,
+  shotId: false,
+  shotCam: false,
+  shotIdPhoto: '',
+  sitePhoto: '',
+  transcript: '',
+  voiceUsed: false,
+  saved: null,              // {peNo,orderId,status}
+  srcOrderId: '',           // 续办：原单 order_id（保存时沿用体检号并作废旧单）
+  srcPeNo: '',
+  recognizer: null,
+  recognizing: false,
+  vcTimer: null,
+  vcSec: 0
+};
+
+/* ===================== 台账列表（真实登记数据） ===================== */
+const listState = {
+  rows: [], total: 0, page: 1, size: 20, loading: false,
+  summary: {}, filter: { st: '全部', unit: '全部单位 / 散客', kw: '' }
+};
+
+async function loadList(append) {
+  if (listState.loading) return;
+  listState.loading = true;
+  if (!append) listState.page = 1;
+  const q = ['current=' + listState.page, 'size=' + listState.size,
+    'status=' + encodeURIComponent(listState.filter.st)];
+  if (listState.filter.kw) q.push('keyword=' + encodeURIComponent(listState.filter.kw));
+  if (listState.filter.unit && listState.filter.unit !== '全部单位 / 散客') q.push('unit=' + encodeURIComponent(listState.filter.unit));
+  try {
+    const d = await API.get(API.base + '/list', q.join('&'));
+    const rows = d.records || [];
+    listState.rows = append ? listState.rows.concat(rows) : rows;
+    listState.total = d.total || 0;
+    listState.summary = d.summary || {};
+    setTxt('stToday', listState.summary.today || 0);
+    setTxt('stWait', listState.summary.unpaid || 0);
+    setTxt('stPrint', listState.summary.printed || 0);
+    renderUnitOptions(d.units || []);
+    renderList();
+  } catch (e) {
+    toast(e.message, 'warn');
+    setTxt('listCount', '加载失败');
+  } finally {
+    listState.loading = false;
+  }
+}
+
+function renderUnitOptions(units) {
+  const sel = $('listUnit'); if (!sel) return;
+  const cur = sel.value || '全部单位 / 散客';
+  sel.innerHTML = ['全部单位 / 散客'].concat(units).map(u => '<option>' + u + '</option>').join('');
+  sel.value = (cur === '全部单位 / 散客' || units.indexOf(cur) >= 0) ? cur : '全部单位 / 散客';
+}
+
+function stTag(t) {
+  const m = { '待收费': 'wait', '已收费': 'done', '已打印': 'print', '草稿': 'draft' };
+  return '<span class="st ' + (m[t] || 'draft') + '">' + t + '</span>';
+}
+
+function renderList() {
+  const body = $('listBody'); if (!body) return;
+  const rows = listState.rows;
+  let html = rows.map(r => {
+    const phone = String(r.phone || '').replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2');
+    return '<tr>' +
+      '<td class="lno">' + (r.peNo || '') + '</td>' +
+      '<td><div class="lname">' + (r.name || '') + '</div><div class="lsub">' + (phone || '—') + '</div></td>' +
+      '<td>' + (r.sexName || '') + (r.age ? ' · ' + r.age + ' 岁' : '') + '</td>' +
+      '<td><div>' + (r.unit || '散客') + '</div><div class="lsub">' + (r.dept || '—') + '</div></td>' +
+      '<td>' + (r.packageName || '<span style="color:#a4b3c2">未选</span>') + '</td>' +
+      '<td>' + (r.itemCount || 0) + '</td>' +
+      '<td class="money">' + money(r.receivable) + '</td>' +
+      '<td>' + stTag(r.statusText) + '</td>' +
+      '<td>' + (r.registerTime || '') + '</td>' +
+      '<td><button class="btn sm" data-cont="' + (r.peNo || '') + '">继续登记</button> ' +
+      '<button class="btn sm ghost" data-print="' + (r.peNo || '') + '">打印</button></td>' +
+      '</tr>';
+  }).join('');
+  if (!html) {
+    html = '<tr><td colspan="10" style="text-align:center;color:#93a5b7;padding:26px">没有符合条件的登记单</td></tr>';
+  } else if (listState.rows.length < listState.total) {
+    html += '<tr><td colspan="10" style="text-align:center;padding:10px">' +
+      '<button class="btn sm" id="btnMore">加载更多（已显示 ' + listState.rows.length + ' / ' + listState.total + '）</button></td></tr>';
+  }
+  body.innerHTML = html;
+  body.querySelectorAll('[data-cont]').forEach(b => { b.onclick = () => continueOrder(b.dataset.cont); });
+  body.querySelectorAll('[data-print]').forEach(b => { b.onclick = () => printOrder(b.dataset.print); });
+  const more = $('btnMore');
+  if (more) more.onclick = () => { listState.page++; loadList(true); };
+  setTxt('listCount', '共 ' + listState.total + ' 条' + (listState.rows.length < listState.total ? ' · 已显示 ' + listState.rows.length : ''));
+}
+
+async function printOrder(peNo) {
+  if (!peNo) return;
+  try {
+    await API.post('/admin/v2/inspect/print', { no: peNo, kinds: ['导检单'] });
+    toast('已生成导检单打印任务：' + peNo);
+    loadList();
+  } catch (e) { toast(e.message, 'warn'); }
+}
+
+async function continueOrder(peNo) {
+  if (!peNo) return;
+  try {
+    const d = await API.get(API.base + '/order', 'peNo=' + encodeURIComponent(peNo));
+    fillDrawerFromOrder(d);
+    openDrawer(false);
+    toast('已回填 ' + peNo + '，保存将更新这张单');
+  } catch (e) { toast(e.message, 'warn'); }
+}
+
+function fillDrawerFromOrder(d) {
+  const p = d.person || {}, o = d.order || {};
+  state.srcOrderId = String(o.order_id || '');
+  state.srcPeNo = o.pe_no || '';
+  const setV = (id, v) => { if ($(id)) $(id).value = v == null ? '' : v; };
+  setV('fIdNo', p.id_card_no); setV('fName', p.name); setV('fSex', p.sex_flag);
+  setV('fBirth', p.birthday ? String(p.birthday).slice(0, 10) : '');
+  setV('fPhone', p.phone); setV('fIdType', p.id_type_flag);
+  setV('fUnit', p.work_unit); setV('fDept', p.dept_name);
+  setV('fOccupation', p.occupation_flag); setV('fMarriage', p.marriage_flag);
+  setV('fCulture', p.culture_flag); setV('fResidenceType', p.residence_type_flag);
+  setV('fResidenceAddr', p.residence_address); setV('fHomeAddr', p.home_address);
+  setV('fFamilyPhone', p.family_phone); setV('fIntroducer', p.introducer_id);
+  setV('fUserLevel', p.user_level_flag); setV('fReportGet', p.report_get_flag);
+  setV('fPeriod', p.precheck_period); setV('fRemark', p.remark);
+  setV('fNation', p.nation_flag); setV('fNationality', p.nationality_flag);
+  setV('fKind', o.physical_type_flag || ($('fKind') ? V('fKind') : ''));
+  setV('fExamMethod', o.exam_method_flag || '体检');
+  setV('fPkgRemark', p.package_remark || o.package_remark); setV('fGroupDesc', o.group_desc);
+  setV('fUsePlace', o.use_place); setV('feeRemark', o.fee_remark);
+  setV('fExamNo', o.pe_no);
+  if ($('swBreakfast')) {
+    $('swBreakfast').classList.toggle('on', p.breakfast_flag === '1');
+    const sp = $('swBreakfast').querySelector('span');
+    if (sp) sp.textContent = p.breakfast_flag === '1' ? '已提供' : '不提供';
+  }
+  state.pkg = o.package_id ? {
+    packageId: String(o.package_id), code: o.package_code || '', name: o.package_name || '',
+    price: Number(o.package_price || 0), type: o.package_type || '', comboCount: (d.items || []).length
+  } : null;
+  state.items = (d.items || []).map(it => ({
+    key: 'i' + (++state.itemSeq),
+    comboId: String(it.comboId || ''),
+    code: String(it.comboId || it.name || ''),
+    name: it.name || '',
+    deptId: it.deptId || '',
+    dept: it.deptName || '未指定科室',
+    price: Number(it.price || 0),
+    disc: Number(it.discount || 100),
+    payWay: it.payWay || '2',
+    fromPkg: it.addChannel === 'PACKAGE',
+    subs: (it.subs || []).map(s => ({ subName: s.subName, deptName: s.deptName, price: Number(s.price || 0) }))
+  }));
+  state.picked.clear();
+  state.readCard = !!p.id_card_no;
+  state.shotId = !!p.idcard_photo;
+  state.shotCam = !!p.site_photo;
+  state.shotIdPhoto = p.idcard_photo || '';
+  state.sitePhoto = p.site_photo || '';
+  state.paidTouched = true;
+  state.paid = Number(o.total_paid || 0);
+  const after = state.items.reduce((a, it) => a + itemDiscounted(it), 0);
+  state.reduce = Math.max(0, Math.round((after - Number(o.total_receivable || 0)) * 100) / 100);
+  if ($('sumPaid')) SV('sumPaid', state.paid.toFixed(2));
+  if ($('sumReduce')) SV('sumReduce', state.reduce.toFixed(2));
+  if (state.shotIdPhoto) showChipImage($('shotIdCard'), state.shotIdPhoto);
+  if (state.sitePhoto) showChipImage($('shotLive'), state.sitePhoto);
+  setTxt('tbNo', o.pe_no || '保存后生成');
+  setTxt('heroPkg', state.pkg ? state.pkg.name : '未选套餐');
+  setTxt('readState', p.id_card_no ? '已回填' : '未读卡');
+  $('readTag').textContent = p.id_card_no ? '已回填' : '未读卡';
+  $('readTag').className = 'tag ' + (p.id_card_no ? 'ok' : '');
+  renderCandCats(); renderCands(); renderItems(); renderRec(); updateProgress();
+}
+
+function exportCsv() {
+  if (!listState.rows.length) { toast('当前没有可导出的数据', 'warn'); return; }
+  const head = ['体检号', '姓名', '性别', '年龄', '手机号', '单位', '部门', '套餐', '项目数', '应收', '实收', '状态', '登记时间'];
+  const lines = [head.join(',')].concat(listState.rows.map(r => [
+    r.peNo, r.name, r.sexName, r.age, r.phone, r.unit, r.dept, r.packageName,
+    r.itemCount, r.receivable, r.paid, r.statusText, r.registerTime
+  ].map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')));
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '现场登记台账-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  toast('已导出 ' + listState.rows.length + ' 条');
+}
+
+/* ===================== 抽屉开关 ===================== */
+function openDrawer(focusName) {
+  const d = $('drawer'); if (!d) return;
+  d.classList.add('open');
+  d.setAttribute('aria-hidden', 'false');
+  $('mask').classList.add('on');
+  document.body.classList.add('lock');
+  if (focusName) {
+    clearForm();
+    const sh = d.querySelector('.shell');
+    if (sh) sh.scrollTop = 0;
+    setTimeout(() => { if ($('fName')) $('fName').focus(); }, 80);
+  }
+}
+
+function closeDrawer() {
+  const d = $('drawer'); if (!d) return;
+  d.classList.remove('open');
+  d.setAttribute('aria-hidden', 'true');
+  d.dataset.voice = 'off';
+  $('mask').classList.remove('on');
+  document.body.classList.remove('lock');
+}
+
+function clearForm() {
+  ['fIdNo', 'fName', 'fSex', 'fBirth', 'fPhone', 'fUnit', 'fDept', 'fOccupation', 'fNation',
+    'fNationality', 'fResidenceAddr', 'fHomeAddr', 'fFamilyPhone', 'fIntroducer', 'fRemark',
+    'fPkgRemark', 'fUsePlace', 'fGroupDesc', 'feeRemark'].forEach(id => { if ($(id)) $(id).value = ''; });
+  ['fMarriage', 'fCulture', 'fResidenceType', 'fPeriod'].forEach(id => { if ($(id)) $(id).value = ''; });
+  state.readCard = false; state.shotId = false; state.shotCam = false;
+  state.shotIdPhoto = ''; state.sitePhoto = '';
+  state.picked.clear(); state.pkg = null; state.items = []; state.cands = [];
+  state.rec = null; state.saved = null; state.transcript = ''; state.voiceUsed = false;
+  state.unit = null; state.reduce = 0; state.paid = 0; state.paidTouched = false;
+  state.srcOrderId = ''; state.srcPeNo = '';
+  if ($('sumPaid')) SV('sumPaid', '0.00');
+  if ($('sumReduce')) SV('sumReduce', '0.00');
+  setTxt('readState', '未读卡');
+  setTxt('readTag', '未读卡'); if ($('readTag')) $('readTag').className = 'tag';
+  if ($('reader')) $('reader').classList.remove('ok');
+  if ($('shotIdCard')) {
+    $('shotIdCard').classList.remove('done');
+    const sp = $('shotIdCard').querySelector('span'); if (sp) sp.textContent = '未采集';
+  }
+  if ($('btnShotId')) $('btnShotId').textContent = '读卡获取';
+  if ($('shotLive')) {
+    $('shotLive').classList.remove('done');
+    const sp = $('shotLive').querySelector('span'); if (sp) sp.textContent = '未采集';
+  }
+  if ($('btnShotCam')) $('btnShotCam').textContent = '打开摄像头';
+  if ($('pkgSearch')) SV('pkgSearch', '');
+  setTxt('heroName', '未登记'); setTxt('heroSex', '—');
+  if ($('heroSex')) $('heroSex').className = 'tag';
+  setTxt('heroAge', '—'); setTxt('heroId', '—'); setTxt('heroPhone', '—');
+  setTxt('heroPkg', '未选套餐'); setTxt('heroUnit', '—'); setTxt('heroDept', '—'); setTxt('heroArch', '—');
+  setTxt('tbNo', '保存后生成'); if ($('fExamNo')) SV('fExamNo', '保存后生成');
+  setTxt('tbTime', '—');
+  setTxt('feeReportDate', '保存后按项目周期计算');
+  searchPackages(); renderRec(); renderItems();
+  goStep(1, true);
+}
+
+/* ===================== 基础数据（字典 / 分类 / 套餐 / 单位） ===================== */
+async function loadDict() {
+  const d = await API.get(API.base + '/dict');
+  state.dict = d || {};
+}
+
+function dictItems(code) { return (state.dict && state.dict[code]) || []; }
+
+function fillSelect(id, code, placeholder, keepFirst) {
+  const el = $(id); if (!el) return;
+  const list = dictItems(code);
+  const head = keepFirst ? el.options[0] && el.options[0].outerHTML : '<option value="">' + (placeholder || '选择') + '</option>';
+  el.innerHTML = head + list.map(x => '<option value="' + x.itemCode + '">' + x.itemName + '</option>').join('');
+}
+
+function fillDictSelects() {
+  fillSelect('fSex', 'sex', '请选择');
+  fillSelect('fIdType', 'idType', '请选择');
+  fillSelect('fKind', 'physicalType', '请选择');
+  fillSelect('fReportGet', 'reportGet', '选择');
+  fillSelect('fMarriage', 'marriage', '选择');
+  fillSelect('fCulture', 'culture', '选择');
+  fillSelect('fResidenceType', 'residenceType', '选择');
+  fillSelect('fUserLevel', 'userLevel', '选择');
+  fillSelect('fPeriod', 'precheckPeriod', '选择时段');
+  const lv = dictItems('userLevel').find(x => x.itemName.includes('普通'));
+  if (lv && $('fUserLevel')) SV('fUserLevel', lv.itemCode);
+}
+
+function applyUser() {
+  const u = API.user();
+  const name = u.realName || u.nickname || u.username || '当前操作员';
+  setTxt('fDesk', '1 号台 · ' + name);
+  if ($('fDesk')) SV('fDesk', '1 号台 · ' + name);
+}
+
+async function loadCategories() {
+  try {
+    const list = await API.get(API.base + '/package/categories');
+    state.cats = (list || []).map(x => ({ category: x.category, count: x.count }));
+  } catch (e) { state.cats = []; }
+  renderCandCats();
+}
+
+async function loadUnits(keyword) {
+  try {
+    state.units = await API.get(API.base + '/units', keyword ? 'keyword=' + encodeURIComponent(keyword) : '') || [];
+  } catch (e) { state.units = []; }
+  const dl = $('unitList'); if (!dl) return;
+  dl.innerHTML = state.units.map(u => '<option value="' + (u.unitName || '') + '">' + (u.organizationTypeName || u.contractCode || '') + '</option>').join('');
+}
+
+function pickUnitByName(name) {
+  const hit = state.units.find(u => String(u.unitName || '').trim() === String(name || '').trim());
+  state.unit = hit || null;
+  if (hit) {
+    setTxt('heroUnit', hit.unitName);
+    setTxt('heroArch', hit.contractCode ? '合同 ' + hit.contractCode : '合同单位');
+  } else {
+    setTxt('heroUnit', name || '—');
+  }
+}
+
+/* ===================== 套餐候选 ===================== */
+async function searchPackages() {
+  const kw = (V('pkgSearch') || '').trim();
+  const cat = state.cat || '全部';
+  const q = ['current=1', 'size=30'];
+  if (kw) q.push('keyword=' + encodeURIComponent(kw));
+  if (cat !== '全部') q.push('category=' + encodeURIComponent(cat));
+  try {
+    const d = await API.get(API.base + '/packages', q.join('&'));
+    state.pkgTotal = d.total || 0;
+    state.cands = (d.records || []).map(p => ({
+      packageId: p.packageId, code: p.packageCode, name: p.packageName,
+      price: Number(p.price || 0), comboCount: p.comboCount || 0,
+      category: p.category || '其他', type: p.packageType || '',
+      score: 0, source: kw ? '检索' : '热门', basis: ''
+    }));
+  } catch (e) {
+    state.cands = [];
+    toast(e.message, 'warn');
+  }
+  renderCandCats(); renderCands();
+}
+
+function renderCandCats() {
+  const host = $('pkgCats'); if (!host) return;
+  const cats = ['全部'].concat(state.cats.map(c => c.category));
+  host.innerHTML = cats.map(c => {
+    const cnt = c === '全部' ? state.pkgTotal : (state.cats.find(x => x.category === c) || {}).count;
+    return '<button class="' + ((state.cat || '全部') === c ? 'on' : '') + '" data-cat="' + c + '">' + c +
+      (cnt ? ' <span style="opacity:.6">' + cnt + '</span>' : '') + '</button>';
+  }).join('');
+  host.querySelectorAll('button').forEach(b => {
+    b.onclick = () => { state.cat = b.dataset.cat; renderCandCats(); searchPackages(); };
+  });
+}
+
+function renderCands() {
+  const list = state.cands || [];
+  const body = $('candBody');
+  const empty = $('candEmpty');
+  if (empty) empty.style.display = list.length ? 'none' : 'block';
+  if (body) {
+    body.innerHTML = list.map(c => {
+      const on = state.pkg && state.pkg.packageId === c.packageId;
+      const score = Number(c.score || 0);
+      return '<tr class="' + (on ? 'on' : '') + '">' +
+        '<td><div class="cnm">' + c.name + '</div><div class="csub">' + c.code + ' · ' + (c.type === '1' ? '单位套餐' : c.type === '2' ? '个人套餐' : (c.category || '套餐')) + '</div></td>' +
+        '<td class="cf">' + (c.category || '—') + '</td>' +
+        '<td class="c">' + (c.comboCount || 0) + '</td>' +
+        '<td class="r money">' + money(c.price) + '</td>' +
+        '<td class="c">' + (score ? '<span class="sc ' + (score >= 90 ? 'hi' : '') + '">' + score + '%</span>' : '<span class="sc dash">—</span>') + '</td>' +
+        '<td class="c"><span class="src">' + (c.source || '检索') + '</span></td>' +
+        '<td class="c">' + (on ? '<span class="tag ok">已选</span>' : '<button class="btn sm" data-take="' + c.packageId + '">带入</button>') + '</td>' +
+        '</tr>';
+    }).join('');
+    body.querySelectorAll('[data-take]').forEach(b => { b.onclick = () => pickPackage(b.dataset.take); });
+  }
+  setTxt('candInfo', '候选 ' + list.length + ' 个 · 套餐库共 ' + (state.pkgTotal || 0) + ' 个');
+  setTxt('pkgLibHint', (state.pkgTotal || 0) + ' 个套餐 · 支持名称/编码/类别检索，语音匹配结果直接进候选表');
+  renderSelStrip();
+}
+
+function renderSelStrip() {
+  const strip = $('selStrip');
+  const p = state.pkg;
+  if (!p) {
+    if (strip) strip.classList.add('empty');
+    setTxt('selName', '尚未带入套餐');
+    setTxt('selMeta', '在上方候选表点「带入」，套餐内的组合项目会自动写入下方明细');
+    setTxt('selPrice', '¥0.00');
+    return;
+  }
+  if (strip) strip.classList.remove('empty');
+  const pkgSum = state.items.filter(x => x.fromPkg).reduce((a, x) => a + itemDiscounted(x), 0);
+  const cut = Math.max(0, pkgSum - Number(p.price || 0));
+  setTxt('selName', p.name);
+  setTxt('selMeta', p.code + ' · ' + (p.comboCount || 0) + ' 组合项目 · 套餐价 ' + money(p.price) +
+    (cut > 0 ? ' · 比单项合计省 ' + money(cut) : ''));
+  setTxt('selPrice', money(p.price));
+}
+
+async function pickPackage(packageId, quiet) {
+  if (!packageId) return;
+  try {
+    const d = await API.get(API.base + '/package/detail', 'packageId=' + encodeURIComponent(packageId));
+    const combos = d.comboList || [];
+    if (!combos.length) { toast('该套餐没有配置组合项目，可在下方手工加项', 'warn'); return; }
+    state.pkg = {
+      packageId: d.packageId, code: d.packageCode, name: d.packageName,
+      price: Number(d.price || 0), type: d.packageType || '', comboCount: combos.length
+    };
+    // 套餐内的组合项目替换掉上一次套餐带进来的行，手工加项保留
+    state.items = state.items.filter(x => !x.fromPkg);
+    combos.forEach(c => {
+      state.items.push({
+        key: 'i' + (++state.itemSeq),
+        comboId: String(c.comboId || c.comboCode || ''),
+        code: c.comboCode || '', name: c.comboName || '', deptId: c.deptId || '',
+        dept: c.deptName || '未指定科室',
+        price: Number(c.price || 0), disc: 100, payWay: '1', fromPkg: true,
+        subs: (c.subList || []).map(s => ({ subName: s.subName, deptName: s.deptName, price: Number(s.price || 0) }))
+      });
+    });
+    state.picked.clear();
+    setTxt('heroPkg', state.pkg.name);
+    setTxt('feePkgTag', state.pkg.type === '1' ? '单位套餐' : '个人套餐');
+    renderCands(); renderItems(); renderRec();
+    if (!quiet) toast('已带入「' + state.pkg.name + '」' + combos.length + ' 个组合项目 · ' + money(state.pkg.price));
+  } catch (e) { toast(e.message, 'warn'); }
+}
+
+function clearPackage() {
+  state.pkg = null;
+  state.items = state.items.filter(x => !x.fromPkg);
+  state.picked.clear();
+  setTxt('heroPkg', '未选套餐');
+  setTxt('feePkgTag', '自由组合');
+  renderCands(); renderItems(); renderRec();
+  toast('已清空套餐，保留手工加的项目', 'warn');
+}
+
+/* ===================== 项目表 ===================== */
+const itemDiscounted = it => Math.round(it.price * (it.disc / 100) * 100) / 100;
+
+function renderItems() {
+  const body = $('itemBody');
+  if (!body) return;
+  if (!state.items.length) {
+    body.innerHTML = '';
+    if ($('itemEmpty')) $('itemEmpty').style.display = 'block';
+  } else {
+    if ($('itemEmpty')) $('itemEmpty').style.display = 'none';
+    body.innerHTML = state.items.map((it, i) => `
+      <tr data-i="${i}">
+        <td class="c"><input type="checkbox" class="row-chk" ${state.picked.has(i) ? 'checked' : ''} /></td>
+        <td class="num" style="color:#9aabbb">${pad2(i + 1)}</td>
+        <td>
+          <div class="item-name">${it.name}${it.fromPkg ? ' <span class="tag" style="font-size:9px">套餐</span>' : ''}</div>
+          <div class="item-sub">${it.code} · ${it.dept}</div>
+        </td>
+        <td class="r money">${money(it.price)}</td>
+        <td class="c"><input class="mini-inp disc-inp" style="width:50px" value="${it.disc}" /><span style="color:#a9b8c6;font-size:10px">%</span></td>
+        <td class="r money b">${money(itemDiscounted(it))}</td>
+        <td>
+          <select class="mini-sel pay-sel">
+            ${[['1', '单位支付'], ['2', '自费'], ['3', 'HIS 记账']].map(v => `<option value="${v[0]}" ${it.payWay === v[0] ? 'selected' : ''}>${v[1]}</option>`).join('')}
+          </select>
+        </td>
+        <td class="c"><button class="link-del">移除</button></td>
+      </tr>`).join('');
+
+    body.querySelectorAll('tr').forEach(tr => {
+      const i = Number(tr.dataset.i);
+      tr.querySelector('.row-chk').onchange = e => {
+        if (e.target.checked) state.picked.add(i); else state.picked.delete(i);
+        syncChkAll();
+      };
+      tr.querySelector('.disc-inp').oninput = e => {
+        let v = num(e.target.value);
+        state.items[i].disc = Math.max(0, Math.min(100, v));
+        e.target.value = state.items[i].disc;
+        tr.querySelectorAll('td')[5].textContent = money(itemDiscounted(state.items[i]));
+        recalc();
+      };
+      tr.querySelector('.pay-sel').onchange = e => { state.items[i].payWay = e.target.value; };
+      tr.querySelector('.link-del').onclick = () => {
+        const nm = state.items[i].name;
+        state.items.splice(i, 1); state.picked.clear();
+        renderItems(); renderRec(); toast('已移除「' + nm + '」', 'warn');
+      };
+    });
+  }
+  const depts = new Set(state.items.map(i => i.dept));
+  setTxt('itemHint', '已选 ' + state.items.length + ' 项 · 覆盖 ' + depts.size + ' 个科室');
+  if ($('barcodeCount')) $('barcodeCount').textContent = '共 ' + depts.size + ' 张';
+  syncChkAll();
+  recalc();
+}
+
+function syncChkAll() {
+  const all = $('chkAll'); if (!all) return;
+  all.checked = state.items.length > 0 && state.picked.size === state.items.length;
+  all.indeterminate = state.picked.size > 0 && state.picked.size < state.items.length;
+}
+
+/* ===================== 合计 ===================== */
+function recalc() {
+  const origin = state.items.reduce((a, it) => a + it.price, 0);
+  const after = state.items.reduce((a, it) => a + itemDiscounted(it), 0);
+  const pkgSum = state.items.filter(x => x.fromPkg).reduce((a, it) => a + itemDiscounted(it), 0);
+  const pkgCut = state.pkg ? Math.max(0, pkgSum - Number(state.pkg.price || 0)) : 0;
+  const reduce = Number(state.reduce) || 0;
+  const due = Math.max(0, Math.round((after - pkgCut - reduce) * 100) / 100);
+  const paid = Number(state.paid) || 0;
+  const change = Math.max(0, Math.round((paid - due) * 100) / 100);
+
+  setTxt('sumCount', state.items.length);
+  setTxt('sumOrigin', money(origin));
+  setTxt('sumDiscount', '-' + money(origin - after + pkgCut));
+  setTxt('sumDue', money(due));
+  setTxt('feeCount', state.items.length);
+  setTxt('feeOrigin', money(origin));
+  setTxt('feeDiscount', '-' + money(origin - after + pkgCut));
+  setTxt('feeDue', money(due));
+  setTxt('feeChange', money(change));
+  setTxt('abDue', money(due));
+  setTxt('abCount', state.items.length);
+  const rg = $('fReportGet');
+  const rgText = rg && rg.selectedIndex >= 0 ? rg.options[rg.selectedIndex].text : '—';
+  setTxt('smsHint', '报告领取：' + (rg ? rgText : '—'));
+  // 实收默认等于应收（用户改过就不再自动覆盖）
+  if (!state.paidTouched && due > 0) {
+    state.paid = due;
+    if ($('sumPaid') && document.activeElement !== $('sumPaid')) SV('sumPaid', due.toFixed(2));
+  }
+  updateProgress();
+  renderSelStrip();
+}
+
+/* ===================== 完成度 ===================== */
+const CHECKS = [
+  { key: 'idNo', label: '证件号码' },
+  { key: 'name', label: '姓名与性别' },
+  { key: 'phone', label: '手机号' },
+  { key: 'unit', label: '工作单位' },
+  { key: 'pkg', label: '体检套餐' },
+  { key: 'items', label: '检查项目' },
+  { key: 'photo', label: '证件 / 现场照片' },
+  { key: 'pay', label: '收费信息' }
+];
+
+function checkState() {
+  return {
+    idNo: !!(V('fIdNo') || '').trim(),
+    name: !!(V('fName') || '').trim() && !!V('fSex'),
+    phone: !!(V('fPhone') || '').trim(),
+    unit: !!(V('fUnit') || '').trim(),
+    pkg: !!state.pkg,
+    items: state.items.length > 0,
+    photo: state.shotId || state.shotCam,
+    pay: (Number(state.paid) || 0) > 0
+  };
+}
+
+function updateProgress() {
+  const st = checkState();
+  const done = CHECKS.filter(c => st[c.key]).length;
+  const pct = Math.round(done / CHECKS.length * 100);
+  const left = CHECKS.length - done;
+
+  setTxt('progPct', pct);
+  if ($('progFill')) $('progFill').style.width = pct + '%';
+  setTxt('abPct', pct);
+  if ($('progList')) {
+    $('progList').innerHTML = CHECKS.map(c => `
+      <li class="${st[c.key] ? 'ok' : 'miss'}">
+        <i><svg viewBox="0 0 12 12"><path d="M2 6.2 4.6 8.8 10 3.4"/></svg></i>
+        ${c.label}${st[c.key] ? '' : ' <span style="color:#b1becb">· 待补</span>'}
+      </li>`).join('');
+  }
+  setTxt('progBtn', pct === 100 ? '资料齐全 · 查看清单' : '还差 ' + left + ' 项 · 查看清单');
+  const heroStatus = $('heroStatus');
+  if (heroStatus) {
+    if (state.saved) { heroStatus.textContent = '已保存'; heroStatus.className = 'tag ok'; }
+    else { heroStatus.textContent = pct === 100 ? '资料齐全' : '待补 ' + left + ' 项'; heroStatus.className = 'tag ' + (pct === 100 ? 'ok' : 'warn'); }
+  }
+  const name = (V('fName') || '').trim();
+  setTxt('heroName', name || '未登记');
+  setTxt('heroAvatar', name ? name.slice(0, 1) : '登');
+  const sexEl = $('fSex');
+  if (sexEl && sexEl.value) {
+    setTxt('heroSex', sexEl.options[sexEl.selectedIndex].text);
+    heroSexTag(sexEl.value);
+  }
+  const birth = V('fBirth');
+  if (birth) setTxt('heroAge', calcAge(birth) + ' 岁');
+  const phone = (V('fPhone') || '').trim();
+  setTxt('heroPhone', phone ? phone.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2') : '—');
+  const idNo = (V('fIdNo') || '').trim();
+  setTxt('heroId', idNo ? idNo.replace(/^(.{6}).*(.{4})$/, '$1********$2') : '—');
+  setTxt('heroUnit', (V('fUnit') || '').trim() || '—');
+  setTxt('heroDept', (V('fDept') || '').trim() || '—');
+  const cnt = ['fUnit', 'fDept', 'fOccupation', 'fMarriage', 'fResidenceAddr', 'fHomeAddr', 'fIntroducer']
+    .filter(id => $(id) && String($(id).value || '').trim()).length;
+  setTxt('foldCnt', '已填 ' + cnt + ' 项');
+}
+
+function heroSexTag(code) {
+  const el = $('heroSex'); if (!el) return;
+  el.className = 'tag ' + (code === '1' ? 'male' : code === '2' ? 'female' : '');
+}
+
+function calcAge(birth) {
+  const b = new Date(birth + 'T00:00:00');
+  if (isNaN(b.getTime())) return 0;
+  const now = new Date();
+  let age = now.getFullYear() - b.getFullYear();
+  if (now.getMonth() < b.getMonth() || (now.getMonth() === b.getMonth() && now.getDate() < b.getDate())) age--;
+  return Math.max(0, age);
+}
+
+/* ===================== 步骤 ===================== */
+function basicMissing() {
+  const miss = [];
+  if (!(V('fIdNo') || '').trim()) miss.push('证件号码');
+  if (!(V('fName') || '').trim()) miss.push('姓名');
+  if (!V('fSex')) miss.push('性别');
+  return miss;
+}
+
+function goStep(n, silent) {
+  if (n > 1) {
+    const miss = basicMissing();
+    if (miss.length) { toast('请先补全：' + miss.join('、'), 'warn'); n = 1; }
+  }
+  state.step = n;
+  document.body.dataset.step = String(n);
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', Number(p.dataset.step) === n));
+  document.querySelectorAll('#rail .rail-step').forEach(s => {
+    const k = Number(s.dataset.go);
+    s.classList.toggle('on', k === n);
+    s.classList.toggle('done', k < n);
+  });
+  const show = (id, on) => { const el = $(id); if (el) el.style.display = on ? '' : 'none'; };
+  show('btnNext1', n === 1);
+  show('btnPrev2', n === 2);
+  show('btnNext2', n === 2);
+  show('btnPrev3', n === 3);
+  show('btnDraft3', n === 3);
+  show('btnPrint3', n === 3);
+  if (!silent) window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (n === 3) recalc();
+}
+
+/* ===================== 读卡 / 照片 ===================== */
+async function readCard() {
+  const rd = $('reader');
+  const cur = (V('fIdNo') || '').trim();
+  const input = window.prompt('输入 18 位身份证号（读卡设备在线时可直接刷证带出）', cur);
+  if (!input) return;
+  const idNo = input.trim().toUpperCase();
+  if (idNo.length !== 18) { toast('需输入 18 位身份证号码', 'warn'); return; }
+  if (rd) { rd.classList.add('scanning'); rd.classList.remove('ok'); }
+  try {
+    const r = await API.get(API.base + '/parse-id-card', 'idCardNo=' + encodeURIComponent(idNo));
+    SV('fIdNo', idNo);
+    if (r && r.birthday) SV('fBirth', r.birthday);
+    if (r && r.sexFlag) SV('fSex', r.sexFlag);
+    if (r && !r.valid) toast('校验位不符，请核对号码（' + (r.msg || '') + '）', 'warn');
+    state.readCard = true;
+    setTxt('readState', '已解析 ' + new Date().toTimeString().slice(0, 5));
+    const tag = $('readTag'); tag.textContent = '已读卡'; tag.className = 'tag ok';
+    const idType = dictItems('idType').find(x => x.itemName.includes('身份证'));
+    if (idType) SV('fIdType', idType.itemCode);
+    if (rd) { rd.classList.remove('scanning'); rd.classList.add('ok'); }
+    await loadPhoto(idNo);
+    state.shotId = !!state.shotIdPhoto;
+    const chip = $('shotIdCard');
+    if (chip) {
+      chip.classList.toggle('done', state.shotId);
+      chip.querySelector('span').textContent = state.shotId ? '已采集 · ' + new Date().toTimeString().slice(0, 5) : '未采集（无读卡照）';
+    }
+    if ($('btnShotId')) $('btnShotId').textContent = '重读';
+    await checkRepeat(idNo);
+    await loadHistoryFlag(idNo);
+    updateProgress();
+    toast('已按身份证号解析出生日期 / 性别 / 年龄');
+  } catch (e) {
+    if (rd) rd.classList.remove('scanning');
+    toast(e.message, 'warn');
+  }
+}
+
+async function checkRepeat(idNo) {
+  try {
+    const d = await API.get(API.base + '/check-repeat', 'idCardNo=' + encodeURIComponent(idNo) + '&physicalTypeFlag=' + encodeURIComponent(V('fKind') || ''));
+    if (d && d.repeat) {
+      const no = (d.orders && d.orders[0] && d.orders[0].pe_no) || '';
+      toast('近 30 天已有同类登记' + (no ? '：' + no : '') + '，保存时会再校验', 'warn');
+    }
+  } catch (e) { /* 校验失败不阻断登记 */ }
+}
+
+async function loadHistoryFlag(idNo) {
+  try {
+    const list = await API.get(API.base + '/person-items', 'idCardNo=' + encodeURIComponent(idNo));
+    setTxt('heroArch', (list && list.length) ? '有历史体检（' + list.length + ' 项记录）' : '首次来检');
+  } catch (e) { /* 忽略 */ }
+}
+
+async function loadPhoto(idNo) {
+  try {
+    const p = await API.get(API.base + '/photo', 'idCardNo=' + encodeURIComponent(idNo));
+    if (p && p.idcardPhoto) { state.shotIdPhoto = p.idcardPhoto; showChipImage($('shotIdCard'), p.idcardPhoto); }
+    if (p && p.sitePhoto) { state.sitePhoto = p.sitePhoto; showChipImage($('shotLive'), p.sitePhoto); state.shotCam = true; }
+  } catch (e) { /* 无照片 */ }
+}
+
+function showChipImage(chip, dataUrl) {
+  if (!chip || !dataUrl) return;
+  const svg = chip.querySelector('svg');
+  if (svg) svg.outerHTML = '<img src="' + dataUrl + '" style="width:22px;height:22px;border-radius:4px;object-fit:cover;flex:none" />';
+  chip.classList.add('done');
+}
+
+function pickSitePhoto() {
+  let inp = $('sitePhotoInput');
+  if (!inp) {
+    inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'sitePhotoInput';
+    inp.capture = 'environment'; inp.style.display = 'none';
+    document.body.appendChild(inp);
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const dataUrl = await compressImage(f);
+      state.sitePhoto = dataUrl;
+      const chip = $('shotLive');
+      showChipImage(chip, dataUrl);
+      if (chip) chip.querySelector('span').textContent = '已采集 · ' + new Date().toTimeString().slice(0, 5);
+      if ($('btnShotCam')) $('btnShotCam').textContent = '重拍';
+      state.shotCam = true;
+      updateProgress();
+      const idNo = (V('fIdNo') || '').trim();
+      try {
+        await API.post(API.base + '/photo/save', { idCardNo: idNo, sitePhoto: dataUrl, peNo: state.saved ? state.saved.peNo : '' });
+        toast('现场照片已保存');
+      } catch (e) { toast(e.message, 'warn'); }
+      inp.value = '';
+    };
+  }
+  inp.click();
+}
+
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 640;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * scale);
+        cv.height = Math.round(img.height * scale);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        resolve(cv.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = reject;
+      img.src = fr.result;
+    };
+    fr.onerror = reject;
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ===================== 语音 / 对话推荐 ===================== */
+function chatPush(who, text, me) {
+  const chat = $('vcChat'); if (!chat) return;
+  const empty = chat.querySelector('.chat-empty');
+  if (empty) empty.remove();
+  const el = document.createElement('div');
+  el.className = 'bubble' + (me ? ' me' : '');
+  el.innerHTML = '<span class="who"></span><span></span>';
+  el.querySelector('.who').textContent = who;
+  el.lastElementChild.textContent = text;
+  chat.appendChild(el);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function vcStart() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast('当前浏览器不支持语音识别，请用「粘贴」输入对话内容', 'warn'); return; }
+  $('vcChat').innerHTML = '';
+  state.transcript = '';
+  const rec = new SR();
+  rec.lang = 'zh-CN';
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.onresult = ev => {
+    let interim = '';
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const t = ev.results[i][0].transcript;
+      if (ev.results[i].isFinal) { state.transcript += t; chatPush('客户', t, false); }
+      else interim += t;
+    }
+    if (interim) setTxt('micLabel', '正在倾听 · ' + interim.slice(-12));
+  };
+  rec.onerror = ev => { toast('语音识别出错：' + (ev.error || '未知'), 'warn'); vcStop(true); };
+  rec.onend = () => { if (state.recognizing) vcStop(true); };
+  try {
+    rec.start();
+  } catch (e) { toast('麦克风启动失败：' + e.message, 'warn'); return; }
+  state.recognizer = rec;
+  state.recognizing = true;
+  state.vcSec = 0;
+  $('btnMic').classList.add('live');
+  setTxt('micLabel', '正在倾听');
+  $('waves').classList.add('on');
+  clearInterval(state.vcTimer);
+  state.vcTimer = setInterval(() => {
+    state.vcSec++;
+    setTxt('vcTimer', pad2(Math.floor(state.vcSec / 60)) + ':' + pad2(state.vcSec % 60));
+  }, 1000);
+  $('recHead').innerHTML = '<b>推荐结果</b><span>对话中，结束后自动分析</span>';
+}
+
+function vcStop(auto) {
+  state.recognizing = false;
+  clearInterval(state.vcTimer);
+  if (state.recognizer) { try { state.recognizer.stop() } catch (e) { } state.recognizer = null; }
+  $('btnMic').classList.remove('live');
+  setTxt('micLabel', '开始倾听');
+  $('waves').classList.remove('on');
+  const text = (state.transcript || '').trim();
+  if (!text) { toast('没有识别到内容，可重试或用「粘贴」', 'warn'); renderRec(); return; }
+  if (!auto) chatPush('系统', '录音结束，正在匹配套餐与加项…', false);
+  $('recHead').innerHTML = '<b>推荐结果</b><span>分析中…</span>';
+  analyzeVoice(text);
+}
+
+async function analyzeVoice(text) {
+  const src = String(text || '').trim();
+  if (!src) { toast('请先输入对话内容', 'warn'); return; }
+  $('recHead').innerHTML = '<b>推荐结果</b><span>分析中…</span>';
+  try {
+    const d = await API.post(API.base + '/voice/recommend', {
+      text: src,
+      sexFlag: V('fSex') || '',
+      age: (V('fBirth') ? calcAge(V('fBirth')) : 0),
+      physicalTypeFlag: V('fKind') || ''
+    });
+    const pkgs = (d.packages || []).map(p => ({
+      packageId: p.packageId, code: p.packageCode, name: p.packageName,
+      price: Number(p.price || 0), comboCount: p.comboCount || 0,
+      category: p.category || '其他', type: '',
+      score: p.confidence || 0, source: p.source === 'VOICE' ? '语音' : '推荐', basis: p.basis || ''
+    }));
+    const items = (d.items || []).map(it => ({
+      comboId: String(it.comboId || ''), code: it.comboCode || '', name: it.comboName || '',
+      dept: it.deptName || '', deptId: it.deptId || '', price: Number(it.price || 0),
+      score: it.confidence || 0, why: it.basis || '', inPackage: !!it.inPackage
+    }));
+    state.rec = { text: src, pkgs, items };
+    state.voiceUsed = true;
+    if (pkgs.length) { state.cands = pkgs; state.cat = '全部'; renderCandCats(); renderCands(); }
+    renderRec();
+    const hit = pkgs.filter(x => x.source === '语音').length;
+    if (pkgs.length) toast('识别到 ' + hit + ' 个套餐候选，首选 ' + (pkgs[0].score || 0) + '%');
+    else toast('没识别出套餐，已保留当前候选，可手动检索', 'warn');
+  } catch (e) {
+    toast(e.message, 'warn');
+    renderRec();
+  }
+}
+
+function renderRec() {
+  const host = $('recList'), head = $('recHead');
+  if (!host || !head) return;
+  if (!state.rec) {
+    head.innerHTML = '<b>推荐结果</b><span>等待对话输入</span>';
+    host.innerHTML = '<div class="recempty">结束倾听后给出<br /><b>1 个套餐 + 若干项目</b>，每条带依据</div>';
+    if ($('btnRecApply')) $('btnRecApply').disabled = true;
+    if ($('btnRecApplyAll')) $('btnRecApplyAll').disabled = true;
+    return;
+  }
+  const rec = state.rec;
+  const top = rec.pkgs[0];
+  const pkgRow = top ? `
+    <div class="recrow pkg">
+      <div class="rt">
+        <span class="nm">${top.name}</span>
+        <span class="score hi">${top.score}%</span>
+        <span class="act">${state.pkg && state.pkg.packageId === top.packageId ? '<span class="tag ok">已选</span>' : `<button class="btn sm primary" data-take="${top.packageId}">带入</button>`}</span>
+      </div>
+      <div class="ds">${top.code} · ${top.comboCount} 个组合 · ${money(top.price)} · 候选 ${rec.pkgs.length} 个</div>
+      <div class="quote">${top.basis || '对话匹配到的套餐'}</div>
+    </div>` : '';
+  const itemRows = rec.items.map(it => {
+    const inPkg = state.items.some(x => x.code === it.code);
+    return `
+      <div class="recrow">
+        <div class="rt">
+          <span class="nm" style="font-size:11.5px">${it.name}</span>
+          <span class="score">${it.score}%</span>
+          <span class="act">${inPkg ? '<span class="tag">已含</span>' : `<button class="btn sm" data-add="${it.comboId}">＋ 加</button>`}</span>
+        </div>
+        <div class="ds">${it.dept || '—'} · ${money(it.price)}</div>
+        <div class="quote">${it.why}</div>
+      </div>`;
+  }).join('');
+
+  head.innerHTML = `<b>推荐结果</b><span>${rec.pkgs.length} 个套餐 · ${rec.items.length} 个加项</span>`;
+  host.innerHTML = pkgRow + (itemRows || '<div class="recempty" style="padding:12px">没有额外加项</div>');
+  if ($('btnRecApply')) $('btnRecApply').disabled = !top;
+  if ($('btnRecApplyAll')) $('btnRecApplyAll').disabled = !top;
+  host.querySelectorAll('[data-take]').forEach(b => { b.onclick = () => pickPackage(b.dataset.take); });
+  host.querySelectorAll('[data-add]').forEach(b => {
+    b.onclick = async () => {
+      const it = rec.items.find(x => String(x.comboId) === String(b.dataset.add));
+      if (it) await addItemFromRec(it);
+    };
+  });
+}
+
+async function addItemFromRec(it) {
+  if (state.items.some(x => x.code === it.code)) { toast('该项目已在列表中', 'warn'); return; }
+  let subs = [];
+  try {
+    const s = await API.get(API.base + '/combo/subs', 'comboId=' + encodeURIComponent(it.comboId));
+    subs = (s || []).map(x => ({ subName: x.subName, deptName: x.deptName, price: Number(x.price || 0) }));
+  } catch (e) { /* 无小项 */ }
+  state.items.push({
+    key: 'i' + (++state.itemSeq), comboId: it.comboId, code: it.code, name: it.name,
+    deptId: it.deptId, dept: it.dept || '未指定科室', price: it.price,
+    disc: 100, payWay: '2', fromPkg: false, subs
+  });
+  renderItems(); renderRec();
+  toast('已添加「' + it.name + '」' + money(it.price));
+}
+
+function applyRecPkg() {
+  if (!state.rec || !state.rec.pkgs.length) return;
+  pickPackage(state.rec.pkgs[0].packageId, true).then(() => toast('已带入首选套餐，可在明细里核对'));
+}
+
+async function applyRecAll() {
+  if (!state.rec) return;
+  const code = state.rec.pkgs[0];
+  if (code && (!state.pkg || state.pkg.packageId !== code.packageId)) await pickPackage(code.packageId, true);
+  let n = 0;
+  for (const it of state.rec.items) {
+    if (state.items.some(x => x.code === it.code)) continue;
+    await addItemFromRec(it);
+    n++;
+  }
+  renderItems(); renderRec();
+  toast('已带入套餐' + (n ? ' + ' + n + ' 个加项' : ''));
+}
+
+/* ===================== 加项检索 / 历史 ===================== */
+async function searchCombos(kw) {
+  const q = 'size=10' + (kw ? '&keyword=' + encodeURIComponent(kw) : '');
+  const d = await API.get(API.base + '/combos', q);
+  return d.records || [];
+}
+
+/* ===================== 保存 / 打印 ===================== */
+function buildPayload(print, draft) {
+  const sexCode = V('fSex');
+  const birthday = V('fBirth');
+  const idNo = (V('fIdNo') || '').trim();
+  const person = {
+    name: (V('fName') || '').trim(),
+    idTypeFlag: V('fIdType') || '',
+    idCardNo: idNo,
+    sexFlag: sexCode,
+    birthday: birthday,
+    age: birthday ? calcAge(birthday) : 0,
+    phone: (V('fPhone') || '').trim(),
+    workUnit: (V('fUnit') || '').trim(),
+    deptName: (V('fDept') || '').trim(),
+    occupationFlag: (V('fOccupation') || '').trim(),
+    nationFlag: (V('fNation') || '').trim(),
+    nationalityFlag: (V('fNationality') || '').trim(),
+    marriageFlag: V('fMarriage') || '',
+    cultureFlag: V('fCulture') || '',
+    residenceTypeFlag: V('fResidenceType') || '',
+    residenceAddress: (V('fResidenceAddr') || '').trim(),
+    homeAddress: (V('fHomeAddr') || '').trim(),
+    familyPhone: (V('fFamilyPhone') || '').trim(),
+    introducerId: (V('fIntroducer') || '').trim(),
+    userLevelFlag: V('fUserLevel') || '',
+    reportGetFlag: V('fReportGet') || '',
+    precheckPeriod: V('fPeriod') || '',
+    breakfastFlag: $('swBreakfast').classList.contains('on') ? '1' : '0',
+    remark: (V('fRemark') || '').trim(),
+    hospitalAreaFlag: V('fCampus') || '1',
+    dataSourceFlag: '1',
+    unitId: state.unit ? String(state.unit.unitId || '') : '',
+    unitCode: state.unit ? String(state.unit.unitCode || '') : '',
+    idcardPhoto: state.shotIdPhoto || '',
+    sitePhoto: state.sitePhoto || ''
+  };
+
+  const origin = state.items.reduce((a, it) => a + it.price, 0);
+  const after = state.items.reduce((a, it) => a + itemDiscounted(it), 0);
+  const pkgSum = state.items.filter(x => x.fromPkg).reduce((a, it) => a + itemDiscounted(it), 0);
+  const pkgCut = state.pkg ? Math.max(0, pkgSum - Number(state.pkg.price || 0)) : 0;
+  const reduce = Number(state.reduce) || 0;
+  const due = Math.max(0, Math.round((after - pkgCut - reduce) * 100) / 100);
+
+  const order = {
+    physicalTypeFlag: V('fKind') || '',
+    examMethodFlag: V('fExamMethod') || '体检',
+    packageId: state.pkg ? String(state.pkg.packageId) : '',
+    packageCode: state.pkg ? state.pkg.code : '',
+    packageName: state.pkg ? state.pkg.name : '',
+    packagePrice: state.pkg ? state.pkg.price : 0,
+    packageType: state.pkg ? state.pkg.type : '',
+    packageRemark: (V('fPkgRemark') || '').trim(),
+    groupDesc: (V('fGroupDesc') || '').trim(),
+    usePlace: (V('fUsePlace') || '').trim(),
+    feeRemark: (V('feeRemark') || '').trim(),
+    examYear: String(new Date().getFullYear()),
+    totalOrigin: Math.round(origin * 100) / 100,
+    totalReceivable: due,
+    totalPaid: Number(state.paid) || 0,
+    printFlag: !!print,
+    draft: !!draft,
+    sourceChannel: state.voiceUsed ? 'VOICE' : 'ONSITE',
+    voiceText: state.voiceUsed && state.rec ? state.rec.text : '',
+    voiceConfidence: state.voiceUsed && state.rec && state.rec.pkgs[0] ? state.rec.pkgs[0].score : ''
+  };
+
+  const items = state.items.map((it, i) => ({
+    tempId: 't' + i,
+    sourceType: 'COMBO',
+    sourceId: it.comboId,
+    itemType: '2',
+    name: it.name,
+    deptId: it.deptId,
+    deptName: it.dept,
+    originPrice: it.price,
+    unitPrice: it.price,
+    discount: Math.round(it.disc) / 100,
+    qty: 1,
+    payStatus: '0',
+    payWay: it.payWay,
+    addChannel: it.fromPkg ? 'PACKAGE' : (state.voiceUsed ? 'VOICE' : 'MANUAL'),
+    subList: (it.subs || []).map((s, k) => ({ subName: s.subName, deptName: s.deptName, price: s.price, sortNo: (k + 1) * 10 }))
+  }));
+
+  const payments = [];
+  const paid = Number(state.paid) || 0;
+  if (paid > 0) payments.push({ payType: state.payCode, amount: Math.min(paid, due) });
+
+  const u = API.user();
+  return {
+    person, order, items, payments, logs: [],
+    userName: u.realName || u.username || '系统管理员',
+    srcOrderId: state.srcOrderId || '',
+    forceContinue: true
+  };
+}
+
+async function save(print, draft) {
+  if (state.saving) return;
+  const st = checkState();
+  const need = [];
+  if (!st.idNo) need.push('证件号码');
+  if (!st.name) need.push('姓名与性别');
+  if (!state.items.length) need.push('检查项目');
+  if (!draft && !st.pkg) need.push('体检套餐');
+  if (need.length) { toast('请先补全：' + need.join('、'), 'warn'); return; }
+  state.saving = true;
+  const btn = print ? $('btnPrint3') : $('btnSaveTop');
+  try {
+    const data = await API.post(API.base + '/save', buildPayload(print, draft));
+    state.saved = { peNo: data.peNo, orderId: data.orderId, status: data.status };
+    setTxt('tbNo', data.peNo);
+    if ($('fExamNo')) SV('fExamNo', data.peNo);
+    setTxt('tbTime', new Date().toLocaleString('zh-CN', { hour12: false }).replace(/\//g, '-'));
+    setTxt('heroArch', '已建档 · ' + data.peNo);
+    const eta = new Date(Date.now() + 3 * 24 * 3600 * 1000);
+    setTxt('feeReportDate', eta.toISOString().slice(0, 10) + '（按 3 个工作日估算）');
+    updateProgress();
+    if (print) {
+      try {
+        const kinds = [];
+        const on = id => { const el = $(id); return el ? el.checked : false; };
+        if (on('chkGuide')) kinds.push('导检单');
+        if (on('chkBarcode')) kinds.push('条码单');
+        if (on('chkReceipt')) kinds.push('缴费单');
+        await API.post('/admin/v2/inspect/print', { no: data.peNo, kinds: kinds.length ? kinds : ['导检单'] });
+        toast('登记已保存 ' + data.peNo + ' · 打印任务已生成：' + (kinds.join('、') || '导检单'));
+      } catch (e) {
+        toast('登记已保存 ' + data.peNo + '，打印任务生成失败：' + e.message, 'warn');
+      }
+    } else if (draft) {
+      toast('已存草稿 ' + data.peNo + '（status=' + data.status + '，未进入在检）');
+    } else {
+      toast('登记已保存 · 体检号 ' + data.peNo + ' · 应收 ' + money(data.totalReceivable));
+    }
+    if (!draft) {
+      loadList();
+      setTimeout(() => { closeDrawer(); clearForm(); }, 900);
+    }
+  } catch (e) {
+    toast(e.message, 'warn');
+  } finally {
+    state.saving = false;
+  }
+}
+
+/* ===================== 复用上次 / 查询人员项目 ===================== */
+async function reuseLast() {
+  const idNo = (V('fIdNo') || '').trim();
+  if (!idNo) { toast('请先录入或读卡带出证件号码', 'warn'); return; }
+  try {
+    const list = await API.get(API.base + '/person-items', 'idCardNo=' + encodeURIComponent(idNo));
+    if (!list || !list.length) { toast('该证件号没有历史登记记录', 'warn'); return; }
+    let n = 0;
+    for (const h of list.slice(0, 40)) {
+      const name = h.comboName || '';
+      if (!name || state.items.some(x => x.name === name)) continue;
+      const d = await API.get(API.base + '/combos', 'size=1&keyword=' + encodeURIComponent(name));
+      const rec = (d.records || []).find(x => x.comboName === name) || (d.records || [])[0];
+      if (!rec) continue;
+      state.items.push({
+        key: 'i' + (++state.itemSeq), comboId: String(rec.comboId || rec.comboCode || ''),
+        code: rec.comboCode || '', name: rec.comboName || name,
+        deptId: rec.deptId || '', dept: rec.deptName || '未指定科室',
+        price: Number(rec.price || h.price || 0), disc: 100, payWay: '2', fromPkg: false, subs: []
+      });
+      n++;
+    }
+    renderItems();
+    toast(n ? '已带入上次登记的 ' + n + ' 个组合项目' : '上次项目都已在本单里', n ? undefined : 'warn');
+  } catch (e) { toast(e.message, 'warn'); }
+}
+
+async function queryPersonItems() {
+  const idNo = (V('fIdNo') || '').trim();
+  if (!idNo) { toast('请先录入证件号码', 'warn'); return; }
+  try {
+    const list = await API.get(API.base + '/person-items', 'idCardNo=' + encodeURIComponent(idNo));
+    const sug = $('itemSug');
+    if (!list || !list.length) { toast('没有查出该人员的历史项目', 'warn'); return; }
+    sug.innerHTML = list.slice(0, 12).map(x =>
+      `<div class="sug-item"><span style="font-weight:500">${x.comboName || ''}</span>
+       <span class="dp">${x.deptName || ''}</span>
+       <span class="pp">${money(x.price)}</span></div>`).join('');
+    sug.classList.add('show');
+    toast('已列出最近 ' + Math.min(12, list.length) + ' 条历史项目');
+  } catch (e) { toast(e.message, 'warn'); }
+}
+
+/* ===================== 事件 ===================== */
+function bind() {
+  $('rail').onclick = e => {
+    const s = e.target.closest('.rail-step'); if (!s) return;
+    goStep(Number(s.dataset.go));
+  };
+  $('btnNext1').onclick = () => goStep(2);
+  $('btnPrev2').onclick = () => goStep(1);
+  $('btnNext2').onclick = () => goStep(3);
+  $('btnPrev3').onclick = () => goStep(2);
+  $('btnToFee').onclick = () => goStep(3);
+
+  // 套餐检索（远程）
+  let sTimer = null;
+  $('pkgSearch').onfocus = () => { searchPackages(); };
+  $('pkgSearch').oninput = () => {
+    clearTimeout(sTimer);
+    sTimer = setTimeout(() => searchPackages(), 260);
+  };
+  $('pkgSearch').onkeydown = e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const first = (state.cands || [])[0];
+      if (first) pickPackage(first.packageId);
+      hidePkgSug();
+    }
+    if (e.key === 'Escape') hidePkgSug();
+  };
+  $('pkgSort').onchange = () => sortCands(V('pkgSort'));
+  $('btnPkgClear').onclick = clearPackage;
+
+  $('progBtn').onclick = e => { e.stopPropagation(); $('progPop').classList.toggle('show'); };
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.sum-prog')) $('progPop').classList.remove('show');
+    if (!e.target.closest('.addbar .combo')) $('itemSug').classList.remove('show');
+  });
+
+  $('linkManual').onclick = () => { $('fIdNo').focus(); toast('可手工录入证件号、姓名、性别与手机号'); };
+
+  // 快速加项：检索组合项目
+  const sug = $('itemSug');
+  const packRec = r => encodeURIComponent(JSON.stringify(r || {}));
+  const unpackRec = s => { try { return JSON.parse(decodeURIComponent(s || '')) } catch (e) { return null } };
+
+  async function renderSug(kw) {
+    let list = [];
+    try { list = await searchCombos(kw); } catch (e) { list = []; }
+    const used = new Set(state.items.map(i => i.code));
+    list = list.filter(x => !used.has(x.comboCode)).slice(0, 8);
+    sug.innerHTML = list.map((x, i) =>
+      `<div class="sug-item ${i === 0 ? 'act' : ''}" data-rec="${packRec(x)}">
+        <span style="font-weight:500">${x.comboName}</span>
+        <span class="dp">${x.deptName || '—'}</span>
+        <span class="pp">${money(x.price)}</span>
+      </div>`).join('') || '<div style="padding:10px;color:#93a5b7;font-size:11px">没有可添加的组合项目</div>';
+    sug.dataset.firstRec = list.length ? packRec(list[0]) : '';
+    sug.querySelectorAll('.sug-item[data-rec]').forEach(el => {
+      el.onmousedown = e => { e.preventDefault(); addComboRec(unpackRec(el.dataset.rec)); };
+    });
+  }
+  $('itemInput').onfocus = () => { renderSug(V('itemInput')); sug.classList.add('show'); };
+  $('itemInput').oninput = () => { renderSug(V('itemInput')); sug.classList.add('show'); };
+  $('itemInput').onkeydown = e => {
+    if (e.key === 'Enter') { e.preventDefault(); addComboRec(unpackRec(sug.dataset.firstRec)); }
+    if (e.key === 'Escape') sug.classList.remove('show');
+  };
+
+  window.addComboRec = async function (rec) {
+    if (!rec) return;
+    if (state.items.some(x => x.code === rec.comboCode)) { toast('该项目已在列表中', 'warn'); return; }
+    let subs = [];
+    try {
+      const s = await API.get(API.base + '/combo/subs', 'comboId=' + encodeURIComponent(rec.comboId || rec.comboCode));
+      subs = (s || []).map(x => ({ subName: x.subName, deptName: x.deptName, price: Number(x.price || 0) }));
+    } catch (e) { }
+    state.items.push({
+      key: 'i' + (++state.itemSeq), comboId: String(rec.comboId || rec.comboCode),
+      code: rec.comboCode, name: rec.comboName, deptId: rec.deptId || '',
+      dept: rec.deptName || '未指定科室', price: Number(rec.price || 0),
+      disc: 100, payWay: '2', fromPkg: false, subs
+    });
+    SV('itemInput', '');
+    renderItems(); renderRec();
+    $('itemInput').focus();
+    toast('已添加「' + rec.comboName + '」' + money(rec.price));
+  };
+
+  $('chkAll').onchange = e => {
+    state.picked.clear();
+    if (e.target.checked) state.items.forEach((_, i) => state.picked.add(i));
+    renderItems();
+  };
+  $('btnDiscountAll').onclick = () => {
+    const idx = state.picked.size ? [...state.picked] : state.items.map((_, i) => i);
+    if (!idx.length) { toast('请先添加项目', 'warn'); return; }
+    const v = Number(prompt('统一设折扣（%）', '90'));
+    if (isNaN(v)) return;
+    idx.forEach(i => state.items[i].disc = Math.max(0, Math.min(100, v)));
+    renderItems(); toast('已将 ' + idx.length + ' 个项目折扣设为 ' + v + '%');
+  };
+  $('btnBatchPrice').onclick = () => {
+    const idx = state.picked.size ? [...state.picked] : state.items.map((_, i) => i);
+    if (!idx.length) { toast('请先添加项目', 'warn'); return; }
+    const v = Number(prompt('批量改单价（元）', '50'));
+    if (isNaN(v)) return;
+    idx.forEach(i => state.items[i].price = Math.max(0, v));
+    renderItems(); toast('已修改 ' + idx.length + ' 个项目单价');
+  };
+
+  $('sumReduce').oninput = e => {
+    state.reduce = Math.max(0, num(e.target.value));
+    recalc();
+  };
+  $('sumPaid').oninput = e => {
+    state.paidTouched = true;
+    state.paid = Math.max(0, num(e.target.value));
+    recalc();
+  };
+  $('payChips').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    [...$('payChips').children].forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    state.payCode = b.dataset.pay;
+    toast('收费方式：' + b.textContent.trim());
+  };
+
+  $('foldHead').onclick = () => $('foldMore').classList.toggle('open');
+  $('accHead').onclick = () => $('accSetting').classList.toggle('open');
+  $('swBreakfast').onclick = e => {
+    const el = e.currentTarget;
+    el.classList.toggle('on');
+    el.querySelector('span').textContent = el.classList.contains('on') ? '已提供' : '不提供';
+  };
+
+  $('btnRead').onclick = readCard;
+  $('btnShotId').onclick = readCard;
+  $('btnShotCam').onclick = pickSitePhoto;
+
+  $('btnMic').onclick = () => { state.recognizing ? vcStop(false) : vcStart(); };
+  $('btnVoiceText').onclick = () => {
+    const w = $('voiceTextWrap');
+    w.style.display = w.style.display === 'none' ? '' : 'none';
+    if (w.style.display === '') $('voiceText').focus();
+  };
+  $('btnVoiceAnalyze').onclick = () => {
+    const t = V('voiceText').trim();
+    if (!t) { toast('请先输入或粘贴对话内容', 'warn'); return; }
+    $('vcChat').innerHTML = '';
+    t.split(/[\n。；;]+/).filter(Boolean).slice(0, 8).forEach(l => chatPush('对话记录', l, false));
+    state.transcript = t;
+    $('recHead').innerHTML = '<b>推荐结果</b><span>分析中…</span>';
+    analyzeVoice(t);
+  };
+  $('btnVoiceReset').onclick = () => {
+    state.recognizing = false;
+    clearInterval(state.vcTimer);
+    if (state.recognizer) { try { state.recognizer.stop() } catch (e) { } state.recognizer = null; }
+    state.rec = null; state.vcSec = 0; state.transcript = '';
+    $('vcTimer').textContent = '00:00';
+    $('vcChat').innerHTML = `<div class="chat-empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      边聊边登记：点「开始倾听」<br />或粘贴聊天记录生成推荐</div>`;
+    setTxt('micLabel', '开始倾听');
+    $('btnMic').classList.remove('live');
+    $('waves').classList.remove('on');
+    renderRec();
+  };
+  $('btnRecApply').onclick = applyRecPkg;
+  $('btnRecApplyAll').onclick = applyRecAll;
+
+  ['fName', 'fIdNo', 'fPhone', 'fSex', 'fUnit', 'fDept', 'fBirth'].forEach(id => {
+    if (!$(id)) return;
+    $(id).addEventListener('input', updateProgress);
+    $(id).addEventListener('change', updateProgress);
+  });
+  ['fReportGet', 'fKind', 'fPeriod'].forEach(id => {
+    if (!$(id)) return;
+    $(id).addEventListener('change', () => { recalc(); syncAccSummary(); });
+  });
+  if ($('fUnit')) $('fUnit').addEventListener('change', () => pickUnitByName(V('fUnit')));
+  if ($('btnUnit')) $('btnUnit').onclick = () => { $('fUnit').focus(); $('fUnit').select(); toast('输入单位名关键字，从合同单位下拉里选'); };
+
+  if ($('btnReuse')) $('btnReuse').onclick = reuseLast;
+  $('btnQueryPerson').onclick = queryPersonItems;
+  $('btnBrowse').onclick = () => { renderSug(''); $('itemInput').focus(); sug.classList.add('show'); };
+
+  $('btnSaveTop').onclick = () => save(false, false);
+  $('btnPrint3').onclick = () => save(true, false);
+  $('btnSavePrint').onclick = () => save(true, false);
+  $('btnSaveOnly').onclick = () => save(false, false);
+  $('btnDraft3').onclick = () => save(false, true);
+
+  $('btnReset').onclick = () => {
+    if (!confirm('清空当前登记内容？')) return;
+    clearForm();
+    toast('已清空，可重新登记', 'warn');
+  };
+
+  /* ---------- 台账列表 ---------- */
+  let listTimer = null;
+  $('listSearch').oninput = () => {
+    clearTimeout(listTimer);
+    listTimer = setTimeout(() => {
+      listState.filter.kw = V('listSearch').trim();
+      loadList();
+    }, 280);
+  };
+  $('listCats').onclick = e => {
+    const b = e.target.closest('button[data-st]'); if (!b) return;
+    [...$('listCats').children].forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    listState.filter.st = b.dataset.st;
+    loadList();
+  };
+  $('listUnit').onchange = () => {
+    listState.filter.unit = V('listUnit');
+    loadList();
+  };
+  $('btnNewDrawer').onclick = () => openDrawer(true);
+  $('btnExport').onclick = exportCsv;
+  $('btnCloseDrawer').onclick = closeDrawer;
+  $('mask').onclick = closeDrawer;
+  $('btnVoiceToggle').onclick = () => {
+    const d = $('drawer');
+    const on = d.dataset.voice === 'on';
+    d.dataset.voice = on ? 'off' : 'on';
+    if (!on && d.getAttribute('aria-hidden') === 'true') openDrawer(false);
+  };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('drawer').classList.contains('open') && !$('drawer').dataset.voice.includes('on')) closeDrawer();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'F2' && state.step === 2) { e.preventDefault(); $('btnBrowse').click(); }
+  });
+}
+
+function hidePkgSug() { const el = $('pkgSug'); if (el) el.classList.remove('show'); }
+
+function sortCands(mode) {
+  const list = (state.cands || []).slice();
+  if (mode === 'priceAsc') list.sort((a, b) => (a.price || 0) - (b.price || 0));
+  if (mode === 'priceDesc') list.sort((a, b) => (b.price || 0) - (a.price || 0));
+  if (mode === 'match') list.sort((a, b) => (b.score || 0) - (a.score || 0));
+  state.cands = list;
+  renderCands();
+}
+
+function syncAccSummary() {
+  const kind = $('fKind'); const rep = $('fReportGet'); const meth = $('fExamMethod');
+  const t = (el) => el && el.selectedIndex >= 0 ? el.options[el.selectedIndex].text : '—';
+  setTxt('accSummary', t(kind) + ' · ' + t(meth) + ' · ' + t(rep) + ' · ' + ($('swBreakfast').classList.contains('on') ? '已提供早餐' : '不提供早餐'));
+}
+
+/* ===================== 初始化 ===================== */
+(function init() {
+  bind();
+  goStep(1, true);
+  updateProgress();
+  renderItems();
+  renderRec();
+  renderList();
+
+  (async () => {
+    try {
+      await loadDict();
+      fillDictSelects();
+    } catch (e) { toast('字典加载失败：' + e.message, 'warn'); }
+    applyUser();
+    await loadUnits('');
+    await loadCategories();
+    await searchPackages();
+    await loadList();
+    syncAccSummary();
+    updateProgress();
+  })();
+})();
+
+</script>
+</body>
+</html>
+

@@ -1,0 +1,174 @@
+@use './floating-label.scss';
+
+:root {
+  --hms-primary: #1668dc;
+  --hms-bg: #f4f7fb;
+  --hms-border: #e5e9f0;
+  --hms-text: #1f2937;
+  --hms-muted: #6b7280;
+}
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body {
+  font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+  background: var(--hms-bg);
+  color: var(--hms-text);
+  font-size: 14px;
+}
+.page { padding: 16px; }
+.page-card { background: #fff; border-radius: 8px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+.toolbar-right { margin-left: auto; display: flex; gap: 8px; }
+.abnormal { color: #d93026 !important; font-weight: 600; }
+.text-muted { color: var(--hms-muted); }
+.empty-tip { padding: 40px; text-align: center; color: var(--hms-muted); }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.stat-card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+.stat-card .label { color: var(--hms-muted); font-size: 13px; }
+.stat-card .value { font-size: 30px; font-weight: 700; margin-top: 8px; color: var(--hms-primary); }
+
+/* 所有子表格：宽度不超过主表格，数据超宽时仅在子表格内出现横向滚动条 */
+/* Element Plus 展开单元格的宽度跟随表格 scroll view 的 scrollWidth（含横向滚动列），
+   因此百分比宽度会失效。把主表格的滚动视口声明为容器，展开内容用 cqw 锁定为视口宽度。 */
+.el-table__body-wrapper > .el-scrollbar > .el-scrollbar__wrap { container-type: inline-size; }
+.el-table__expanded-cell { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 0; }
+.el-table .el-table__expanded-cell > * { width: 100cqw; max-width: 100cqw; }
+.md-sub-panel, .tpl-panel, .diag-cond-panel, .contract-panel, .roster-combo,
+.detail-wrap, .sub-table-wrap { max-width: 100%; overflow-x: auto; }
+.el-drawer__body .el-table, .page-card .el-table { max-width: 100%; }
+
+/* 表格页统一改为列头单击筛选：隐藏顶部搜索框 / 查询 / 重置栏。
+   确属业务操作表单（非检索）用 keep-form 保留。 */
+.search-bar, .filter-form:not(.keep-form), .query-form { display: none !important; }
+.top-search { display: none !important; }
+
+/* ---------------- 弹窗 / 抽屉通用护栏 ----------------
+   1) 弹窗宽度一律不许超过窗口：1080/1180 这类大弹窗在 1024~1280 的窗口里
+      会顶到屏幕外，右半边（已选篮、操作列）被裁掉；
+   2) 弹窗内容区允许内部收缩，表格自带横向滚动，不再撑破弹窗；
+   3) 抽屉同理。 */
+.el-dialog { max-width: calc(100vw - 24px); }
+.el-dialog .el-dialog__body { min-width: 0; }
+.el-dialog .el-table,
+.el-drawer .el-table { max-width: 100%; }
+.el-drawer { max-width: 100vw; }
+
+
+/* ---------------- 页面内嵌 el-tabs 标签过多时的护栏 ----------------
+   系统参数、单据设计这类页面在页面里再放一层 el-tabs，标签一多就把
+   最后一个标签（或右侧按钮）挤出可视区且无处可滚。这里让标签条自己
+   横向滚动，滚不动时也不至于被外层 overflow:hidden 直接裁掉。 */
+.page .el-tabs > .el-tabs__header .el-tabs__nav-scroll,
+.page-card .el-tabs > .el-tabs__header .el-tabs__nav-scroll { overflow-x: auto; scrollbar-width: none; }
+.page .el-tabs > .el-tabs__header .el-tabs__nav-scroll::-webkit-scrollbar,
+.page-card .el-tabs > .el-tabs__header .el-tabs__nav-scroll::-webkit-scrollbar { height: 0; display: none; }
+.page .el-tabs > .el-tabs__header .el-tabs__nav,
+.page-card .el-tabs > .el-tabs__header .el-tabs__nav { min-width: max-content; }
+.page .el-tabs--border-card > .el-tabs__content,
+.page-card .el-tabs--border-card > .el-tabs__content { overflow-x: auto; }
+
+/* ---------------- 弹窗高度护栏（关键） ----------------
+   固定内容高度的弹窗（新增科室、新增套餐、审核不通过等）在小窗口里
+   会整体顶出屏幕底部，底部「确定/取消」直接看不到。统一做法：
+   1) 顶部留 4vh；2) 弹窗最高 = 视口 - 8vh - 16px；
+   3) 内容区自己滚动，头/脚固定不动，保证按钮永远可见。 */
+.el-dialog {
+  margin-top: 4vh !important;
+  max-height: calc(100vh - 8vh - 16px);
+  display: flex;
+  flex-direction: column;
+}
+.el-dialog__header,
+.el-dialog__footer { flex: 0 0 auto; }
+.el-dialog__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+
+/* 抽屉同理：内容超长时只滚内容区，头部关闭按钮与底部按钮不被挤出屏幕 */
+.el-drawer { max-height: 100vh; }
+.el-drawer__body { overflow-y: auto; min-height: 0; }
+
+/* ---------------- 统一提示弹窗（版一风格：纯文字 + 左侧文字按钮 + 右侧青绿主按钮） ----------------
+   Element Plus 的 ElMessageBox（confirm / alert / prompt）全站统一：
+   470 宽、12 圆角、无状态图标、标题 14.5 加粗、正文 12.5、取消=文字按钮靠左、确定=青绿实底靠右。 */
+/* 提示弹窗必须压在所有自绘抽屉/面板之上：页面里手写的抽屉/遮罩 z-index 到 4000，
+   Element Plus 的 message-box 默认才 2013，会被「单位套餐抽屉 / 人员档案 / 检查单弹层」盖住 */
+.el-overlay.is-message-box,
+.el-overlay-message-box,
+.el-message-box__wrapper { z-index: 6000 !important; }
+.el-message { z-index: 6100 !important; }
+.el-notification { z-index: 6100 !important; }
+.el-loading-mask { z-index: 6050 !important; }
+.el-overlay-message-box { display: flex; align-items: center; justify-content: center; }
+.el-message-box {
+  --el-messagebox-width: 470px;
+  --el-messagebox-border-radius: 12px;
+  width: 470px;
+  max-width: calc(100vw - 32px);
+  border: 0;
+  border-radius: 12px;
+  padding: 16px 18px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(21, 42, 60, .18), 0 2px 6px rgba(21, 42, 60, .06);
+}
+.el-message-box__header { padding: 0 22px 0 0; }
+.el-message-box__title { font-size: 14.5px; font-weight: 700; color: #1b2a38; line-height: 1.4; letter-spacing: .2px; }
+.el-message-box__headerbtn { top: 11px; right: 10px; width: 24px; height: 24px; border-radius: 6px; }
+.el-message-box__headerbtn:hover { background: #f3f6f9; }
+.el-message-box__headerbtn .el-message-box__close { color: #a2b0bd; font-size: 16px; }
+.el-message-box__headerbtn:hover .el-message-box__close { color: #6b7c8c; }
+.el-message-box__content { padding: 12px 0 0; color: #42576a; font-size: 12.5px; }
+.el-message-box__container { display: block; }
+/* 版一不带警示图标，统一隐藏，正文直接铺满 */
+.el-message-box__status { display: none !important; }
+.el-message-box__message { padding: 0; font-size: 12.5px; line-height: 1.65; color: #42576a; }
+.el-message-box__message p { margin: 0; font-size: 12.5px; line-height: 1.65; color: #42576a; }
+.el-message-box__message strong, .el-message-box__message b { color: #1b2a38; }
+.el-message-box__input { padding-top: 10px; }
+.el-message-box__input .el-input__wrapper { height: 32px; border-radius: 8px; box-shadow: 0 0 0 1px #e2eaf1 inset; }
+.el-message-box__input .el-input__wrapper.is-focus { box-shadow: 0 0 0 1px #0f766e inset; }
+.el-message-box__errormsg { font-size: 11.5px; padding-top: 4px; }
+.el-message-box__btns {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+  gap: 8px; padding: 14px 0 0;
+}
+.el-message-box__btns .el-button {
+  height: 34px; padding: 0 16px; border-radius: 8px;
+  font-size: 12.5px; font-weight: 600;
+  border-color: #e2eaf1; background: #fff; color: #3d5162;
+}
+.el-message-box__btns .el-button:hover { border-color: #cddae4; background: #fafcfd; color: #1b2a38; }
+/* 取消 / 次要按钮：无边框文字按钮，靠最左（版一「取消本次添加」） */
+.el-message-box__btns .el-button:not(.el-button--primary) {
+  margin-right: auto; border-color: transparent; background: transparent; color: #8b9aa9;
+}
+.el-message-box__btns .el-button:not(.el-button--primary):hover { background: #fdf1ef; color: #dd4a3a; }
+/* 主按钮：青绿实底 */
+.el-message-box__btns .el-button--primary {
+  background: #0f766e; border-color: #0f766e; color: #fff;
+  box-shadow: 0 6px 16px rgba(15, 118, 110, .22);
+}
+.el-message-box__btns .el-button--primary:hover,
+.el-message-box__btns .el-button--primary:focus { background: #0b6b61; border-color: #0b6b61; color: #fff; }
+.el-message-box__btns .el-button--danger { background: #dd4a3a; border-color: #dd4a3a; color: #fff; box-shadow: 0 6px 16px rgba(221, 74, 58, .2); }
+.el-message-box__btns .el-button--danger:hover { background: #c84131; border-color: #c84131; }
+
+/* 轻提示 toast 同步同一套圆角/阴影/字号 */
+.el-message { border-radius: 10px; border: 1px solid #eef2f6; box-shadow: 0 8px 24px rgba(21, 42, 60, .12); padding: 9px 14px; min-width: 0; }
+.el-message .el-message__content { font-size: 12.5px; color: #3d5162; }
+
+/* 列头筛选面板（.column-filter，z-index 3000）内如果出现弹层控件，弹层挂在 body 上默认只有 1000 出头，
+   会被面板压住、裂成两截；统一给面板内弹层抬到 3300 兜底。大值域字典列（科室等）现已改为面板内嵌单选列表，不再走弹层 */
+.cf-select-popper,
+.el-popper.cf-select-popper {
+  z-index: 3300 !important;
+  box-shadow: 0 10px 28px rgba(21, 42, 60, .16);
+  border-radius: 8px;
+}
+.cf-select-popper .el-select-dropdown__item { font-size: 12.5px; height: 30px; line-height: 30px; }
+.cf-select-popper .el-select-dropdown__list { padding: 4px; max-height: 260px; }
+
+/* 「组合项目明细重复」提醒：带入的套餐多时重复明细会很长，弹窗被撑到满屏、按钮挤到屏幕外，
+   看起来就像「点了确定并带回没反应」。这里整体限高 84vh，正文内部滚动，标题与按钮始终固定可见 */
+.el-message-box:has(.dup-block) { max-height: 84vh; display: flex; flex-direction: column; }
+.el-message-box:has(.dup-block) .el-message-box__header,
+.el-message-box:has(.dup-block) .el-message-box__btns { flex: none; }
+.el-message-box:has(.dup-block) .el-message-box__content { flex: 1 1 auto; min-height: 0; max-height: 64vh; overflow: auto; padding-right: 4px; }

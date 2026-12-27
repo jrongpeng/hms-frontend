@@ -1,0 +1,332 @@
+/* ==========================================================================
+   浮动标签输入框（第二种：标签压在输入框上边框线上）
+   --------------------------------------------------------------------------
+   专业叫法：Floating Label（浮动标签）/ Material Design 的
+   Outlined Text Field with Floating Label，边框上的那道缺口叫 Notched Outline。
+   --------------------------------------------------------------------------
+   实现要点
+   - 不动业务模板：utils/floatingLabel.js 把 el-input / el-textarea 的 placeholder
+     文案镜像到容器的 data-ph 属性，这里用 ::before 把它画出来。
+   - 原生 placeholder 只把文字设为透明，继续负责驱动 :placeholder-shown 状态。
+   - 抬升条件是「聚焦 或 已有值」，用 :has() 从容器反向选中输入框状态，无需 JS 监听。
+   - 不命中 select / 日期 / 数字框 / 级联 / 分页跳页等控件。
+   ========================================================================== */
+
+/* ---------- 单行输入框 ---------- */
+.el-input.ff-input .el-input__wrapper {
+  position: relative;
+}
+
+/* 标签来自「占位文字」时（检索框等）：占位文字变透明，由 ::before 代画，聚焦/有值抬到边框 */
+.el-input.ff-input:not(.ff-labeled) .el-input__inner::placeholder {
+  color: transparent;
+}
+
+.el-input.ff-input .el-input__wrapper::before {
+  content: attr(data-ph);
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: calc(100% - 28px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: inherit;
+  line-height: 1;
+  font-weight: 400;
+  color: var(--el-input-placeholder-color, #a8abb2);
+  background-color: var(--el-input-bg-color, var(--el-fill-color-blank, #fff));
+  padding: 0 4px;
+  border-radius: 3px;
+  pointer-events: none;
+  transition: top .16s ease, transform .16s ease, font-size .16s ease,
+              color .16s ease, padding .16s ease;
+}
+
+/* 带前置图标（搜索/锁/用户）时，常态标签让开图标 */
+.el-input.ff-input:not(.ff-labeled) .el-input__wrapper:has(> .el-input__prefix)::before {
+  left: 30px;
+}
+
+/* 聚焦 / 已有值：抬到上边框线上 */
+.el-input.ff-input:not(.ff-labeled) .el-input__wrapper:has(.el-input__inner:focus)::before,
+.el-input.ff-input:not(.ff-labeled) .el-input__wrapper:has(.el-input__inner:not(:placeholder-shown))::before {
+  top: 0;
+  transform: translateY(-50%);
+  left: 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--hms-primary, #1668dc);
+  padding: 1px 5px;
+}
+
+/* 标签来自「表单项 label」：常驻压在上边框线上，框内占位文字留作提示 */
+.el-input.ff-input.ff-labeled .el-input__wrapper::before {
+  top: 0;
+  transform: translateY(-50%);
+  left: 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--hms-primary, #1668dc);
+  padding: 1px 5px;
+}
+
+/* 占位文字与标签重复时收掉占位，避免一行两遍 */
+.el-input.ff-input.ff-labeled[data-dup] .el-input__inner::placeholder,
+.el-textarea.ff-textarea.ff-labeled[data-dup] .el-textarea__inner::placeholder {
+  color: transparent;
+}
+
+/* 表单项静态标签已被浮标签接管：只把文字藏起来、保留它占的宽度，右侧控件不会左移错位 */
+.el-form-item:has(.ff-labeled) > .el-form-item__label {
+  visibility: hidden;
+}
+
+/* ==========================================================================
+   整表统一「标签在上」
+   --------------------------------------------------------------------------
+   问题：一张左侧标签（label-width）的表单里，文本框会浮起来、标签跑到边框上，
+   而单选 / 开关 / 数字框仍是左侧标签，同一条竖列一半有标签一半空着，看着很乱。
+   做法：只要这张表单里出现过浮动标签，就把整张表单改成「标签在上」——
+   文本框的字段名压在输入框上边框线上，单选/开关/数字/上传等的标签摆到控件上方。
+   行内表单（el-form--inline，检索条那种）不参与；
+   个别密集表单想保留左标签，给它加 class="form-keep-left" 即可回到原样。
+   ========================================================================== */
+.el-form:not(.el-form--inline):not(.el-form--label-top):not(.form-keep-left):has(.ff-labeled) .el-form-item {
+  display: block;
+}
+.el-form:not(.el-form--inline):not(.el-form--label-top):not(.form-keep-left):has(.ff-labeled) .el-form-item__label {
+  float: none;
+  display: block;
+  width: auto !important;
+  max-width: 100%;
+  text-align: left;
+  padding: 0 0 4px;
+  line-height: 1.4;
+  font-size: 12px;
+  color: #4b5563;
+}
+.el-form:not(.el-form--inline):not(.el-form--label-top):not(.form-keep-left):has(.ff-labeled) .el-form-item__content {
+  margin-left: 0 !important;
+}
+/* 文本框自己那一行：标签已压在边框上，别再多出一行空白 */
+.el-form:not(.el-form--inline):not(.el-form--label-top):not(.form-keep-left):has(.ff-labeled) .el-form-item:has(.ff-labeled) > .el-form-item__label {
+  display: none;
+}
+/* 表格单元格里的表单保持紧凑，不参与整表改造 */
+.el-table .el-form .el-form-item { display: flex !important; }
+
+/* 「标签在上」的表单：标签本来就在输入框正上方，收掉不再占高（否则多出一条空带） */
+.el-form--label-top .el-form-item:has(.ff-labeled) > .el-form-item__label {
+  display: none;
+}
+
+/* 禁用态：标签底色跟随禁用底 */
+.el-input.ff-input.is-disabled .el-input__wrapper::before {
+  background-color: var(--el-disabled-bg-color, #f5f7fa);
+  color: var(--el-text-color-placeholder, #a8abb2);
+}
+
+/* ---------- 下拉框（el-select） ---------- */
+.el-select.ff-select .el-select__wrapper {
+  position: relative;
+}
+
+.el-select.ff-select .el-select__wrapper::before {
+  content: attr(data-ph);
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: calc(100% - 46px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: inherit;
+  line-height: 1;
+  font-weight: 400;
+  color: var(--el-text-color-placeholder, #a8abb2);
+  background-color: var(--el-fill-color-blank, #fff);
+  padding: 0 4px;
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 2;
+  transition: top .16s ease, transform .16s ease, font-size .16s ease,
+              left .16s ease, color .16s ease, padding .16s ease;
+}
+
+/* 没有表单项标签的下拉（筛选条里的）：拿它自己的占位文字当标签，
+   空值时像占位符躺在框内，聚焦时浮到边框；选中了值就收起来，只显示值 */
+.el-select.ff-select:not(.ff-labeled) .el-select__placeholder.is-transparent {
+  color: transparent;
+}
+.el-select.ff-select:not(.ff-labeled) .el-select__wrapper:focus-within::before {
+  top: 0;
+  transform: translateY(-50%);
+  left: 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--hms-primary, #1668dc);
+  padding: 1px 5px;
+}
+.el-select.ff-select:not(.ff-labeled)
+  .el-select__wrapper:not(:has(.el-select__placeholder.is-transparent))::before {
+  content: none;
+}
+
+/* 有表单项标签：常驻上边框线，框内“请选择”留作提示 */
+.el-select.ff-select.ff-labeled .el-select__wrapper::before {
+  top: 0;
+  transform: translateY(-50%);
+  left: 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--hms-primary, #1668dc);
+  padding: 1px 5px;
+}
+
+.el-select.ff-select.is-disabled .el-select__wrapper::before {
+  background-color: var(--el-disabled-bg-color, #f5f7fa);
+  color: var(--el-text-color-placeholder, #a8abb2);
+}
+
+/* ---------- 日期 / 时间选择器（el-date-editor：单选与区间共用） ---------- */
+.el-date-editor.ff-date {
+  position: relative;
+}
+
+.el-date-editor.ff-date::before {
+  content: attr(data-ph);
+  position: absolute;
+  left: 9px;
+  top: 0;
+  transform: translateY(-50%);
+  max-width: calc(100% - 46px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 10.5px;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--hms-primary, #1668dc);
+  background-color: var(--el-fill-color-blank, #fff);
+  padding: 1px 5px;
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.el-date-editor.ff-date.is-disabled::before {
+  background-color: var(--el-disabled-bg-color, #f5f7fa);
+  color: var(--el-text-color-placeholder, #a8abb2);
+}
+
+/* ---------- 多行文本框 ---------- */
+.el-textarea.ff-textarea {
+  position: relative;
+}
+.el-textarea.ff-textarea:not(.ff-labeled) .el-textarea__inner::placeholder {
+  color: transparent;
+}
+.el-textarea.ff-textarea::before {
+  content: attr(data-ph);
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  z-index: 3;
+  max-width: calc(100% - 28px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: inherit;
+  line-height: 1.5;
+  color: var(--el-input-placeholder-color, #a8abb2);
+  background-color: var(--el-input-bg-color, var(--el-fill-color-blank, #fff));
+  padding: 0 4px;
+  border-radius: 3px;
+  pointer-events: none;
+  transition: top .16s ease, transform .16s ease, font-size .16s ease,
+              color .16s ease, padding .16s ease;
+}
+.el-textarea.ff-textarea:not(.ff-labeled):has(.el-textarea__inner:focus)::before,
+.el-textarea.ff-textarea:not(.ff-labeled):has(.el-textarea__inner:not(:placeholder-shown))::before {
+  top: 0;
+  transform: translateY(-50%);
+  left: 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--hms-primary, #1668dc);
+  padding: 1px 5px;
+}
+/* 标签来自表单项 label：常驻上边框线，占位文字留作框内提示 */
+.el-textarea.ff-textarea.ff-labeled::before {
+  top: 0;
+  transform: translateY(-50%);
+  left: 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--hms-primary, #1668dc);
+  padding: 1px 5px;
+}
+.el-textarea.ff-textarea.is-disabled::before {
+  background-color: var(--el-disabled-bg-color, #f5f7fa);
+  color: var(--el-text-color-placeholder, #a8abb2);
+}
+
+/* ==========================================================================
+   手写的原生 input / textarea（现场登记、在检管理、单位登记、总检工作台等自绘页面）
+   - 有静态 label：label 收起，文案画在输入框上边框线上，常驻
+   - 没有静态 label（检索框）：placeholder 当标签，聚焦或有值时上浮
+   ========================================================================== */
+.nff-host {
+  position: relative;
+}
+/* 收掉静态 label 的文字，但保留它占的格子/行高——网格布局里才不会把输入框挤到标签列 */
+.nff-hide {
+  visibility: hidden !important;
+}
+.nff-lb {
+  position: absolute;
+  left: var(--nff-left, 9px);
+  top: var(--nff-top, 0);
+  transform: translateY(-50%);
+  z-index: 3;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--hms-primary, #1668dc);
+  background: var(--nff-bg, #fff);
+  padding: 0 4px;
+  border-radius: 3px;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: top .16s ease, left .16s ease, font-size .16s ease,
+              color .16s ease, padding .16s ease;
+}
+
+/* placeholder 模式：常态像个假占位，居中在框内 */
+input.nff-ph ~ .nff-lb,
+textarea.nff-ph ~ .nff-lb {
+  left: var(--nff-left-rest, 12px);
+  top: var(--nff-center, 50%);
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--el-text-color-placeholder, #a8abb2);
+  padding: 0 2px;
+}
+input.nff-ph::placeholder,
+textarea.nff-ph::placeholder {
+  color: transparent;
+}
+input.nff-ph:focus ~ .nff-lb,
+input.nff-ph:not(:placeholder-shown) ~ .nff-lb,
+textarea.nff-ph:focus ~ .nff-lb,
+textarea.nff-ph:not(:placeholder-shown) ~ .nff-lb {
+  left: var(--nff-left, 9px);
+  top: var(--nff-top, 0);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--hms-primary, #1668dc);
+  padding: 0 4px;
+}

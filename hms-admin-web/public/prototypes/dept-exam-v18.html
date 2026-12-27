@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><base href="/app/app_17m7nz062fc/"><meta property="og:title" content="科室体检-重排版"><meta property="og:image" content="https://lf3-static.bytednsdoc.com/obj/eden-cn/ylcylz_fsph_ryhs/ljhwZthlaukjlkulzlp/feisuda/avatar/4.svg"><link rel="icon" href="https://lf3-static.bytednsdoc.com/obj/eden-cn/ylcylz_fsph_ryhs/ljhwZthlaukjlkulzlp/feisuda/avatar/4.svg">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>科室体检 · 排版重排</title>
+<style>
+:root{
+  --primary:#0D7C85; --primary-dk:#0A646C; --primary-soft:#E7F3F4; --primary-row:#DCF0F1;
+  --ink:#0E2A33; --ink2:#3D5A65; --muted:#7C929C; --faint:#A6B8BF;
+  --line:#E2EAED; --line2:#EDF3F4; --bg:#F2F7F8; --card:#FFFFFF;
+  --amber:#B0740E; --amber-soft:#FDF4E3; --red:#BE3B2B; --red-soft:#FCEEEB;
+  --green:#1B8A57; --green-soft:#E8F5EE;
+  --shadow:0 1px 2px rgba(14,42,51,.05),0 8px 24px rgba(14,42,51,.05);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#CFDDE1;border-radius:8px}
+
+.app{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.topbar{flex:0 0 52px;height:52px;display:flex;align-items:center;gap:14px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px}
+.brand i{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#12A0A9,#0A646C);display:inline-block}
+.crumb{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+.crumb b{color:var(--ink);font-weight:600}
+.crumb span{color:#C3D2D7}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.hosp{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.hosp::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block}
+.avatar{width:26px;height:26px;border-radius:50%;background:var(--primary-soft);color:var(--primary-dk);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+
+.body{flex:1;min-height:0;display:flex}
+.rail{flex:0 0 132px;background:#fff;border-right:1px solid var(--line);padding:10px 8px;display:flex;flex-direction:column;gap:3px;overflow:auto}
+.rail .lb{font-size:10.5px;color:var(--faint);letter-spacing:1px;padding:4px 8px 7px}
+.mbtn{display:flex;align-items:center;gap:8px;height:38px;padding:0 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink2);font-size:12.5px;cursor:pointer;text-align:left}
+.mbtn:hover{background:var(--line2)}
+.mbtn.on{background:var(--primary-soft);border-color:#CDE6E8;color:var(--primary-dk);font-weight:650}
+.mbtn .ic{width:18px;height:18px;border-radius:5px;background:#EEF5F6;color:var(--primary-dk);display:flex;align-items:center;justify-content:center;font-size:10.5px;flex:0 0 18px}
+.mbtn.on .ic{background:#fff}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.subnav{flex:0 0 44px;height:44px;display:flex;align-items:center;gap:4px;padding:0 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
+.sn{height:28px;padding:0 11px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ink2);font-size:12.5px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.sn:hover{background:var(--line2)}
+.sn.on{background:var(--primary-soft);color:var(--primary-dk);font-weight:600;border-color:#CDE6E8}
+.subnav .hint{margin-left:auto;font-size:11px;color:var(--faint)}
+
+.stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;padding:10px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.panel-h{flex:0 0 42px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line2)}
+.panel-t{font-size:13px;font-weight:650}
+.panel-t .cnt{font-weight:400;font-size:11px;color:var(--muted);margin-left:6px}
+.panel-h .right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.dept-select{height:28px;border:1px solid #DCE7E9;border-radius:7px;padding:0 8px;background:#fff;color:#1F3E46;font-size:12px;outline:none;max-width:190px}
+.dept-select:focus{border-color:var(--primary)}
+.kpis{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line2);flex:0 0 auto}
+.kpi{flex:1;background:#F8FCFC;border:1px solid var(--line2);border-radius:8px;padding:7px 10px}
+.kpi .n{font-size:16px;font-weight:700;line-height:1.2}
+.kpi .l{font-size:10.5px;color:var(--muted)}
+.kpi.warn{background:#FFFBF3;border-color:#F2E2C4}.kpi.warn .n{color:var(--amber)}
+.kpi.bad{background:#FFF8F6;border-color:#F3DCD6}.kpi.bad .n{color:var(--red)}
+
+.tw{flex:1;min-height:0;overflow:auto}
+table.mt{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+table.mt thead th{position:sticky;top:0;z-index:3;background:#F7FAFB;text-align:left;font-weight:600;font-size:11.5px;color:var(--ink2);padding:0;border-bottom:1px solid var(--line);white-space:nowrap;height:36px}
+.th{display:flex;align-items:center;gap:4px;padding:0 9px;height:36px;cursor:pointer;user-select:none;position:relative}
+.th:hover{background:#EFF6F7;color:var(--primary-dk)}
+.th .tx{overflow:hidden;text-overflow:ellipsis}
+.th .fi{margin-left:auto;color:#B9CBD0;font-size:9px}
+.th.act{color:var(--primary-dk);background:#E8F4F5}
+.th.act .fi{color:var(--primary)}
+table.mt tbody td{padding:8px 9px;border-bottom:1px solid var(--line2);font-size:12.5px;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr.mrow{cursor:pointer}
+tr.mrow:hover td{background:#F8FCFC}
+tr.mrow.sel td{background:var(--primary-row);border-bottom:2px solid var(--primary)}
+tr.mrow.sel td:first-child{box-shadow:inset 3px 0 0 var(--primary)}
+tr.mrow .ex{display:inline-flex;align-items:center;gap:6px}
+tr.mrow .car{color:#B9CBD0;font-size:9px;transition:.15s;display:inline-block;width:9px}
+tr.mrow.open .car{transform:rotate(90deg);color:var(--primary)}
+td.ck{white-space:nowrap;text-align:right}
+td.ck .idx{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:var(--muted);margin-left:6px}
+td.ck input{accent-color:var(--primary);width:13px;height:13px;margin:0;vertical-align:-2px}
+thead th.ck .th{justify-content:flex-end}
+tr.crow>td{padding:0;background:#FAFDFD;border-bottom:1px solid var(--line)}
+tr.crow.hide{display:none}
+.child{padding:8px 10px 10px 26px}
+.child-h{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);padding:2px 0 6px}
+.child-h b{color:var(--ink2);font-weight:600}
+table.ct{width:100%;border:1px solid #E6EFF1;border-radius:8px;overflow:hidden;background:#fff}
+table.ct th{background:#F4FAFA;font-size:11px;color:var(--ink2);font-weight:600;text-align:left;padding:6px 9px;border-bottom:1px solid #E6EFF1;white-space:nowrap}
+table.ct td{padding:6px 9px;font-size:12px;border-bottom:1px solid #F0F5F6;white-space:nowrap}
+table.ct tr:last-child td{border-bottom:0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px}
+.muted{color:var(--muted)}
+.tag{display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:5px;font-size:11px;background:var(--line2);color:var(--ink2);white-space:nowrap}
+.tag.ok{background:var(--green-soft);color:var(--green)}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.tag.bad{background:var(--red-soft);color:var(--red)}
+.tag.info{background:var(--primary-soft);color:var(--primary-dk)}
+.tag.off{background:#F1F4F5;color:var(--muted)}
+.foot{flex:0 0 38px;display:flex;align-items:center;gap:12px;padding:0 12px;border-top:1px solid var(--line2);background:#FCFDFD;font-size:11.5px;color:var(--muted)}
+.foot b{color:var(--ink)}
+.foot .right{margin-left:auto;display:flex;align-items:center;gap:6px}
+
+.quickbar{display:flex;flex-direction:column;gap:7px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:9px 8px;overflow:auto;align-self:start;max-height:100%}
+.quickbar .lb{font-size:10px;color:var(--faint);letter-spacing:1px;text-align:center;padding-bottom:2px}
+.qbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:50px;padding:0 3px;white-space:nowrap;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink2);font-size:11.5px;cursor:pointer;line-height:1.25}
+.qbtn:hover{border-color:#C7D8DD;background:#FAFDFD}
+.qbtn .ic{font-size:13px;color:#9FB6BC}
+.qbtn.pri{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.qbtn.pri .ic{color:#CDEDEF}
+.qbtn.pri:hover{background:var(--primary-dk)}
+.qbtn.red{color:var(--red);border-color:#F0D2CC}
+.qbtn.red .ic{color:#D89A8E}
+.qbtn.red:hover{background:var(--red-soft)}
+.qbtn.amber{color:#8A5D12;border-color:#EBD9BC;background:#FFFDF8}
+.qbtn.amber .ic{color:#C9A567}
+.qbtn[draggable="true"]{cursor:grab}
+.qbtn.dghost{opacity:.38;border-style:dashed}
+.qbtn.qins-top{box-shadow:0 -3px 0 -1px var(--primary)}
+.qbtn.qins-bot{box-shadow:0 3px 0 -1px var(--primary)}
+
+/* 列头筛选浮层 */
+.pop{position:fixed;z-index:60;width:268px;background:#fff;border:1px solid #DCE7E9;border-radius:10px;box-shadow:0 16px 40px rgba(11,31,38,.18);padding:10px;display:none}
+.pop.open{display:block}
+.pop .pt{font-size:11.5px;font-weight:650;color:var(--ink);margin-bottom:2px}
+.pop .ps{font-size:10.5px;color:var(--muted);margin-bottom:7px}
+.pop input,.pop select{width:100%;height:28px;padding:0 8px;border:1px solid var(--line);border-radius:6px;font-size:12px;outline:none;background:#fff}
+.pop input:focus,.pop select:focus{border-color:var(--primary)}
+.pop .dr{display:flex;align-items:center;gap:6px}
+.pop .dr input{flex:1;min-width:0}
+.pop .dr span{flex:0 0 auto}
+.pop .dr span{font-size:11px;color:var(--muted)}
+.pop .pf{display:flex;gap:6px;margin-top:8px}
+.pop .pf button{flex:1;height:27px;border-radius:6px;border:1px solid var(--line);background:#fff;font-size:11.5px;cursor:pointer;color:var(--ink2)}
+.pop .pf button.ok{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+
+.statusbar{flex:0 0 36px;display:flex;align-items:center;gap:14px;padding:0 16px;background:#fff;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.statusbar b{color:var(--ink);font-weight:600}
+.statusbar .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+
+.toast{position:fixed;left:50%;bottom:60px;transform:translate(-50%,10px);background:#123039;color:#fff;padding:9px 16px;border-radius:8px;font-size:12px;opacity:0;pointer-events:none;transition:.22s;z-index:100;box-shadow:0 10px 28px rgba(11,31,38,.28)}
+.offline-bar{position:fixed;top:8px;right:8px;display:none;align-items:center;gap:6px;padding:6px 8px;border:1px solid #F5C6A0;border-radius:8px;background:#FFF7EC;color:#8A4B00;font-size:12px;z-index:120;box-shadow:0 4px 14px rgba(176,110,20,.18)}
+.offline-bar .ob-dot{width:7px;height:7px;border-radius:50%;background:#E07B00;flex:none;animation:obPulse 1.2s infinite}
+.offline-bar .ob-txt b{color:#B4530A}
+.offline-bar .ob-txt b.ob-bad{color:#C0392B}
+@keyframes obPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.scrim{position:fixed;inset:0;background:rgba(11,31,38,.3);opacity:0;pointer-events:none;transition:.2s;z-index:55}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:430px;max-width:92vw;background:#fff;z-index:70;transform:translateX(102%);transition:transform .24s;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(11,31,38,.14)}
+.drawer.open{transform:none}
+.drawer-h{flex:0 0 52px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line)}
+.drawer-h .t{font-size:14px;font-weight:700}
+.drawer-b{flex:1;overflow:auto;padding:14px 16px 24px}
+.drawer-f{flex:0 0 auto;padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.note{display:flex;gap:9px;margin-bottom:11px}
+.note .n{flex:0 0 18px;height:18px;border-radius:5px;background:var(--primary-soft);color:var(--primary-dk);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.note p{margin:0;font-size:12px;line-height:1.65;color:var(--ink2)}
+.note b{color:var(--ink)}
+.dsec{font-size:11px;letter-spacing:.6px;color:var(--muted);margin:16px 0 9px}
+.dsec:first-child{margin-top:0}
+.btn{height:28px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink2);font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{border-color:#C7D8DD}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.btn.sm{height:24px;padding:0 8px;font-size:11.5px}
+.btn.ghost{background:transparent;border-color:transparent}
+@media (max-width:1360px){
+  .rail{flex:0 0 118px}
+  .mbtn{font-size:12px;gap:6px}
+  .mbtn>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stage{grid-template-columns:minmax(0,1fr) 92px}
+  table.mt{table-layout:auto}
+  table.mt thead th{width:auto !important;min-width:62px}
+  table.mt thead th.ck{width:96px !important}
+  table.mt tbody td{padding:8px 7px}
+}
+.rail{display:none}
+.body{display:block}
+.main{height:100%}
+</style>
+
+<style>
+#pre{flex:0 0 auto;display:none}
+.steps{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line2);background:#FBFDFD;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:6px;background:#F1F6F7;color:var(--muted);font-size:11.5px;white-space:nowrap}
+.step.on{background:var(--primary-soft);color:var(--primary-dk);font-weight:600}
+.step b{font-size:11px}
+.sarrow{color:#C3D2D7;font-size:11px}
+.stepbox{display:flex;align-items:center;gap:6px;margin-left:auto}
+.stepbox input{width:188px;height:28px;border:1px solid var(--line);border-radius:6px;padding:0 9px;font-size:12px;outline:none;font-family:ui-monospace,Menlo,monospace}
+.stepbox input:focus{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft)}
+.stepbox select{height:28px;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;background:#fff;outline:none}
+.slab{font-size:11px;color:var(--muted)}
+.sval{font-size:11.5px;color:var(--ink2);font-family:ui-monospace,Menlo,monospace}
+.sdiv{width:1px;height:16px;background:var(--line)}
+.person{display:flex;flex-wrap:wrap;gap:5px 18px;padding:8px 12px;border-bottom:1px solid var(--line2);background:#fff}
+.pf{display:flex;gap:5px;font-size:12px;white-space:nowrap}
+.pf i{color:var(--muted);font-style:normal}
+.pf b{font-weight:600;color:var(--ink)}
+.rec{padding:9px 12px 12px}
+.rec-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;flex-wrap:wrap}
+.rec-h b{font-size:12.5px}
+.rmeta{color:var(--muted);font-size:11px}
+.rmeta.right{margin-left:auto}
+table.rt{width:100%;border:1px solid #E6EFF1;border-radius:8px;overflow:hidden;background:#fff;table-layout:fixed;border-collapse:separate;border-spacing:0}
+table.rt th{background:#F4FAFA;font-size:11px;color:var(--ink2);font-weight:600;text-align:left;padding:6px 9px;border-bottom:1px solid #E6EFF1;white-space:nowrap;height:30px}
+table.rt td{padding:4px 9px;font-size:12px;border-bottom:1px solid #F0F5F6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.rt tr:last-child td{border-bottom:0}
+input.ri{width:100%;height:26px;border:1px solid #DDE8EA;border-radius:5px;padding:0 7px;font-size:12px;outline:none;background:#fff}
+input.ri:focus{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft)}
+input.ri.ro{background:#F7FAFB;color:var(--muted);border-color:#EDF3F4}
+.mini{height:22px;padding:0 7px;border:1px solid var(--line);border-radius:5px;background:#fff;font-size:11px;color:var(--ink2);cursor:pointer}
+.mini:hover{border-color:var(--primary);color:var(--primary-dk)}
+.rec-f{display:flex;align-items:center;gap:7px;margin-top:9px;flex-wrap:wrap}
+.btn.danger{color:var(--red);border-color:#F0D2CC}
+.btn.danger:hover{background:var(--red-soft);border-color:#E3BDB6}
+.rhint{font-size:11px;color:var(--faint);margin-left:4px}
+.oth{padding:6px 12px 14px;border-top:1px dashed #E6EFF1}
+.oth-h{display:flex;align-items:center;gap:8px;font-size:11.5px;margin:8px 0 6px}
+.oth-h b{font-size:12px}
+.oth-h span{color:var(--muted)}
+.tplbtn{display:block;width:100%;text-align:left;height:28px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px;margin-bottom:5px;cursor:pointer;padding:0 9px;color:var(--ink2)}
+.tplbtn:hover{border-color:var(--primary);color:var(--primary-dk);background:#F7FCFC}
+</style>
+
+<style>
+.wk{background:#fff;border-bottom:1px solid var(--line2);flex:0 0 auto}
+.wk-h{display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:1px dashed #EDF3F4;flex-wrap:wrap}
+.stepline{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);background:#F4F9FA;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.stepline b{width:15px;height:15px;border-radius:50%;background:#DDE9EB;color:#7C929C;font-size:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.stepline b.on{background:var(--primary);color:#fff}
+.stepline span.on{color:var(--primary-dk);font-weight:600}
+.stepline i{color:#C3D2D7;font-style:normal;margin:0 1px}
+.wprog{width:86px;height:5px;border-radius:3px;background:#E7F0F2;overflow:hidden;margin-left:auto}
+.wprog i{display:block;height:5px;background:var(--primary);border-radius:3px}
+.pgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:#EDF3F4;padding:1px}
+.pcell{background:#fff;padding:5px 12px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.pcell i{font-size:10px;color:var(--faint);font-style:normal;letter-spacing:.3px}
+.pcell b{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcell.s2{grid-column:span 2}
+table.rt td.num{font-family:ui-monospace,Menlo,monospace;color:var(--muted);font-size:11px}
+.mini.ic{width:24px;padding:0;text-align:center;color:#8FA9B0}
+.mini.ic:hover{color:var(--primary-dk)}
+</style>
+
+<style>
+.pline{display:flex;align-items:center;gap:10px;padding:6px 12px;border-top:1px dashed #EDF3F4;font-size:12px;color:var(--ink2);overflow:hidden;white-space:nowrap}
+.pline b{font-size:12.5px;color:var(--ink)}
+.pline .dot{color:var(--muted);position:relative;padding-left:11px;flex:0 0 auto}
+.pline .dot:before{content:"";position:absolute;left:0;top:50%;width:1px;height:10px;margin-top:-5px;background:var(--line)}
+.pline .ell{overflow:hidden;text-overflow:ellipsis;max-width:330px;flex:0 1 auto}
+.pline .btn{margin-left:auto;flex:0 0 auto}
+table.rt th{height:28px;padding:5px 9px}
+table.rt td{padding:3px 9px}
+input.ri{height:24px}
+.rec{padding:8px 12px 10px}
+.rec-h{margin-bottom:7px}
+.rec-f{margin-top:8px}
+</style>
+
+<style>
+.wk
+.wkgrid{display:flex;height:100%;min-height:0}
+.wl{flex:0 0 300px;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:#FBFDFD}
+.pcard{background:#fff;border-bottom:1px solid var(--line);padding:10px 12px 12px;flex:0 0 auto}
+.pc-top{display:flex;gap:6px;margin-bottom:9px}
+.pc-top input{flex:1;min-width:0;height:28px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-family:ui-monospace,Menlo,monospace;font-size:12px;outline:none}
+.pc-top input:focus{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft)}
+.pc-name{display:flex;align-items:center;gap:7px;margin-bottom:2px}
+.pc-name b{font-size:17px;font-weight:700;letter-spacing:.3px}
+.pc-meta{font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.pc-rows{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--ink2)}
+.pc-rows div{display:flex;gap:7px;min-width:0}
+.pc-rows i{color:var(--faint);font-style:normal;flex:0 0 50px}
+.pc-rows b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-prog{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px dashed #EDF3F4}
+.ring{width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--primary) var(--p),#E7F0F2 0);display:flex;align-items:center;justify-content:center;position:relative;flex:0 0 40px}
+.ring:after{content:"";position:absolute;inset:4px;background:#fff;border-radius:50%}
+.ring b{position:relative;z-index:1;font-size:10px;color:var(--primary-dk)}
+.pt{font-size:11.5px;color:var(--ink2);line-height:1.5}
+.pt i{font-style:normal;color:var(--muted);font-size:11px}
+.wsec{display:flex;align-items:center;gap:6px;padding:9px 12px 7px;font-size:11px;color:var(--muted);letter-spacing:.5px;flex:0 0 auto}
+.wsec i{font-style:normal;background:#EDF3F4;color:var(--ink2);border-radius:8px;padding:0 6px;font-size:10.5px}
+.wsec.clk{cursor:pointer}
+.wsec.clk:hover{color:var(--primary-dk)}
+.wsec .sp{margin-left:auto;font-size:10px;color:var(--faint)}
+.cfilter{display:flex;gap:5px;padding:0 12px 7px;flex:0 0 auto;white-space:nowrap}
+.chip{height:22px;padding:0 9px;border-radius:11px;white-space:nowrap;border:1px solid var(--line);background:#fff;font-size:11px;color:var(--ink2);cursor:pointer}
+.chip:hover{border-color:#C7D8DD}
+.chip.on{background:var(--primary-soft);border-color:#BFDFE2;color:var(--primary-dk);font-weight:600}
+.clist{flex:1;min-height:0;overflow:auto;padding:0 10px 10px}
+.ccard{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;border:1px solid var(--line);border-left:3px solid #DFE9EB;border-radius:8px;background:#fff;padding:6px 9px;margin-bottom:4px;cursor:pointer}
+.ccard:hover{border-color:#C7D8DD;border-left-color:#B7CFD3}
+.ccard.on{background:#F3FAFA;border-color:#9ECFD3;border-left-color:var(--primary);box-shadow:0 3px 10px rgba(13,124,133,.09)}
+.cc-top{display:flex;align-items:center;gap:6px;min-width:0}
+.cc-top .cn{font-size:12.5px;font-weight:650;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.cc-sub{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--muted)}
+.cc-sub .cc{font-family:ui-monospace,Menlo,monospace;color:var(--faint)}
+.cbar{height:2px;border-radius:2px;background:#EDF3F4;overflow:hidden;margin-top:2px}
+.cbar i{display:block;height:2px;background:var(--primary);border-radius:2px}
+.cbar i.full{background:var(--green)}
+.cbar i.none{background:#D9A63C}
+.ccard.bad .cbar i{background:#DDB2AB}
+.othlist{padding:0 10px 10px;display:flex;flex-direction:column;gap:4px;flex:0 0 auto;max-height:190px;overflow:auto}
+.othrow{display:flex;gap:6px;font-size:11px;background:#fff;border:1px solid var(--line2);border-radius:6px;padding:4px 7px;color:var(--ink2)}
+.othrow b{font-weight:500;flex:0 0 96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.othrow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.othrow i{font-style:normal;color:var(--faint);flex:0 0 auto}
+.wr{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;background:#fff}
+.rhead{padding:11px 14px 9px;border-bottom:1px solid var(--line2);display:flex;align-items:flex-start;gap:9px;flex-wrap:wrap;flex:0 0 auto}
+.rh-l{display:flex;align-items:center;gap:7px}
+.rtitle{font-size:15px;font-weight:700;letter-spacing:.2px}
+.rcode{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);background:#F4F9FA;border-radius:4px;padding:1px 6px}
+.rmeta2{font-size:11.5px;color:var(--muted);margin-left:auto;text-align:right;line-height:1.55}
+.rtable{flex:1;min-height:0;overflow:auto;padding:0 14px}
+table.rt2{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0}
+table.rt2 th{position:sticky;top:0;z-index:2;background:#F7FAFB;font-size:11px;color:var(--ink2);font-weight:600;text-align:left;padding:7px 9px;height:32px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.rt2 td{padding:4px 9px;font-size:12.5px;border-bottom:1px solid var(--line2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.rt2 tr:hover td{background:#FBFDFD}
+table.rt2 td.nm{font-weight:500}
+input.ri2{width:100%;height:30px;border:1px solid #DDE8EA;border-radius:6px;padding:0 8px;font-size:12.5px;outline:none;background:#fff}
+input.ri2:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+input.ri2.ro{background:#F7FAFB;color:var(--ink2);border-color:#EDF3F4}
+.rfoot{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line2);background:#FCFDFD}
+.btn.lg{height:31px;padding:0 15px;font-size:12.5px}
+.btn.primary.lg{font-weight:650}
+.rhint{font-size:11px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+.rspacer{flex:1 1 auto;min-width:8px}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:6px;color:var(--faint);font-size:12px}
+</style>
+
+<style>
+.wkwrap{display:flex;flex-direction:column;height:100%;min-height:0}
+.wktop{display:flex;flex:1;min-height:0}
+.wkbot{flex:0 0 180px;display:flex;border-top:1px solid var(--line);background:#fff;min-height:0}
+.bp{flex:1;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.bp:last-child{border-right:0}
+.bp.bp1{flex:1.15}
+.bp-h{flex:0 0 33px;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid var(--line2);background:#FBFDFD}
+.bp-h b{font-size:12px;color:var(--ink);font-weight:650}
+.bp-h .cnt2{font-size:10.5px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-h .right{margin-left:auto;display:flex;gap:5px;flex:0 0 auto}
+.bp-b{flex:1;min-height:0;overflow:auto;padding:7px 9px;display:flex;flex-direction:column;gap:5px}
+.bp-b textarea{flex:1;min-height:64px;width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;line-height:1.62;resize:none;outline:none;font-family:inherit;color:var(--ink);background:#fff}
+.bp-b textarea:focus{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft)}
+.bp-b textarea::placeholder{color:#B9CBD0}
+table.dt{width:100%;border-collapse:collapse;table-layout:fixed}
+table.dt th{font-size:10.5px;color:var(--muted);font-weight:600;text-align:left;padding:3px 6px;border-bottom:1px solid var(--line);background:#F7FAFB;position:sticky;top:0;z-index:1}
+table.dt td{font-size:11.5px;padding:4px 6px;border-bottom:1px solid var(--line2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+table.dt tr:hover td{background:#FBFDFD}
+table.dt .del{width:20px;height:20px;border:0;background:transparent;color:#C0CFD4;cursor:pointer;font-size:11px;border-radius:4px}
+table.dt .del:hover{color:var(--red);background:var(--red-soft)}
+.bp-f{display:flex;justify-content:space-between;font-size:10.5px;color:var(--faint);flex:0 0 auto}
+.dlib{max-height:230px;overflow:auto}
+.dlib button{display:flex;gap:8px;width:100%;text-align:left;border:1px solid var(--line);border-radius:6px;background:#fff;padding:5px 8px;margin-bottom:5px;font-size:12px;cursor:pointer;color:var(--ink2)}
+.dlib button:hover{border-color:var(--primary);background:#F7FCFC;color:var(--primary-dk)}
+.dlib button i{font-style:normal;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:var(--faint);flex:0 0 74px}
+@media (max-height:840px){
+  .wkbot{flex:0 0 152px}
+  .pc-rows div:nth-child(4){display:none}
+  .pcard{padding:8px 12px 10px}
+  .pc-name b{font-size:16px}
+}
+
+/* 结果模板联想下拉 */
+.tplsel{position:fixed;z-index:75;display:none;background:#fff;border:1px solid #D3E3E6;border-radius:9px;box-shadow:0 14px 34px rgba(11,31,38,.16);overflow:hidden}
+.tplsel.open{display:block}
+.tplsel .ts-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-bottom:1px solid #EEF4F5;background:#F7FBFC}
+.tplsel .ts-h b{font-size:11.5px;color:#2A4A54}
+.tplsel .ts-h span{font-size:10px;color:#8AA0A8}
+.tplsel .ts-l{max-height:204px;overflow:auto;padding:3px 0}
+.ts-i{display:flex;align-items:center;gap:7px;padding:0 10px;height:29px;font-size:12px;color:#2A4A54;cursor:pointer;border-left:2px solid transparent}
+.ts-i:hover{background:#F4FAFB}
+.ts-i.on{background:#EAF6F7;border-left-color:#0D7C85;color:#0A646C}
+.ts-i .ts-ic{font-size:10px;color:#9DB6BD}
+.ts-i .ts-cur{margin-left:auto;font-style:normal;font-size:10px;color:#0A646C;background:#DFF0F1;border-radius:4px;padding:1px 5px}
+.ts-none{padding:14px 10px;font-size:11px;color:#A6B8BF;text-align:center}
+.ts-f{padding:5px 10px;border-top:1px solid #EEF4F5;background:#FAFCFC;font-size:10px;color:#9DB0B7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 体检人员抽屉 */
+.dmask{position:fixed;inset:0;background:rgba(11,31,38,.26);z-index:80;display:none}
+.dmask.open{display:block}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:520px;max-width:92vw;background:#fff;z-index:81;transform:translateX(101%);transition:transform .22s ease;display:flex;flex-direction:column;box-shadow:-10px 0 34px rgba(11,31,38,.18)}
+.drawer.open{transform:none}
+.dr-h{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid #E3ECEE}
+.dr-h b{font-size:15px;color:#12262D}
+.dr-h .sb{font-size:11px;color:#7C929C;margin-top:3px}
+.dr-h .x{margin-left:auto;width:26px;height:26px;border:1px solid #E3ECEE;border-radius:6px;background:#fff;cursor:pointer;color:#7C929C}
+.dr-t{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #EEF4F5}
+.dr-t select{height:28px;border:1px solid #E3ECEE;border-radius:6px;font-size:12px;padding:0 6px;color:#2A4A54;background:#fff;max-width:190px}
+.dr-t input{flex:1;min-width:0;height:28px;border:1px solid #E3ECEE;border-radius:6px;padding:0 9px;font-size:12px;outline:none}
+.dr-t input:focus{border-color:#0D7C85}
+.dr-tabs{display:flex;gap:4px;padding:8px 16px 0;border-bottom:1px solid #E3ECEE}
+.dr-tab{height:30px;padding:0 14px;border:1px solid transparent;border-bottom:2px solid transparent;background:none;font-size:12.5px;color:#7C929C;cursor:pointer;border-radius:6px 6px 0 0}
+.dr-tab.on{color:#0A646C;font-weight:650;border-bottom-color:#0D7C85;background:#F4FAFB}
+.dr-tab i{font-style:normal;font-size:10.5px;margin-left:4px;color:#9DB6BD}
+.dr-list{flex:1;overflow:auto;padding:6px 10px 10px}
+.pr{display:grid;grid-template-columns:66px minmax(0,1fr) 104px 42px 44px;align-items:center;gap:10px;padding:8px;border-bottom:1px solid #F1F6F7;font-size:12px;cursor:pointer;border-radius:6px}
+.pr:hover{background:#F6FBFC}
+.pr.hd{font-size:10.5px;color:#7C929C;cursor:default;background:#FAFCFC;border-bottom:1px solid #E3ECEE;position:sticky;top:0;z-index:2}
+.pr .no{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5D7A84}
+.pr .nm{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pr .nm b{font-weight:600;color:#12262D}
+.pr .nm i{font-style:normal;color:#8AA0A8;font-size:11px;margin-left:5px}
+.pr .cb{color:#2A4A54;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}
+.pr .tm{color:#8AA0A8;font-size:11px;text-align:right}
+.pr .tag{justify-self:start;font-size:10.5px;padding:1px 6px}
+.dr-acts{display:flex;gap:6px}
+.dr-cue{padding:8px 16px 2px;font-size:10.5px;color:#8AA0A8;letter-spacing:.2px}
+.sr{display:grid;grid-template-columns:96px minmax(0,1fr) 62px 60px;align-items:center;gap:10px;padding:8px;border-bottom:1px solid #F1F6F7;font-size:12px;cursor:pointer;border-radius:6px}
+.sr:hover{background:#F6FBFC}
+.sr.hd{font-size:10.5px;color:#7C929C;cursor:default;background:#FAFCFC;border-bottom:1px solid #E3ECEE;position:sticky;top:0;z-index:2}
+.sr .no{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5D7A84}
+.sr .nm b{font-weight:600;color:#12262D}
+.sr .nm i{font-style:normal;color:#8AA0A8;font-size:11px;margin-left:5px}
+.sr .un{display:block;color:#8AA0A8;font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.sr .nm{min-width:0}
+.sr .pr2{color:#2A4A54;font-size:11.5px;text-align:right}
+.dr-f{display:flex;align-items:center;gap:10px;padding:9px 16px;border-top:1px solid #E3ECEE;background:#FAFCFC;font-size:11px;color:#7C929C}
+</style>
+
+<style id="v18">
+
+#subnav{display:flex!important;align-items:center;height:44px;padding:0 10px;background:#fff;border-bottom:1px solid #E3EAED}
+.vseg{display:flex;gap:3px;background:#EEF4F5;border-radius:9px;padding:3px}
+.vs{height:26px;padding:0 12px;border:0;background:transparent;border-radius:7px;font-size:12.5px;color:#4A6672;cursor:pointer;font-family:inherit}
+.vs.on{background:#fff;color:#0A646C;font-weight:650;box-shadow:0 2px 6px rgba(14,42,51,.1)}
+#subnav .hint{margin-left:auto;font-size:11px;color:#9AAFB7;padding-right:4px}
+.vstatus{flex:0 0 30px;display:flex;align-items:center;gap:10px;padding:0 12px;border-top:1px solid #E3EAED;background:#F8FBFC;font-size:11px;color:#6E858E}
+.vstatus b{color:#12262D}
+.vstatus .sep{color:#CDD9DE}
+.vstatus .right{margin-left:auto}
+.vempty{padding:34px;text-align:center;color:#A6B8BF;font-size:12px}
+.vsp{flex:1}
+.vprog{margin-left:8px;font-size:11.5px;color:#6E858E}
+.vchip{height:24px;padding:0 10px;border:1px solid #E1EAED;background:#fff;border-radius:7px;font-size:11.5px;color:#3D5A65;cursor:pointer;font-family:inherit}
+.vchip.on{background:#0D7C85;border-color:#0D7C85;color:#fff;font-weight:600}
+.vchips{display:flex;flex-wrap:wrap;gap:5px}
+table.vtt{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+table.vtt th{font-size:10.5px;font-weight:600;color:#8AA0A8;text-align:left;padding:6px;border-bottom:1px solid #E7EEF0;white-space:nowrap;background:#F8FBFC}
+table.vtt th.ix{width:34px}
+table.vtt th.nm{width:112px}
+table.vtt th.u{width:56px}
+table.vtt th.rf{width:78px}
+table.vtt th.hint{width:56px}
+table.vtt th.last{width:56px}
+table.vtt th.chg{width:52px}
+table.vtt th.tpl{width:28px}
+table.vtt td{padding:3px 6px;font-size:12px;border-bottom:1px solid #F2F7F8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+table.vtt td.nm{color:#1F3E46}
+table.vtt td.ix{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#B9CBD0;text-align:right}
+table.vtt td.u,table.vtt td.rf,table.vtt td.last,table.vtt td.chg{color:#7C929C;font-size:11px}
+table.vtt input.ri2{width:100%;height:27px;border:1px solid #E1EAED;border-radius:6px;padding:0 7px;font-size:12px;outline:none;background:#FBFDFD;font-family:inherit;color:#12262D}
+table.vtt input.ri2:focus{border-color:#0D7C85;background:#fff;box-shadow:0 0 0 3px rgba(13,124,133,.12)}
+table.vtt input.ri2.ro{background:#F5F9FA;color:#3D5A65}
+table.vtt tr.lk td.nm{color:#7C8290}
+table.vtt .tpb{width:22px;height:22px;border:1px solid #E1EAED;border-radius:5px;background:#fff;color:#9FB6BC;cursor:pointer;font-size:11px;line-height:1}
+table.vtt .tpb:hover{border-color:#0D7C85;color:#0A646C}
+
+
+.stage{grid-template-columns:minmax(0,1fr);padding:0}
+.panel{border:0;border-radius:0;box-shadow:none}
+#tw.wkbody{overflow:hidden;padding:0}
+#quickbar{display:none}
+.vno{width:150px;height:30px;border:1px solid #DCE4E8;border-radius:8px;padding:0 9px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;outline:none;background:#fff}
+.vno:focus{border-color:#0D7C85}
+.vnm{font-size:16px;letter-spacing:.3px}
+.vmeta{font-size:11.5px;color:#7C929C}
+.vtop{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:8px 12px;border-bottom:1px solid #E3EAED;background:#FCFDFD;flex-wrap:wrap}
+.vact{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:7px 12px;border-bottom:1px solid #E3EAED;background:#fff}
+.vprog{font-size:11.5px;color:#6E858E;white-space:nowrap}
+.vprog b{color:#12262D}
+
+.v18{display:flex;flex-direction:column;height:100%;min-height:0;background:#F3F7F8}
+.v18body{flex:1;min-height:0;display:flex;gap:10px;padding:10px}
+.v18cols{flex:1;min-width:0;display:flex;gap:10px}
+.kc{flex:1;min-width:0;display:flex;flex-direction:column;background:#FAFCFC;border:1px solid #E7EEF0;border-radius:12px;min-height:0}
+.kc .kh{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #EDF3F4;font-size:12px;color:#3D5A65;font-weight:650}
+.kc .kh i{font-style:normal;background:#E8EFF1;color:#5A7481;border-radius:8px;padding:0 6px;font-size:10.5px;font-weight:400}
+.kc .kb{flex:1;min-height:0;overflow:auto;padding:8px}
+.kc.wait .kh{color:#96690F}
+.kc.done .kh{color:#1B8A57}
+.kcard{background:#fff;border:1px solid #E3EAED;border-radius:10px;padding:8px 9px;margin-bottom:7px;cursor:pointer;box-shadow:0 1px 3px rgba(14,42,51,.04)}
+.kcard:hover{border-color:#BFD5D9}
+.kcard.on{border-color:#0D7C85;box-shadow:0 0 0 2px rgba(13,124,133,.15)}
+.kcard b{display:block;font-size:12.5px;color:#12262D;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kcard .m{display:flex;align-items:center;gap:5px;font-size:10px;color:#8AA0A8;margin-top:3px;white-space:nowrap}
+.kcard .bar{height:3px;border-radius:3px;background:#EDF3F4;overflow:hidden;margin-top:5px}
+.kcard .bar i{display:block;height:3px;background:#0D7C85}
+.kcard .bar i.full{background:#1B8A57}
+.kempty{font-size:11px;color:#B3C4CA;text-align:center;padding:12px 0}
+.v18p{flex:0 0 560px;min-width:0;display:flex;flex-direction:column;background:#fff;border:1px solid #E7EEF0;border-radius:12px;min-height:0;overflow:hidden}
+.v18p .rhead{flex:0 0 auto}
+.v18p .rtable{flex:1;min-height:0;overflow:auto}
+.v18p .rt2{table-layout:auto}
+.v18p .rt2 input.ri2{min-width:104px}
+.v18p .rt2 th:nth-child(8),.v18p .rt2 td:nth-child(8){display:none}
+.v18 .wkbot{flex:0 0 148px}
+
+</style>
+<style id="embed-tune">
+  html, body { height:100%; margin:0; background:#f4f7fb; }
+  body { overflow:auto; }
+  .app { height:100%; min-width:1280px; }
+  #subnav { display:none !important; }
+  .stage { padding:10px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <b id="crumbNow" style="display:none"></b>
+<div class="body">
+    <div class="main">
+      <div class="subnav" id="subnav"></div>
+      <div class="stage">
+        <div class="panel">
+          <div class="panel-h">
+            <span class="panel-t" id="tblTitle">—</span>
+            <div class="right" id="tblRight"></div>
+          </div>
+          <div id="pre"></div>
+          <div class="kpis" id="kpis"></div>
+          <div class="tw" id="tw"></div>
+        </div>
+        <div class="quickbar" id="quickbar"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="pop" id="pop"></div>
+<div class="tplsel" id="tplsel"></div>
+<div class="dmask" id="dmask" onclick="closeDrawers()"></div>
+<aside class="drawer" id="pdrawer"></aside>
+<aside class="drawer" id="sdrawer"></aside>
+<div class="scrim" id="scrim" onclick="closeNote()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-h"><span class="t">科室体检 · 流程与排版说明</span><button class="btn ghost" onclick="closeNote()">✕</button></div>
+  <div class="drawer-b">
+    <div class="dsec">真实业务流程（照系统还原）</div>
+    <div class="note"><span class="n">1</span><p><b>刷体检号取人</b>：顶部扫/输体检号回车，带出人员信息；科室下拉只列当前操作员有权限的科室（一般检查 / 内科 / 外科 / 妇科 / 眼科 / 耳鼻喉科 / 检验科 / B超 / 放射科 …），默认取登录人所属科室。</p></div>
+    <div class="note"><span class="n">2</span><p><b>只显示本科室组合项目</b>：左侧组合项目表按科室过滤，行内带状态；其他科室已检结果单独放在「其他科室项目」只读区，避免误录别人的项目。</p></div>
+    <div class="note"><span class="n">3</span><p><b>左卡片 + 右表单</b>：左栏是受检人卡与本科室组合项目卡（状态点、已录 x/y、进度条），点卡片即切换；右栏是该组合的录入表，每项一格大输入框 + 单位 + 参考值 + 提示 + 上次 / 上上次 + 模板按钮，「提交 / 修改 / 弃检」只在右侧快捷操作里，录入区不再重复放按钮。</p></div>
+    <div class="note"><span class="n">4</span><p><b>提交 / 弃检 / 修改</b>：录入完点右侧「提交」→ 状态变「已检」并落操作人与时间；点「弃检」→ 状态变「弃检」并记理由；已检行必须点「修改」解锁后才能改。已检、弃检都是终态，可被总检直接读取。</p></div>
+
+    <div class="note"><span class="n">5</span><p><b>下半屏是诊断与小结</b>：「医生建议」按诊断编码 + 诊断结果成对列，支持协助诊断（AI 建议）与添加诊断（诊断库）；「诊断建议」是给报告用的整段建议，可引用模板；「科室小结」可按本科室已录结果一键生成，按组合项目分别保存。窗口矮时点右上「收起建议区」把空间让给录入。</p></div>
+
+    <div class="note"><span class="n">6</span><p><b>结果框 = 模板联想框</b>：光标进入「本次结果」就弹出该项目已维护的结果模板，直接打字即检索，↑↓ 选择、<b>Enter 填入</b>、Esc 关闭后可手工录入；已检锁定行不弹。</p></div>
+
+    <div class="note"><span class="n">7</span><p><b>右侧「体检人员」</b>：点开从左侧滑出抽屉，分「已检 / 未检」两个页签，默认停在本科室（一般检查），可切内科、外科、眼科、B超、检验科等查看各科室进度，支持按姓名 / 体检号检索。</p></div>
+
+    <div class="note"><span class="n">8</span><p><b>快捷操作可自排</b>：右侧按钮<b>单击</b>照常执行，<b>按住上下拖动</b>可调整先后（拖动时有虚影 + 插入位置亮线），松手即生效并按视图记住顺序，刷新不丢。</p></div>
+
+    <div class="dsec">本页执行的 4 条排版规则</div>
+    <div class="note"><span class="n">A</span><p><b>单页工作台</b>：不再分页签，本科室只留一个录入界面；「刷号接诊」收进右侧抽屉，刷号/点一行即换人。录入区是「左列表（主）+ 右表单（从）」，一屏同时看到人和要录的项目。</p></div>
+    <div class="note"><span class="n">B</span><p><b>快捷键竖排在右</b>：只留 5 个——提交（主色）/ 修改 / 弃检 / <b>体检人员</b> / <b>刷号接诊</b>，位置固定、单手可点，按住可调整先后。</p></div>
+    <div class="note"><span class="n">C</span><p><b>勾选 + 序号在最右列</b>：勾选后整行浅青底 + 2px 主色下划线；批量提交、批量弃检都读这一列。</p></div>
+    <div class="note"><span class="n">D</span><p><b>列头单击筛选</b>：状态 / 科室 / 性别 / 体检类别 / 检查医生这些值域 ≤5 的列弹下拉；体检日期、检查时间弹起止两日期；体检号、单位等文本列弹关键字。</p></div>
+
+    <div class="dsec">数据说明</div>
+    <div class="note"><span class="n">i</span><p>受检人「曹****兰 900044959」、一般检查 7 项结果与上次值、检查医生、检查时间均取自系统真实记录；其余人员与组合项目为排版示例。</p></div>
+    <div class="note"><span class="n">ii</span><p>本页已接入后端：保存草稿、提交、弃检、撤销弃检均实时写库（pe_dept_combo / pe_dept_combo_log），提交后由预备总检读取组合项目状态。</p></div>
+  </div>
+  <div class="drawer-f"><button class="btn" onclick="closeNote()">关闭</button></div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/offline-queue.js"></script>
+<script>
+/* ================= 工具 ================= */
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(window.__t);window.__t=setTimeout(function(){t.classList.remove('show')},2400)}
+
+/* ===== 离线暂存：后端/网络不可用时先落本地，恢复后自动回传后端落库 ===== */
+function isOfflineErr(e){
+  var m=String((e&&e.message)||e||'');
+  if(/Failed to fetch|NetworkError|Load failed|Unexpected end of JSON|接口错误 5|请求超时|响应为空/.test(m)) return true;
+  return !!(e&&e.status>=500);
+}
+function postOrQueue(url,payload,label){
+  return liveApi('POST',url,payload).catch(function(e){
+    if(!isOfflineErr(e)) throw e;
+    var Q=window.HmsOfflineQueue;
+    if(Q) Q.enqueue({url:url,data:payload,label:label||''});
+    renderOfflineBar();
+    return {queued:true};
+  });
+}
+function renderOfflineBar(){
+  var el=document.getElementById('offlineBar');
+  if(!el) return;
+  var Q=window.HmsOfflineQueue;
+  if(!Q){el.style.display='none';return}
+  var list=Q.listPending()||[];
+  var pend=list.filter(function(t){return !t.failed}).length;
+  var fail=list.filter(function(t){return t.failed}).length;
+  if(!list.length){el.style.display='none';el.innerHTML='';return}
+  el.style.display='flex';
+  el.innerHTML='<span class="ob-dot"></span><span class="ob-txt">本地待同步 <b>'+pend+'</b> 条'+(fail?' · 失败 <b class="ob-bad">'+fail+'</b>':'')+'</span>'
+    +'<button class="btn sm primary" id="obSync" onclick="syncOffline()">立即同步</button>'
+    +(fail?'<button class="btn sm" onclick="retryOffline()">重试失败</button>':'');
+}
+function syncOffline(){
+  var Q=window.HmsOfflineQueue; if(!Q) return;
+  var b=document.getElementById('obSync'); if(b){b.textContent='同步中…';b.disabled=true;}
+  Q.flushNow().then(function(r){
+    renderOfflineBar();
+    if(r&&r.offline) toast('当前网络不可用，稍后自动重试');
+    else if(r&&r.done){
+      toast('已同步 '+r.done+' 条到后端');
+      if(ENTRY.loadedNo){ reloadEntryAndQueue().catch(function(){}); }
+    }
+    else if((Q.listPending()||[]).length) toast('仍有数据未同步，稍后自动重试');
+  });
+}
+function retryOffline(){var Q=window.HmsOfflineQueue; if(Q){Q.retryFailed().then(function(){renderOfflineBar();toast('已重试同步')})}}
+function initOfflineQueue(){
+  if(!window.HmsOfflineQueue) return;
+  var el=document.createElement('div');
+  el.id='offlineBar'; el.className='offline-bar'; el.style.display='none';
+  document.body.appendChild(el);
+  window.HmsOfflineQueue.startAutoFlush();
+  window.HmsOfflineQueue.onChange(function(){renderOfflineBar()});
+  renderOfflineBar();
+}
+function openNote(){document.getElementById('drawer').classList.add('open');document.getElementById('scrim').classList.add('open')}
+function closeNote(){document.getElementById('drawer').classList.remove('open');document.getElementById('scrim').classList.remove('open');closePop()}
+
+/* ================= 数据：本次录入的组合项目 ================= */
+var ENTRY={
+  person:{no:'900044959',nm:'曹****兰',sex:'女',age:'48岁0月',marry:'其他',cls:'健康体检',st:'总检完成',
+          day:'2026-11-17',unit:'杭州华宇土地勘测规划设计有限公司',id:'3302****5240',tel:'132****8059',dept:'一般检查'},
+  edit:{}, focus:0, sel:0, cfilter:'全部', othOpen:false,
+  loadedNo:'', round:1, currentRound:1, rounds:[],
+  diag:[{code:'4153',txt:'体重不足'},{code:'ZD5520173',txt:'甲状腺弥漫性回声改变'}],
+  advice:'体重指数<18.5者为体重不足。请您注意合理加强营养，增加户外运动。甲状腺超声异常建议结合甲功五项，6 个月后复查。',
+  sum:{0:'一般检查：身高161.5cm，体重48.1kg，体重指数18.4（偏低），血压117/65mmHg，脉搏76次/分。其中1项异常，已标注，建议复查及专科随诊。'},
+  combos:[
+    {code:'C0101',name:'一般检查',dept:'一般检查',status:'已检',doc:'苗****尚',time:'2026-11-17 10:29',why:'',
+     items:[
+      {nm:'既往史',val:'无',unit:'—',ref:'—',hint:'',last:'无',last2:'无',tpl:['无','高血压','糖尿病','手术史']},
+      {nm:'体重',val:'48.1',unit:'kg',ref:'—',hint:'',last:'48.4',last2:'49.0',tpl:['48.1','正常范围']},
+      {nm:'身高',val:'161.5',unit:'cm',ref:'—',hint:'',last:'162',last2:'162',tpl:['161.5']},
+      {nm:'体重指数',val:'18.4',unit:'—',ref:'18.5–23.9',hint:'C 偏低',last:'18.44',last2:'18.7',tpl:['18.4']},
+      {nm:'血压(收缩压)',val:'117',unit:'mmHg',ref:'90–139',hint:'',last:'111',last2:'108',tpl:['117','正常范围']},
+      {nm:'血压(舒张压)',val:'65',unit:'mmHg',ref:'60–89',hint:'',last:'63',last2:'61',tpl:['65','正常范围']},
+      {nm:'脉搏',val:'76',unit:'次/分',ref:'60–100',hint:'',last:'70',last2:'72',tpl:['76','正常范围']}
+     ]},
+    {code:'C0117',name:'人体成分分析',dept:'一般检查',status:'未检',doc:'苗****尚',time:'',why:'',
+     items:[
+      {nm:'体脂肪率',val:'',unit:'%',ref:'20–28',hint:'',last:'28.2',last2:'27.6',tpl:['正常范围','偏高']},
+      {nm:'肌肉量',val:'',unit:'kg',ref:'20–30',hint:'',last:'32.1',last2:'31.8',tpl:['正常范围','偏低']},
+      {nm:'内脏脂肪等级',val:'',unit:'级',ref:'1–9',hint:'',last:'6',last2:'6',tpl:['正常范围','偏高']},
+      {nm:'基础代谢',val:'',unit:'kcal',ref:'1100–1500',hint:'',last:'1176',last2:'1162',tpl:['正常范围','偏低']}
+     ]},
+    {code:'C0123',name:'血压复测',dept:'一般检查',status:'弃检',doc:'苗****尚',time:'2026-11-17 10:41',why:'受检人当日已离院',
+     items:[
+      {nm:'复测收缩压',val:'',unit:'mmHg',ref:'90–139',hint:'',last:'—',last2:'—',tpl:['正常范围']},
+      {nm:'复测舒张压',val:'',unit:'mmHg',ref:'60–89',hint:'',last:'—',last2:'—',tpl:['正常范围']}
+     ]}
+  ]
+};
+var DIAGLIB=[
+  {code:'4153',txt:'体重不足'},{code:'ZD5520173',txt:'甲状腺弥漫性回声改变'},{code:'ZD5520181',txt:'子宫肌瘤'},
+  {code:'4471',txt:'舒张压增高'},{code:'7138',txt:'血压明显增高'},{code:'3622',txt:'超体重'},
+  {code:'7772',txt:'屈光不正'},{code:'H001',txt:'血红蛋白偏高'},{code:'G001',txt:'空腹血糖偏高'},
+  {code:'ZY01',txt:'双耳高频听力下降'}
+];
+var OTHER=[
+  ['骨密度','-1.670','骨密度检查室'],['矫正视力（左）','5.0','眼科'],['矫正视力（右）','5.0','眼科'],
+  ['鼻腔','鼻中隔偏曲','耳鼻喉科'],['中性粒细胞(%)','75.7','检验科'],['尿红细胞','7','检验科'],
+  ['甲状腺彩超','弥漫性回声改变（C-TIRADS 1 类）','B超'],['胸部CT（低剂量）','两肺多发实性小结节，较前相仿','放射科']
+];
+
+/* ================= 数据：三个视图 ================= */
+var MODULES=[
+{
+  id:'dept', name:'科室体检', icon:'科', crumb:'科室体检',
+  views:[
+    {id:'d1', name:'刷号接诊', picker:true,
+     title:'本科室候检队列', sub:'主表：受检人 · 展开看本人本科室组合项目状态',
+     kpi:[['6','候检人数'],['5','待录项'],['2','已完成'],['1','已弃检','warn']],
+     cols:[
+       {k:'no',t:'体检号',w:104},{k:'nm',t:'姓名',w:84},{k:'sex',t:'性别',w:60,type:'enum'},
+       {k:'age',t:'年龄',w:56},{k:'cls',t:'体检类别',w:92,type:'enum'},
+       {k:'unit',t:'单位名称',w:186},{k:'day',t:'体检日期',w:104,type:'date'},
+       {k:'cnt',t:'应检组合',w:88},{k:'prg',t:'已检 / 应检项',w:104},{k:'st',t:'接诊状态',w:96,type:'enum'}
+     ],
+     child:{title:'本科室组合项目', cols:[{t:'组合编码',w:100},{t:'组合项目',w:170},{t:'项目数',w:66},{t:'已检项',w:66},{t:'状态',w:78},{t:'检查医生',w:86},{t:'操作时间',w:128}]},
+     rows:[
+       {v:['900044959','曹****兰','女','48','健康体检','杭州华宇土地勘测规划设计有限公司','2026-11-17','3','7 / 13','录入中'],
+        c:[['C0101','一般检查','7','7','已检','苗****尚','2026-11-17 10:29'],['C0117','人体成分分析','4','0','未检','—','—'],['C0123','血压复测','2','0','弃检','苗****尚','2026-11-17 10:41']]},
+       {v:['900044961','周**','女','41','健康体检','国网浙江电力有限公司','2026-11-18','1','7 / 7','已完成'],
+        c:[['C0101','一般检查','7','7','已检','苗****尚','2026-11-18 09:12']]},
+       {v:['900044963','吴**','女','35','入职体检','浙江省交通规划设计研究院','2026-11-18','1','0 / 7','待接诊'],
+        c:[['C0101','一般检查','7','0','未检','—','—']]},
+       {v:['900044967','郑**','男','53','职业体检','杭州钢铁集团','2026-11-18','2','11 / 11','已完成'],
+        c:[['C0101','一般检查','7','7','已检','宋秋刚','2026-11-18 10:02'],['C0117','人体成分分析','4','4','已检','宋秋刚','2026-11-18 10:06']]},
+       {v:['900044978','徐**','女','29','健康体检','杭州华宇土地勘测规划设计有限公司','2026-11-17','1','0 / 7','待接诊'],
+        c:[['C0101','一般检查','7','0','未检','—','—']]},
+       {v:['900044981','何**','男','37','入职体检','浙江省交通规划设计研究院','2026-11-18','1','7 / 7','已完成'],
+        c:[['C0101','一般检查','7','7','已检','苗****尚','2026-11-18 09:58']]}
+     ],
+     actions:[['刷号进入','pri','▶'],['读卡取号','','▤'],['刷新队列','','↻'],['叫号','','♪'],['跳过','','»'],['转科','amber','⇄'],['打印指引单','','⎙'],['本月台账','','▦'],['导出','','⇱']],
+     foot:'队列口径：本科室当日 + 体检状态在「到检 / 科室结束」之间，按到检时间排序'
+    },
+    {id:'d2', name:'体检录入',
+     title:'本科室组合项目录入', sub:'刷号 → 人员信息 → 组合项目 → 逐项录入 → 提交 / 弃检 / 修改',
+     kpi:[['3','本科室组合'],['7','已检项'],['4','未录项'],['1','弃检','warn']],
+     cols:[
+       {k:'code',t:'组合编码',w:104},{k:'name',t:'组合项目',w:190},{k:'dept',t:'科室',w:96,type:'enum'},
+       {k:'num',t:'项目数',w:70},{k:'st',t:'状态',w:84,type:'enum'},
+       {k:'doc',t:'检查医生',w:88,type:'enum'},{k:'time',t:'检查时间',w:132,type:'date'},
+       {k:'why',t:'弃检理由',w:150}
+     ],
+     child:{title:'录入', cols:[]},
+     rows:[],
+     actions:[['提交','pri','✔'],['修改','','✎'],['弃检','amber','⊘'],['体检人员','','☰'],['刷号接诊','','⇥']],
+     foot:'本科室：一般检查 · 操作员：宋秋刚 · 提交后组合项目状态变为「已检」'
+    },
+    {id:'d3', name:'已检台账', picker:true,
+     title:'本科室已检 / 弃检台账', sub:'主表：组合项目记录 · 展开看逐项结果值',
+     kpi:[['5','已检记录'],['1','弃检'],['2','今日'],['1','含异常项','bad']],
+     cols:[
+       {k:'no',t:'体检号',w:104},{k:'nm',t:'姓名',w:80},{k:'name',t:'组合项目',w:170},
+       {k:'dept',t:'科室',w:96,type:'enum'},{k:'num',t:'项目数',w:70},{k:'st',t:'状态',w:84,type:'enum'},
+       {k:'doc',t:'检查医生',w:88,type:'enum'},{k:'time',t:'检查时间',w:132,type:'date'}
+     ],
+     child:{title:'逐项结果', cols:[{t:'项目名称',w:150},{t:'结果',w:110},{t:'单位',w:66},{t:'参考值',w:110},{t:'提示',w:80},{t:'上次结果',w:90}]},
+     rows:[
+       {v:['900044959','曹****兰','一般检查','一般检查','7','已检','苗****尚','2026-11-17 10:29'],
+        c:[['既往史','无','—','—','','无'],['体重','48.1','kg','—','','48.4'],['身高','161.5','cm','—','','162'],['体重指数','18.4','—','18.5–23.9','C 偏低','18.44'],['血压(收缩压)','117','mmHg','90–139','','111'],['血压(舒张压)','65','mmHg','60–89','','63'],['脉搏','76','次/分','60–100','','70']]},
+       {v:['900044961','周**','一般检查','一般检查','7','已检','苗****尚','2026-11-18 09:12'],
+        c:[['既往史','无','—','—','','无'],['体重','56.2','kg','—','','55.8'],['身高','163.0','cm','—','','163'],['体重指数','21.2','—','18.5–23.9','','21.0']]},
+       {v:['900044967','郑**','一般检查','一般检查','7','已检','宋秋刚','2026-11-18 10:02'],
+        c:[['体重','72.4','kg','—','','71.6'],['身高','172.0','cm','—','','172'],['血压(收缩压)','142','mmHg','90–139','H 偏高','138'],['血压(舒张压)','88','mmHg','60–89','','86'],['脉搏','82','次/分','60–100','','80']]},
+       {v:['900044967','郑**','人体成分分析','一般检查','4','已检','宋秋刚','2026-11-18 10:06'],
+        c:[['体脂肪率','24.8','%','20–28','','25.1'],['肌肉量','34.2','kg','20–30','H 偏高','34.0'],['内脏脂肪等级','9','级','1–9','','9']]},
+       {v:['900044981','何**','一般检查','一般检查','7','已检','苗****尚','2026-11-18 09:58'],
+        c:[['体重','70.2','kg','—','','69.8'],['身高','174.0','cm','—','','174'],['体重指数','23.2','—','18.5–23.9','','23.1']]},
+       {v:['900044959','曹****兰','血压复测','一般检查','2','弃检','苗****尚','2026-11-17 10:41'],
+        c:[['复测收缩压','—','mmHg','90–139','弃检','—'],['复测舒张压','—','mmHg','60–89','弃检','—']]}
+     ],
+     actions:[['查看明细','pri','▦'],['补录修改','','✎'],['撤销弃检','amber','↩'],['重新打印','','⎙'],['核对未检项','','⌕'],['同步总检','','⇧'],['导出本日','','⇱'],['删除记录','red','✕']],
+     foot:'台账保留每次提交的操作人与时间；弃检记录需在预备总检前确认理由'
+    }
+  ]
+}
+];
+
+/* ================= 状态 ================= */
+var cur={mod:0, view:1};
+var filters={};
+var checks={};
+function view(){return MODULES[cur.mod].views[cur.view]}
+
+/* ================= 录入视图：人员条 + 组合项目行 ================= */
+function comboRows(){
+  return ENTRY.combos.map(function(c){
+    var done=c.items.filter(function(i){return String(i.val).trim()!==''}).length;
+    return {v:[c.code,c.name,c.dept,String(c.items.length),c.status,c.doc||'—',c.time||'—',c.why||'—'],_done:done};
+  });
+}
+function comboCard(i){
+  var c=ENTRY.combos[i];
+  var done=c.items.filter(function(x){return String(x.val).trim()!==''}).length;
+  var pct=c.items.length?Math.round(done/c.items.length*100):0;
+  var stTag=c.status==='已检'?'tag ok':(c.status==='弃检'?'tag bad':'tag warn');
+  var cls=c.status==='已检'?'ok':(c.status==='弃检'?'bad':'wait');
+  return '<button class="ccard'+(i===ENTRY.sel?' on':'')+' '+cls+'" data-ci="'+i+'" onclick="selectCombo('+i+')">'+
+    '<span class="cc-top"><span class="cn">'+c.name+'</span><span class="'+stTag+'">'+c.status+'</span></span>'+
+    '<span class="cc-sub"><span class="cc">'+c.code+'</span><span>已录 '+done+'/'+c.items.length+'</span><span>共 '+c.items.length+' 项</span></span>'+
+    '<span class="cbar"><i class="'+(pct===100?'full':(done===0?'none':''))+'" style="width:'+pct+'%"></i></span>'+
+  '</button>';
+}
+function selectCombo(i){ENTRY.sel=i;ENTRY.focus=i;renderWk()}
+function renderWk(){
+  var v=view(),p=ENTRY.person;
+  var totI=0,doneI=0,doneC=0;
+  ENTRY.combos.forEach(function(c){totI+=c.items.length;doneI+=c.items.filter(function(x){return String(x.val).trim()!==''}).length;if(c.status==='已检')doneC++});
+  var pct=totI?Math.round(doneI/totI*100):0;
+  document.getElementById('tblTitle').innerHTML='<span>本科室项目录入<span class="cnt">刷体检号 → 选组合项目 → 逐项录入 → 提交 / 弃检 / 修改</span></span>';
+  document.getElementById('tblRight').innerHTML=deptSelectHTML()+roundSelectHTML()+'<button class="btn sm primary" onclick="openScan()">刷号接诊</button><button class="btn sm" onclick="openReexam()">复查登记</button><button class="btn sm" onclick="ENTRY.botHide=!ENTRY.botHide;renderWk()">'+(ENTRY.botHide?'展开建议区':'收起建议区')+'</button><button class="btn sm" onclick="toast(\'已刷新受检人与项目\')">刷新</button>';
+  document.getElementById('pre').style.display='none';
+  document.getElementById('kpis').style.display='none';
+  var tw=document.getElementById('tw');tw.classList.add('wkbody');
+
+  var f=ENTRY.cfilter||'全部';
+  var list=ENTRY.combos.map(function(c,i){return i}).filter(function(i){
+    var st=ENTRY.combos[i].status;
+    return f==='全部'||st===f;
+  });
+  var left='<aside class="wl">'+
+    '<div class="pcard">'+
+      '<div class="pc-top"><input id="noInput" value="'+p.no+'" placeholder="扫 / 输体检号回车" onkeydown="if(event.key===\'Enter\')loadEntry(this.value).then(function(){renderWk();}).catch(function(e){toast(\'接诊失败：\'+(e.message||e))})"/><button class="btn primary sm" onclick="loadEntry(document.getElementById(\'noInput\').value).then(function(){renderWk();}).catch(function(e){toast(\'接诊失败：\'+(e.message||e))})">查询</button><button class="btn sm" onclick="openArchive(event)">档案</button></div>'+
+      '<div class="pc-name"><b>'+p.nm+'</b><span class="tag ok">'+p.st+'</span></div>'+
+      '<div class="pc-meta">'+p.sex+' · '+p.age+' · '+p.marry+' · '+p.cls+'</div>'+
+      '<div class="pc-rows">'+
+        '<div><i>体检号</i><b class="mono">'+p.no+'</b></div>'+
+        '<div><i>单位</i><b title="'+p.unit+'">'+p.unit+'</b></div>'+
+        '<div><i>体检日期</i><b>'+p.day+'</b></div>'+
+        '<div><i>手机</i><b>'+p.tel+'</b></div>'+
+      '</div>'+
+      '<div class="pc-prog"><span class="ring" style="--p:'+pct+'%"><b>'+pct+'%</b></span><span class="pt">已录 '+doneI+' / '+totI+' 项<br><i>已检组合 '+doneC+' / '+ENTRY.combos.length+'</i></span></div>'+
+    '</div>'+
+    '<div class="wsec"><span>本科室组合项目</span><i>'+ENTRY.combos.length+'</i><span class="sp">'+p.dept+'</span></div>'+
+    '<div class="cfilter">'+['全部','未检','已检','弃检'].map(function(k){
+      return '<button class="chip'+(f===k?' on':'')+'" onclick="ENTRY.cfilter=\''+k+'\';renderWk()">'+k+'</button>';
+    }).join('')+'</div>'+
+    '<div class="clist">'+(list.length?list.map(comboCard).join(''):'<div class="empty" style="height:80px">'+(ENTRY.combos.length?'该状态无组合项目':'本科室暂无组合项目')+'</div>')+'</div>'+
+    '<div class="wsec clk" onclick="ENTRY.othOpen=!ENTRY.othOpen;renderWk()"><span>其他科室项目（只读）</span><i>'+OTHER.length+'</i><span class="sp">'+(ENTRY.othOpen?'收起 ▴':'展开 ▾')+'</span></div>'+
+    (ENTRY.othOpen?'<div class="othlist">'+OTHER.map(function(o){return '<div class="othrow"><b>'+o[0]+'</b><span>'+o[1]+'</span><i>'+o[2]+'</i></div>'}).join('')+'</div>':'')+
+  '</aside>';
+
+  var right='<section class="wr">'+recPanel(ENTRY.sel||0)+'</section>';
+  tw.innerHTML='<div class="wkwrap"><div class="wktop">'+left+right+'</div>'+(ENTRY.botHide?'':'')+bottomPanels()+'</div>';
+
+  var _f=document.getElementById('foot');if(_f)_f.innerHTML='<span>本科室 <b>'+p.dept+'</b></span><span style="color:#C3D2D7">|</span><span>组合 <b>'+ENTRY.combos.length+'</b> 个 · 项目 <b>'+totI+'</b> 项</span><span style="color:#C3D2D7">|</span><span>已录 <b>'+doneI+'</b> / 已检组合 <b>'+doneC+'</b></span><span class="right"><span>操作员 宋秋刚 · 提交后组合项目状态变为「已检」</span></span>';
+
+  paintQuick();
+}
+/* 人员档案：把当前受检人交给外层「科室体检1」页面唤起档案弹窗（与在检管理1 的【档案】同一版式） */
+function openArchive(e){
+  if(e) e.stopPropagation();
+  var p=ENTRY.person||{};
+  if(!p.no){ toast('请先刷入体检号'); return; }
+  if(window.parent && window.parent!==window){
+    window.parent.postMessage({type:'hms-archive-open',person:{no:p.no,nm:p.nm,sex:p.sex,age:p.age,cls:p.cls,st:p.st,unit:p.unit,tel:p.tel,day:p.day,dept:p.dept}},'*');
+    toast('已调出人员档案');
+  }else{
+    toast('档案详情请在「科室体检1」页面内查看');
+  }
+}
+function bottomPanels(){
+  var ci=ENTRY.sel||0,c=ENTRY.combos[ci];
+  if(ENTRY.botHide) return '';
+  // 本科室无组合项目时不能访问 c.name / c.dept，否则整个 renderWk 抛错、页面停在上一科室不动
+  if(!c) return '';
+  var adv=ENTRY.advice||'',sum=ENTRY.sum[ci]||'';
+  return '<div class="wkbot">'+
+    '<section class="bp bp1">'+
+      '<div class="bp-h"><b>医生建议</b><span class="cnt2">'+ENTRY.diag.length+' 条</span><span class="right">'+
+        '<button class="mini" onclick="aiDiag(event)">协助诊断</button>'+
+        '<button class="mini" style="border-color:#BFDFE2;color:#0A646C" onclick="openDiagLib(event)">＋ 添加诊断</button></span></div>'+
+      '<div class="bp-b"><table class="dt"><thead><tr><th style="width:92px">诊断编码</th><th>诊断结果</th><th style="width:26px"></th></tr></thead><tbody>'+
+        (ENTRY.diag.length?ENTRY.diag.map(function(d,i){return '<tr><td class="mono" style="font-size:10.5px;color:#7C929C">'+d.code+'</td><td title="'+d.txt+'">'+d.txt+'</td><td><button class="del" onclick="delDiag('+i+')">✕</button></td></tr>'}).join('')
+         :'<tr><td colspan="3" style="text-align:center;padding:16px;color:#A6B8BF;font-size:11px">暂无诊断，点右上「添加诊断」</td></tr>')+
+      '</tbody></table></div>'+
+    '</section>'+
+    '<section class="bp">'+
+      '<div class="bp-h"><b>诊断建议</b><span class="right"><button class="mini" onclick="advTpl()">引用模板</button></span></div>'+
+      '<div class="bp-b"><textarea oninput="ENTRY.advice=this.value" placeholder="针对上面诊断的建议，随报告一起打印">'+adv+'</textarea></div>'+
+    '</section>'+
+    '<section class="bp">'+
+      '<div class="bp-h"><b>科室小结</b><span class="cnt2">'+c.name+'</span><span class="right"><button class="mini" onclick="genSummary()">按结果生成</button></span></div>'+
+      '<div class="bp-b"><textarea oninput="ENTRY.sum['+ci+']=this.value" placeholder="本科室检查小结，自动带入报告对应章节">'+sum+'</textarea>'+
+      '<div class="bp-f"><span>'+sum.length+' 字 · '+c.dept+'</span><span>写入报告「'+c.dept+'」章节</span></div></div>'+
+    '</section>'+
+  '</div>';
+}
+function addDiag(code,txt){
+  if(ENTRY.diag.some(function(d){return d.code===code})){toast('该诊断已在列表中');return}
+  ENTRY.diag.push({code:code,txt:txt});
+  closePop();renderWk();toast('已添加诊断：'+txt);
+}
+function delDiag(i){
+  var t=ENTRY.diag[i].txt;ENTRY.diag.splice(i,1);
+  renderWk();toast('已移除诊断：'+t);
+}
+function openDiagLib(e){
+  if(e)e.stopPropagation();
+  var pop=document.getElementById('pop');
+  pop.innerHTML='<div class="pt">诊断库</div><div class="ps">常用诊断，点一条加入医生建议</div><div class="dlib">'+
+    DIAGLIB.map(function(d){return '<button onclick="addDiag(\''+d.code+'\',\''+d.txt+'\')"><i>'+d.code+'</i><span>'+d.txt+'</span></button>'}).join('')+
+    '</div><div class="pf"><button onclick="closePop()">关闭</button></div>';
+  pop.style.left='calc(50% - 150px)';pop.style.top='180px';pop.classList.add('open');
+}
+function aiDiag(e){
+  if(e)e.stopPropagation();
+  var ci=ENTRY.sel||0,c=ENTRY.combos[ci];
+  var sug=[];
+  c.items.forEach(function(it){
+    if(!it.hint) return;
+    if(/体重指数/.test(it.nm)) sug.push({code:'4153',txt:'体重不足'});
+    if(/甲状腺/.test(it.nm)) sug.push({code:'ZD5520173',txt:'甲状腺弥漫性回声改变'});
+    if(/血压/.test(it.nm)) sug.push({code:'7138',txt:'血压明显增高'});
+  });
+  if(!sug.length) sug=[{code:'0000',txt:'本次体检未见明显异常'},{code:'3622',txt:'超体重'}];
+  var pop=document.getElementById('pop');
+  pop.innerHTML='<div class="pt">协助诊断 · AI 建议</div><div class="ps">依据本科室异常项与上次结果给出，点一条采纳</div><div class="dlib">'+
+    sug.map(function(d){return '<button onclick="addDiag(\''+d.code+'\',\''+d.txt+'\')"><i>'+d.code+'</i><span>'+d.txt+'</span></button>'}).join('')+
+    '</div><div class="pf"><button onclick="closePop()">取消</button></div>';
+  pop.style.left='calc(50% - 160px)';pop.style.top='180px';pop.classList.add('open');
+}
+var ADVTPL='请针对上述异常项定期复查；注意低盐低脂饮食，规律作息，适量运动；如有不适请及时到相应专科就诊。';
+function advTpl(){ENTRY.advice=ADVTPL;renderWk();toast('已引用诊断建议模板')}
+function genSummary(){
+  var ci=ENTRY.sel||0,c=ENTRY.combos[ci];
+  var parts=c.items.filter(function(x){return String(x.val).trim()!==''}).map(function(x){
+    return x.nm+' '+x.val+(x.unit&&x.unit!=='—'?x.unit:'')+(x.hint?'（'+x.hint.replace(/^[A-Z]\s*/,'')+'）':'');
+  });
+  if(!parts.length){toast('本项目还没有录入结果');return}
+  var abn=c.items.filter(function(x){return x.hint}).length;
+  ENTRY.sum[ci]=c.dept+'：'+parts.join('，')+'。'+(abn?'其中 '+abn+' 项异常，已标注，建议复查及专科随诊。':'本次检查未见明显异常，建议定期体检。');
+  renderWk();toast('已按录入结果生成科室小结');
+}
+function recPanel(ci){
+  var c=ENTRY.combos[ci];
+  if(!c) return '<div class="empty">'+(ENTRY.combos.length?'左侧选一个组合项目':'本科室暂无组合项目 · 可在右上角切换体检科室')+'</div>';
+  var done=c.items.filter(function(x){return String(x.val).trim()!==''}).length;
+  var locked=!(c.status==='未检'||ENTRY.edit[ci]);
+  var stTag=c.status==='已检'?'tag ok':(c.status==='弃检'?'tag bad':'tag warn');
+  var head='<div class="rhead"><div class="rh-l"><b class="rtitle">'+c.name+'</b><span class="'+stTag+'">'+c.status+'</span><span class="rcode">'+c.code+'</span></div>'+
+    '<div class="rmeta2">科室 '+c.dept+' · '+(c.doc||'—')+' · '+(c.time||'未提交')+(c.why?'<br>弃检理由：'+c.why:'')+'<br>已录 '+done+' / '+c.items.length+' 项'+(locked?' · <b style="color:#B0740E">已锁定，点「修改」解锁</b>':' · 可录入')+'</div></div>';
+  var isRe=Number(ENTRY.round||1)>1;
+  var rows=c.items.map(function(it,ii){
+    var hint=it.hint?('<span class="'+(/C/.test(it.hint)?'tag warn':'tag bad')+'">'+it.hint+'</span>'):'<span class="muted">—</span>';
+    var chg=it.change?('<span class="tag '+(/转阴|好转/.test(it.change)?'ok':(/加重|新增/.test(it.change)?'bad':'warn'))+'">'+it.change+'</span>'):'<span class="muted">—</span>';
+    return '<tr><td class="muted" style="font-family:ui-monospace,Menlo,monospace;font-size:11px">'+String(ii+1).padStart(2,'0')+'</td>'+
+      '<td class="nm">'+it.nm+'</td>'+
+      '<td><input class="ri2'+(locked?' ro':'')+'" data-k="'+ci+'-'+ii+'" '+(locked?'readonly':'')+' value="'+(it.val||'')+'" placeholder="'+(locked?'—':'录入结果')+'" onfocus="tsShow('+ci+','+ii+')" oninput="setVal('+ci+','+ii+',this.value);tsFilter(this.value);refreshCard('+ci+')" onkeydown="tsKey(event,'+ci+','+ii+')"/></td>'+
+      '<td class="muted">'+it.unit+'</td><td class="muted">'+it.ref+'</td><td>'+hint+'</td>'+
+      (isRe?('<td class="muted" title="'+String(it.origin||'').replace(/"/g,'')+'">'+(it.origin||'—')+'</td><td>'+chg+'</td>')
+           :('<td class="muted">'+it.last+'</td><td class="muted">'+it.last2+'</td>'))+
+      '<td><button class="mini ic" title="取结果模板" onclick="openTpl(event,'+ci+','+ii+')">⎘</button></td></tr>';
+  }).join('');
+  var table='<div class="rtable"><table class="rt2"><thead><tr><th style="width:36px">#</th><th style="width:152px">项目名称</th><th>本次结果</th>'+
+    '<th style="width:66px">单位</th><th style="width:112px">参考值</th><th style="width:86px">提示</th>'+
+    (isRe?'<th style="width:112px">原结果（初检）</th><th style="width:82px">变化</th>'
+         :'<th style="width:82px">上次</th><th style="width:82px">上上次</th>')+
+    '<th style="width:52px">模板</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  return head+table;
+}
+function setVal(ci,ii,v){ENTRY.combos[ci].items[ii].val=v}
+function hop(e,ci,ii){
+  if(e.key!=='Enter') return;
+  e.preventDefault();
+  var c=ENTRY.combos[ci];
+  if(ii+1<c.items.length){var nx=document.querySelectorAll('.rec .ri');}
+  toast('回车跳到下一格（原型）');
+}
+function submitCombo(ci){
+  var c=ENTRY.combos[ci];
+  var empty=c.items.filter(function(i){return String(i.val).trim()===''}).length;
+  if(empty){toast('还有 '+empty+' 项未录入，补全后再提交');return}
+  c.status='已检';c.time='2026-11-17 10:46';c.doc='宋秋刚';c.why='';
+  ENTRY.edit[ci]=false;ENTRY.focus=ci;
+  ENTRY.sel=ci;renderWk();toast(c.name+' 已提交，状态：已检');
+}
+function editCombo(ci){
+  var c=ENTRY.combos[ci];
+  if(c.status==='弃检'){toast('弃检记录请先「撤销弃检」再修改');return}
+  ENTRY.edit[ci]=true;ENTRY.focus=ci;
+  ENTRY.sel=ci;renderWk();toast(c.name+' 已解锁，改完点「提交结果」');
+}
+function abandonCombo(ci){
+  var c=ENTRY.combos[ci];
+  c.status='弃检';c.why='受检人主动放弃';c.time='2026-11-17 10:47';c.doc='宋秋刚';
+  ENTRY.edit[ci]=false;ENTRY.focus=ci;
+  ENTRY.sel=ci;renderWk();toast(c.name+' 已登记弃检，理由：受检人主动放弃');
+}
+function fillAll(ci){
+  if(!(ENTRY.combos[ci].status==='未检'||ENTRY.edit[ci])){toast('先点「修改」解锁再填充');return}
+  ENTRY.combos[ci].items.forEach(function(it){if(String(it.val).trim()==='') it.val=it.tpl[0]});
+  ENTRY.sel=ci;renderWk();toast('空项已按模板默认值填充');
+}
+var tplT={};
+function openTpl(e,ci,ii){
+  e.stopPropagation();
+  var it=ENTRY.combos[ci].items[ii];
+  tplT={ci:ci,ii:ii};
+  var pop=document.getElementById('pop');
+  pop.innerHTML='<div class="pt">'+it.nm+' · 结果模板</div><div class="ps">取自已维护的项目模板（科室体检模板）</div>'+
+    it.tpl.map(function(t){return '<button class="tplbtn" onclick="useTpl(\''+String(t).replace(/'/g,'')+'\')">'+t+'</button>'}).join('')+
+    '<div class="pf"><button onclick="closePop()">取消</button></div>';
+  var r=e.currentTarget.getBoundingClientRect();
+  pop.style.left=Math.min(r.left-180,window.innerWidth-290)+'px';
+  pop.style.top=(r.bottom+6)+'px';
+  pop.classList.add('open');
+}
+function useTpl(v){
+  var c=ENTRY.combos[tplT.ci];
+  if(!(c.status==='未检'||ENTRY.edit[tplT.ci])){closePop();toast('该组合项目已锁定，先点「修改」');return}
+  c.items[tplT.ii].val=v;closePop();renderWk();toast('已填入模板值：'+v);
+}
+function focusCombo(){
+  if(view().id==='d2') return ENTRY.sel||0;
+  var v=view();
+  if(checks[v.id]&&checks[v.id].size) return Array.from(checks[v.id])[0];
+  return ENTRY.focus||0;
+}
+function otherDeptHTML(){
+  return '<div class="oth"><div class="oth-h"><b>其他科室项目（只读参考）</b><span>本科室不可修改，仅供判断重复 / 矛盾</span></div>'+
+    '<table class="rt"><thead><tr><th style="width:220px">项目名称</th><th>结果</th><th style="width:110px">来源科室</th></tr></thead><tbody>'+
+    OTHER.map(function(o){return '<tr><td>'+o[0]+'</td><td>'+o[1]+'</td><td class="muted">'+o[2]+'</td></tr>'}).join('')+
+    '</tbody></table></div>';
+}
+
+/* ================= 渲染 ================= */
+function renderSub(){
+  var m=MODULES[cur.mod];
+  document.getElementById('crumbNow').textContent=m.crumb;
+  var vis=m.views.map(function(v,i){return {v:v,i:i}}).filter(function(o){return !o.v.picker});
+  var sn=document.getElementById('subnav');
+  if(vis.length<2){sn.style.display='none';sn.innerHTML='';return}
+  sn.style.display='flex';
+  sn.innerHTML=vis.map(function(o){
+    return '<button class="sn'+(o.i===cur.view?' on':'')+'" onclick="pickView('+o.i+')"><span>'+o.v.name+'</span></button>';
+  }).join('')+'<span class="hint">主表每行可展开为子表 · 列头单击筛选 · 右侧竖排快捷键</span>';
+}
+function pickView(i){cur.view=i;renderSub();renderView();closePop()}
+function fkey(col){return view().id+'|'+col}
+
+function cellHTML(col,val){
+  if(col.type==='enum'){
+    var cls='tag';
+    if(/已检|完成|正常|生效|已审核/.test(val)) cls='tag ok';
+    if(/未检|待|录入中/.test(val)) cls='tag warn';
+    if(/弃检|逾期|停用/.test(val)) cls='tag bad';
+    return '<span class="'+cls+'">'+val+'</span>';
+  }
+  if(col.k==='no'||col.k==='code') return '<span class="mono">'+val+'</span>';
+  return '<span>'+val+'</span>';
+}
+function filteredRows(v){
+  var fs={};
+  v.cols.forEach(function(c){var f=filters[fkey(c.k)];if(f)fs[c.k]=f});
+  return v.rows.filter(function(r){
+    for(var k in fs){
+      var idx=v.cols.findIndex(function(c){return c.k===k});
+      var val=String(r.v[idx]);var f=fs[k];
+      if(f.type==='enum'&&f.a&&val!==f.a) return false;
+      if(f.type==='date'){if(f.a&&val.slice(0,10)<f.a) return false;if(f.b&&val.slice(0,10)>f.b) return false}
+      if(f.type==='text'&&f.a&&val.toLowerCase().indexOf(String(f.a).toLowerCase())<0) return false;
+    }
+    return true;
+  });
+}
+function renderView(){
+  var v=view();
+  var twEl=document.getElementById('tw');twEl.classList.remove('wkbody');
+  if(v.id==='d2'){renderWk();return}
+  document.getElementById('tblTitle').innerHTML='<span>'+v.title+'<span class="cnt">'+v.sub+'</span></span>';
+  document.getElementById('tblRight').innerHTML=deptSelectHTML()+(v.id==='d1'?'<button class="btn sm primary" onclick="enterEntry()">进入录入 →</button>':'')+
+    '<button class="btn sm" onclick="clearFilters()">清除筛选</button><button class="btn sm" onclick="toast(\'已刷新（原型）\')">刷新</button>';
+
+  var pre=document.getElementById('pre');
+  pre.style.display='none';pre.innerHTML='';document.getElementById('kpis').style.display='flex';
+
+  document.getElementById('kpis').innerHTML=v.kpi.map(function(k){
+    return '<div class="kpi'+(k[2]?' '+k[2]:'')+'"><div class="n">'+k[0]+'</div><div class="l">'+k[1]+'</div></div>';
+  }).join('');
+
+  var rows=filteredRows(v);
+  var n=v.cols.length+1;
+  var head='<tr>'+v.cols.map(function(c){
+    var f=filters[fkey(c.k)];
+    return '<th style="width:'+c.w+'px"><div class="th'+(f?' act':'')+'" onclick="openPop(event,\''+c.k+'\')"><span class="tx">'+c.t+'</span><span class="fi">'+(c.type==='date'?'▤':'▾')+'</span></div></th>';
+  }).join('')+'<th class="ck" style="width:104px"><div class="th"><span class="tx">勾选 · 序号</span><span class="fi">☑</span></div></th></tr>';
+
+  var body=rows.map(function(r,ri){
+    var realIdx=v.rows.indexOf(r);
+    var sel=(checks[v.id]&&checks[v.id].has(realIdx));
+    var html='<tr class="mrow'+(sel?' sel':'')+'" data-i="'+realIdx+'" onclick="toggleRow(event,this)">'+
+      v.cols.map(function(c,ci){
+        var pre2=ci===0?'<span class="ex"><span class="car">▶</span>':'';
+        var post=ci===0?'</span>':'';
+        return '<td>'+pre2+cellHTML(c,r.v[ci])+post+'</td>';
+      }).join('')+
+      '<td class="ck" onclick="event.stopPropagation()"><input type="checkbox" '+(sel?'checked':'')+' onchange="toggleChk(this,'+realIdx+')" /><span class="idx">'+String(ri+1).padStart(2,'0')+'</span></td></tr>';
+    var ch='';
+    if(v.id==='d2'){
+      ch='<tr class="crow hide"><td colspan="'+n+'">'+recHTML(realIdx)+'</td></tr>';
+    }else if(r.c&&r.c.length){
+      ch='<tr class="crow hide"><td colspan="'+n+'"><div class="child"><div class="child-h"><b>'+v.child.title+'</b><span>共 '+r.c.length+' 条</span></div>'+
+        '<table class="ct"><thead><tr>'+v.child.cols.map(function(cc){return '<th style="width:'+cc.w+'px">'+cc.t+'</th>'}).join('')+'</tr></thead><tbody>'+
+        r.c.map(function(cr){return '<tr>'+cr.map(function(x){return '<td>'+(x||'—')+'</td>'}).join('')+'</tr>'}).join('')+
+        '</tbody></table></div></td></tr>';
+    }
+    return html+ch;
+  }).join('');
+
+  document.getElementById('tw').innerHTML='<table class="mt"><thead>'+head+'</thead><tbody>'+body+'</tbody></table>'+
+    (v.id==='d2'?otherDeptHTML():'')+
+    (rows.length?'':'<div style="padding:40px;text-align:center;color:#A6B8BF;font-size:12px">当前筛选无数据，试试「清除筛选」</div>');
+
+  if(v.id==='d2'){
+    var f=document.querySelector('#tw tr.mrow');
+    if(f){f.classList.add('open');var nx=f.nextElementSibling;if(nx&&nx.classList.contains('crow'))nx.classList.remove('hide')}
+  }
+
+  var selN=(checks[v.id]?checks[v.id].size:0);
+  var _f=document.getElementById('foot');if(_f)_f.innerHTML='<span>已选 <b>'+selN+'</b> 条</span><span style="color:#C3D2D7">|</span><span>共 <b>'+rows.length+'</b> 条 / 全部 '+v.rows.length+' 条</span><span style="color:#C3D2D7">|</span><span>生效条件 <b>'+Object.keys(filters).filter(function(k){return k.indexOf(v.id+'|')===0}).length+'</b> 个</span><span class="right"><span>'+v.foot+'</span></span>';
+
+  paintQuick();
+}
+function toggleRow(e,tr){
+  var nx=tr.nextElementSibling;
+  if(nx&&nx.classList.contains('crow')){
+    nx.classList.toggle('hide');
+    tr.classList.toggle('open');
+    if(!nx.classList.contains('hide')&&view().id==='d2') ENTRY.focus=Number(tr.dataset.i);
+  }
+}
+function toggleChk(cb,i){
+  var v=view();checks[v.id]=checks[v.id]||new Set();
+  if(cb.checked) checks[v.id].add(i); else checks[v.id].delete(i);
+  cb.closest('tr').classList.toggle('sel',cb.checked);
+  document.getElementById('foot').querySelector('b').textContent=checks[v.id].size;
+}
+function enterEntry(){
+  var v=view();var idx=focusCombo();
+  cur.view=1;ENTRY.sel=idx;ENTRY.focus=idx;renderSub();renderView();
+  toast('已载入受检人 + 本科室组合项目');
+}
+
+/* ====== 快捷操作：按住拖动排序 ====== */
+var QORDER={},QSRC=null,qSuppress=false;
+try{var _qo=localStorage.getItem('qb_order_v2');if(_qo)QORDER=JSON.parse(_qo)||{}}catch(err){}
+function qbKey(){return MODULES[cur.mod].id+'|'+view().id}
+function actsOf(v){
+  var a=v.actions.slice(),o=QORDER[qbKey()]||[];
+  if(o.length){
+    a.sort(function(x,y){
+      var ix=o.indexOf(x[0]),iy=o.indexOf(y[0]);
+      if(ix<0)ix=99; if(iy<0)iy=99;
+      return ix-iy;
+    });
+  }
+  return a;
+}
+function paintQuick(){
+  var v=view(),a=actsOf(v);
+  document.getElementById('quickbar').innerHTML='<div class="lb" title="按住按钮上下拖动即可调整顺序">快捷操作</div>'+
+    a.map(function(x){
+      var cls='qbtn'+(x[1]?' '+x[1]:'');
+      return '<button class="'+cls+'" draggable="true" data-act="'+x[0]+'" title="单击执行 · 按住拖动可排序" onclick="doAction(\''+x[0]+'\')" ondragstart="qStart(event,this)" ondragover="qOver(event,this)" ondragleave="qLeave(this)" ondrop="qDrop(event,this)" ondragend="qEnd(event)"><span class="ic">'+x[2]+'</span><span>'+x[0]+'</span></button>';
+    }).join('');
+}
+function qStart(e,el){
+  QSRC=el.getAttribute('data-act');qSuppress=true;
+  el.classList.add('dghost');
+  try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',QSRC)}catch(err){}
+}
+function qOver(e,el){
+  e.preventDefault();
+  var r=el.getBoundingClientRect(),after=(e.clientY-r.top)>r.height/2;
+  el.classList.toggle('qins-bot',after);el.classList.toggle('qins-top',!after);
+}
+function qLeave(el){el.classList.remove('qins-top','qins-bot')}
+function qDrop(e,el){
+  e.preventDefault();el.classList.remove('qins-top','qins-bot');
+  var tgt=el.getAttribute('data-act');
+  if(!QSRC||QSRC===tgt) return;
+  var r=el.getBoundingClientRect(),after=(e.clientY-r.top)>r.height/2;
+  var list=actsOf(view()).map(function(x){return x[0]}).filter(function(n){return n!==QSRC});
+  var pos=list.indexOf(tgt); if(pos<0) pos=list.length-1;
+  list.splice(after?pos+1:pos,0,QSRC);
+  QORDER[qbKey()]=list;try{localStorage.setItem('qb_order_v2',JSON.stringify(QORDER))}catch(err){}
+  var src=QSRC;QSRC=null;paintQuick();
+  toast('已调整顺序：'+src+(after?' 移到 ':' 移到 ')+tgt+(after?' 之后':' 之前'));
+}
+function qEnd(e){
+  var el=e.currentTarget||e.target;
+  if(el&&el.classList) el.classList.remove('dghost');
+  QSRC=null;
+  setTimeout(function(){qSuppress=false},90);
+}
+
+function doAction(name){
+  if(qSuppress){qSuppress=false;return}
+  if(cur.view!==1){toast(name+' · 已触发（界面演示）');return}
+  var ci=focusCombo();
+  if(name==='提交结果'||name==='提交'){submitCombo(ci);return}
+  if(name==='修改'){editCombo(ci);return}
+  if(name==='弃检'){abandonCombo(ci);return}
+  if(name==='全部按模板填充'||name==='全部填充'){fillAll(ci);return}
+  if(name==='其他科室项目'){ENTRY.othOpen=!ENTRY.othOpen;renderWk();return}
+  if(name==='体检人员'){openPersons();return}
+  if(name==='打印指引单'){toast('打印指引单（原型）');return}
+  if(name==='下一条'){ENTRY.sel=((ci+1)%ENTRY.combos.length);renderWk();return}
+  if(name==='上一条'){ENTRY.sel=((ci-1+ENTRY.combos.length)%ENTRY.combos.length);renderWk();return}
+  if(name==='刷号接诊'||name==='更换受检人'){openScan();return}
+  toast(name+' · 已触发（界面演示）');
+}
+function openCombo(k){
+  renderView();
+  var tr=document.querySelectorAll('#tw tr.mrow')[k];
+  if(tr){var nx=tr.nextElementSibling;if(nx&&nx.classList.contains('crow'))nx.classList.remove('hide');tr.classList.add('open');
+    tr.scrollIntoView({block:'nearest'})}
+}
+function clearFilters(){
+  var v=view();
+  Object.keys(filters).forEach(function(k){if(k.indexOf(v.id+'|')===0) delete filters[k]});
+  renderView();toast('已清除本视图筛选条件');
+}
+
+/* ============ 列头筛选浮层 ============ */
+var popCol=null;
+function openPop(e,key){
+  e.stopPropagation();
+  var v=view();
+  var col=v.cols.filter(function(c){return c.k===key})[0];
+  var pop=document.getElementById('pop');
+  var f=filters[fkey(key)]||{};
+  var body='';
+  if(col.type==='enum'){
+    var vals=[];v.rows.forEach(function(r){var x=r.v[v.cols.indexOf(col)];if(vals.indexOf(x)<0&&x!=='—')vals.push(x)});
+    body='<div class="ps">该列共 '+vals.length+' 个值（≤5 用下拉选择）</div><select id="pv"><option value="">全部</option>'+vals.map(function(x){return '<option'+(f.a===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select>';
+  }else if(col.type==='date'){
+    body='<div class="ps">起止日期筛选</div><div class="dr"><input id="pa" type="date" value="'+(f.a||'')+'"/><span>至</span><input id="pb" type="date" value="'+(f.b||'')+'"/></div>';
+  }else{
+    body='<div class="ps">关键字包含匹配</div><input id="pa" value="'+(f.a||'')+'" placeholder="输入关键字" />';
+  }
+  pop.innerHTML='<div class="pt">'+col.t+'</div>'+body+
+    '<div class="pf"><button onclick="applyFilter(\''+key+'\',1)">清除</button><button class="ok" onclick="applyFilter(\''+key+'\')">应用</button></div>';
+  var r=e.currentTarget.getBoundingClientRect();
+  pop.style.left=Math.min(r.left,window.innerWidth-290)+'px';
+  pop.style.top=(r.bottom+6)+'px';
+  pop.classList.add('open');
+  popCol=key;
+  setTimeout(function(){var i=pop.querySelector('input,select');if(i)i.focus()},30);
+}
+function applyFilter(key,clear){
+  var v=view();var col=v.cols.filter(function(c){return c.k===key})[0];
+  delete filters[fkey(key)];
+  if(!clear){
+    if(col.type==='enum'){
+      var val=document.getElementById('pv').value;
+      if(val) filters[fkey(key)]={type:'enum',a:val};
+    }else if(col.type==='date'){
+      var a=document.getElementById('pa').value,b=document.getElementById('pb').value;
+      if(a||b) filters[fkey(key)]={type:'date',a:a,b:b};
+    }else{
+      var t=document.getElementById('pa').value.trim();
+      if(t) filters[fkey(key)]={type:'text',a:t};
+    }
+  }
+  closePop();renderView();
+}
+function closePop(){var p=document.getElementById('pop');p.classList.remove('open');popCol=null}
+document.addEventListener('click',function(e){
+  var p=document.getElementById('pop');
+  if(p.classList.contains('open')&&!p.contains(e.target)) closePop();
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closePop();closeNote();tsClose();closeDrawers()}});
+
+
+/* ============ 本次结果：聚焦自动联想模板 + 检索 + 回车选中 ============ */
+var TS={open:false,ci:0,ii:0,list:[],all:[],idx:0,q:'',base:''};
+function esc2(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function tsShow(ci,ii){
+  var c=ENTRY.combos[ci];if(!c) return;
+  if(!(c.status==='未检'||ENTRY.edit[ci])) return;   /* 已锁定不弹 */
+  var it=c.items[ii];if(!it||!it.tpl||!it.tpl.length) return;
+  var inp=document.querySelector('.ri2[data-k="'+ci+'-'+ii+'"]');if(!inp) return;
+  var r=inp.getBoundingClientRect(),el=document.getElementById('tplsel');
+  TS.open=true;TS.ci=ci;TS.ii=ii;TS.idx=0;TS.q='';TS.base=inp.value||'';TS.list=it.tpl.slice();try{inp.select()}catch(err){}
+  el.style.left=Math.round(r.left)+'px';
+  el.style.top=Math.round(r.bottom+4)+'px';
+  el.style.width=Math.max(240,Math.round(r.width))+'px';
+  tsPaint();
+}
+function tsPaint(){
+  var el=document.getElementById('tplsel');
+  var it=ENTRY.combos[TS.ci].items[TS.ii];
+  el.innerHTML='<div class="ts-h"><b>'+esc2(it.nm)+' · 结果模板</b><span>'+TS.list.length+' 条</span></div>'+
+    '<div class="ts-l">'+(TS.list.length?TS.list.map(function(t,i){
+      return '<div class="ts-i'+(i===TS.idx?' on':'')+'" onmousedown="tsPick(event,'+i+')"><span class="ts-ic">≡</span><span>'+esc2(t)+'</span>'+
+        (String(t)===String(it.val)?'<i class="ts-cur">当前值</i>':'')+'</div>';
+    }).join(''):'<div class="ts-none">无匹配模板，可直接手工录入</div>')+'</div>'+
+    '<div class="ts-f">输入即检索 · ↑↓ 选择 · Enter 填入 · Esc 关闭</div>';
+  el.classList.add('open');
+}
+function tsFilter(v){
+  if(!TS.open) return;
+  TS.q=(String(v)===TS.base)?'':String(v);
+  var q=TS.q.trim().toLowerCase(),it=ENTRY.combos[TS.ci].items[TS.ii];
+  TS.list=it.tpl.filter(function(t){return String(t).toLowerCase().indexOf(q)>-1});
+  TS.idx=0;tsPaint();
+}
+function tsKey(e,ci,ii){
+  if(!TS.open) return;
+  if(e.key==='ArrowDown'){e.preventDefault();if(TS.list.length){TS.idx=(TS.idx+1)%TS.list.length;tsPaint()}}
+  else if(e.key==='ArrowUp'){e.preventDefault();if(TS.list.length){TS.idx=(TS.idx-1+TS.list.length)%TS.list.length;tsPaint()}}
+  else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();
+    if(TS.list.length) tsPick(null,TS.idx); else tsClose();}
+  else if(e.key==='Escape'){e.preventDefault();tsClose();}
+}
+function tsPick(e,i){
+  if(e){e.preventDefault();e.stopPropagation();}
+  var v=TS.list[i];if(v===undefined){tsClose();return}
+  var c=ENTRY.combos[TS.ci];c.items[TS.ii].val=String(v);
+  var inp=document.querySelector('.ri2[data-k="'+TS.ci+'-'+TS.ii+'"]');
+  if(inp){inp.value=String(v);inp.focus();}
+  var ci=TS.ci;tsClose();refreshCard(ci);toast('已填入模板值：'+v);
+}
+function tsClose(){TS.open=false;var el=document.getElementById('tplsel');if(el)el.classList.remove('open')}
+function refreshCard(ci){
+  var c=ENTRY.combos[ci];if(!c) return;
+  var done=c.items.filter(function(x){return String(x.val).trim()!==''}).length;
+  var pct=c.items.length?Math.round(done/c.items.length*100):0;
+  var card=document.querySelector('.ccard[data-ci="'+ci+'"]');if(!card) return;
+  var sub=card.querySelector('.cc-sub');
+  if(sub) sub.innerHTML='<span class="cc">'+c.code+'</span><span>已录 '+done+'/'+c.items.length+'</span><span>共 '+c.items.length+' 项</span>';
+  var bar=card.querySelector('.cbar i');
+  if(bar){bar.style.width=pct+'%';bar.className=(pct===100?'full':(done===0?'none':''))}
+}
+
+/* ============ 体检人员抽屉（已检 / 未检 · 按科室切换） ============ */
+var DEPT_LIST=['一般检查','内科','外科','妇科','眼科','视力','耳鼻喉科','人体成分分析','检验科','心电图','B超','放射科','呼气试验','骨密度检查室','病理科'];
+var DEPT_P={
+  '一般检查':{done:[
+      ['900044959','曹****兰','女','48岁','C一般检查','10:29'],
+      ['900044961','周**','女','41岁','C一般检查','09:46'],
+      ['900044967','郑**','男','53岁','C一般检查','09:12']],
+    undone:[
+      ['900044963','吴**','女','35岁','C一般检查','—'],
+      ['900044978','徐**','女','29岁','C一般检查','—'],
+      ['900044981','何**','男','37岁','C一般检查','—']]},
+  '内科':{done:[
+      ['900044961','周**','女','41岁','内科常规检查','09:58'],
+      ['900044981','何**','男','37岁','内科常规检查','10:05']],
+    undone:[
+      ['900044959','曹****兰','女','48岁','内科常规检查','—'],
+      ['900044967','郑**','男','53岁','内科常规检查','—'],
+      ['900045012','金**','男','62岁','内科常规检查','—']]},
+  '外科':{done:[
+      ['900044963','吴**','女','35岁','外科常规检查','09:31'],
+      ['900045012','金**','男','62岁','外科常规检查','10:02']],
+    undone:[
+      ['900044959','曹****兰','女','48岁','外科常规检查','—'],
+      ['900044978','徐**','女','29岁','外科常规检查','—']]},
+  '眼科':{done:[
+      ['900044959','曹****兰','女','48岁','矫正视力·眼底','10:11'],
+      ['900044978','徐**','女','29岁','矫正视力·眼底','09:52'],
+      ['900044981','何**','男','37岁','矫正视力·眼底','10:14']],
+    undone:[
+      ['900044967','郑**','男','53岁','矫正视力·眼底','—']]},
+  '耳鼻喉科':{done:[
+      ['900044959','曹****兰','女','48岁','耳鼻喉常规','10:24'],
+      ['900044963','吴**','女','35岁','耳鼻喉常规','09:37']],
+    undone:[
+      ['900044961','周**','女','41岁','耳鼻喉常规','—'],
+      ['900045012','金**','男','62岁','耳鼻喉常规','—']]},
+  'B超':{done:[
+      ['900044959','曹****兰','女','48岁','甲状腺彩超·腹部彩超','10:36'],
+      ['900044961','周**','女','41岁','甲状腺彩超·腹部彩超','10:08'],
+      ['900045012','金**','男','62岁','腹部彩超','09:44']],
+    undone:[
+      ['900044967','郑**','男','53岁','甲状腺彩超·腹部彩超','—'],
+      ['900044978','徐**','女','29岁','腹部彩超','—']]},
+  '检验科':{done:[
+      ['900044959','曹****兰','女','48岁','血常规·尿常规·生化','10:02'],
+      ['900044961','周**','女','41岁','血常规·尿常规·生化','09:40'],
+      ['900044963','吴**','女','35岁','血常规·尿常规','09:22'],
+      ['900044967','郑**','男','53岁','血常规·生化','09:15']],
+    undone:[
+      ['900045012','金**','男','62岁','血常规·尿常规·生化','—']]},
+  '放射科':{done:[
+      ['900044959','曹****兰','女','48岁','胸部CT（低剂量）','10:41']],
+    undone:[
+      ['900044961','周**','女','41岁','胸部CT（低剂量）','—'],
+      ['900044981','何**','男','37岁','胸部正位片','—']]},
+  '心电图':{done:[
+      ['900044961','周**','女','41岁','十二导联心电图','09:55'],
+      ['900044981','何**','男','37岁','十二导联心电图','10:09']],
+    undone:[
+      ['900044963','吴**','女','35岁','十二导联心电图','—']]},
+  '骨密度检查室':{done:[
+      ['900044959','曹****兰','女','48岁','骨密度测定','10:33']],undone:[]},
+  '人体成分分析':{done:[],undone:[
+      ['900044959','曹****兰','女','48岁','人体成分分析','—'],
+      ['900044978','徐**','女','29岁','人体成分分析','—']]},
+  '妇科':{done:[
+      ['900044961','周**','女','41岁','妇科常规·TCT','09:49']],
+    undone:[
+      ['900044963','吴**','女','35岁','妇科常规·TCT','—']]},
+  '呼气试验':{done:[],undone:[
+      ['900045012','金**','男','62岁','C13呼气试验','—']]}
+};
+var PD={open:false,tab:'已检',dept:'',q:''};
+function openPersons(){
+  PD.open=true;PD.dept=PD.dept||LIVE.dept;
+  document.getElementById('dmask').classList.add('open');
+  document.getElementById('pdrawer').classList.add('open');
+  drawPersons();
+}
+function closePersons(){
+  PD.open=false;
+  document.getElementById('dmask').classList.remove('open');
+  document.getElementById('pdrawer').classList.remove('open');
+}
+function pTab(t){PD.tab=t;drawPersons()}
+function pDept(d){PD.dept=d;drawPersons()}
+function pSearch(v){PD.q=v;drawPersons();var i=document.getElementById('pq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+function drawPersons(){
+  var d=DEPT_P[PD.dept]||{done:[],undone:[]};
+  var dn=d.done.length,un=d.undone.length;
+  var arr=(PD.tab==='已检'?d.done:d.undone).slice();
+  var q=(PD.q||'').trim();
+  if(q) arr=arr.filter(function(p){return p[0].indexOf(q)>-1||p[1].indexOf(q)>-1});
+  var rows=arr.length?arr.map(function(p){
+    return '<div class="pr" onclick="pJump(\''+p[0]+'\',\''+p[1]+'\')">'+
+      '<span class="no">'+p[0]+'</span>'+
+      '<span class="nm"><b>'+p[1]+'</b><i>'+p[2]+' · '+p[3]+'</i></span>'+
+      '<span class="cb" title="'+p[4]+'">'+p[4]+'</span>'+
+      '<span class="tm">'+p[5]+'</span>'+
+      '<span class="tag '+(PD.tab==='已检'?'ok':'warn')+'">'+PD.tab+'</span></div>';
+  }).join(''):'<div style="padding:26px 0;text-align:center;color:#A6B8BF;font-size:11.5px">'+(q?'没有匹配的人员':'该科室暂无'+(PD.tab==='已检'?'已检':'未检')+'人员')+'</div>';
+  document.getElementById('pdrawer').innerHTML=
+    '<div class="dr-h"><div><b>体检人员</b><div class="sb">科室 <b style="color:#0A646C">'+PD.dept+'</b>'+(PD.dept==='一般检查'?'（本科室）':'')+' · 已检 '+dn+' 人 / 未检 '+un+' 人</div></div>'+
+      '<button class="x" onclick="closePersons()">✕</button></div>'+
+    '<div class="dr-t"><select onchange="pDept(this.value)">'+(LIVE.depts.length?LIVE.depts.map(function(x){
+        return '<option value="'+esc2(x.name)+'"'+(x.name===PD.dept?' selected':'')+'>'+esc2(x.name)+'</option>'}).join(''):'<option>无可检科室（请确认已登录）</option>')+'</select>'+
+      '<input id="pq" value="'+esc2(PD.q)+'" placeholder="检索姓名 / 体检号" oninput="pSearch(this.value)"/></div>'+
+    '<div class="dr-tabs">'+
+      '<button class="dr-tab'+(PD.tab==='已检'?' on':'')+'" onclick="pTab(\'已检\')">已检<i>'+dn+'</i></button>'+
+      '<button class="dr-tab'+(PD.tab==='未检'?' on':'')+'" onclick="pTab(\'未检\')">未检<i>'+un+'</i></button>'+
+    '</div>'+
+    '<div class="dr-list"><div class="pr hd"><span class="no">体检号</span><span>姓名 / 性别年龄</span><span>组合项目</span><span class="tm">时间</span><span>状态</span></div>'+rows+'</div>'+
+    '<div class="dr-f"><span>当前 '+PD.dept+' · 共 <b style="color:#2A4A54">'+arr.length+'</b> 人</span><span style="margin-left:auto">数据随各科室提交实时更新</span></div>';
+}
+function pJump(no,nm){
+  toast('已定位：'+nm+' · '+no+'（'+PD.dept+'）');
+}
+
+document.addEventListener('mousedown',function(e){
+  var t=document.getElementById('tplsel');
+  if(!TS.open||!t) return;
+  if(t.contains(e.target)) return;
+  if(e.target.classList&&e.target.classList.contains('ri2')) return;
+  tsClose();
+});
+
+
+/* ============ 刷号接诊抽屉（右侧） ============ */
+var SCAN={open:false};
+var SETS={};
+function openScan(){
+  SCAN.open=true;
+  document.getElementById('dmask').classList.add('open');
+  document.getElementById('sdrawer').classList.add('open');
+  drawScan();
+  setTimeout(function(){var i=document.getElementById('scanNo');if(i){i.focus();i.select()}},120);
+}
+function closeScan(){
+  SCAN.open=false;
+  document.getElementById('dmask').classList.remove('open');
+  document.getElementById('sdrawer').classList.remove('open');
+}
+function closeDrawers(){closePersons();closeScan()}
+function drawScan(){
+  var v=MODULES[0].views.filter(function(x){return x.id==='d1'})[0];
+  var rows=v.rows;
+  var body=rows.map(function(r){
+    var a=r.v;
+    var st=a[9],cls=/已完成|已检/.test(st)?'ok':(/待接诊/.test(st)?'warn':'');
+    return '<div class="sr" onclick="scanPick(\''+a[0]+'\')">'+
+      '<span class="no">'+a[0]+'</span>'+
+      '<span class="nm"><b>'+a[1]+'</b><i>'+a[2]+' · '+a[3]+'</i><span class="un" title="'+a[4]+' · '+a[5]+'">'+a[4]+' · '+a[5]+'</span></span>'+
+      '<span class="pr2">'+a[8]+'</span>'+
+      '<span class="tag '+(cls||'')+'">'+st+'</span></div>';
+  }).join('');
+  document.getElementById('sdrawer').innerHTML=
+    '<div class="dr-h"><div><b>刷号接诊</b><div class="sb">刷体检号 / 扫条码 → 取人员信息与本科室组合项目</div></div>'+
+      '<button class="x" onclick="closeScan()">✕</button></div>'+
+    '<div class="dr-t"><input id="scanNo" placeholder="扫描或输入体检号，回车接诊" onkeydown="if(event.key===\'Enter\')scanGo(this.value)"/>'+
+      '<button class="btn sm primary" onclick="scanGo(document.getElementById(\'scanNo\').value)">接诊</button></div>'+
+    '<div class="dr-cue">本科室 <b style="color:#0A646C">'+esc2(LIVE.dept||'—')+'</b> · 候检 '+rows.length+' 人 · 点一行直接接诊</div>'+
+    '<div class="dr-list"><div class="sr hd"><span class="no">体检号</span><span>姓名 / 性别 · 类别 · 单位</span><span class="pr2">已检/应检</span><span>状态</span></div>'+body+'</div>'+
+    '<div class="dr-f"><span>当前受检人 <b style="color:#2A4A54">'+ENTRY.person.nm+' · '+ENTRY.person.no+'</b></span><span style="margin-left:auto">接诊后自动带入人员卡与组合项目</span></div>';
+}
+function scanGo(no){
+  no=String(no||'').trim();
+  if(!no){toast('请先刷入或输入体检号');return}
+  var v=MODULES[0].views.filter(function(x){return x.id==='d1'})[0];
+  var hit=v.rows.filter(function(r){return r.v[0]===no})[0];
+  if(!hit){toast('本科室候检队列中无体检号 '+no);return}
+  scanPick(no);
+}
+function buildCombos(empty){
+  return ENTRY.combos.map(function(c){
+    var items=c.items.map(function(it){return {nm:it.nm,val:empty?'':it.val,unit:it.unit,ref:it.ref,hint:it.hint,last:it.last,last2:it.last2,tpl:it.tpl.slice()}});
+    return {code:c.code,name:c.name,dept:c.dept,status:'未检',doc:'',time:'',why:'',items:items};
+  });
+}
+function scanPick(no){
+  var v=MODULES[0].views.filter(function(x){return x.id==='d1'})[0];
+  var hit=v.rows.filter(function(r){return r.v[0]===no})[0];
+  if(!hit){toast('未找到该体检号');return}
+  var a=hit.v;
+  if(a[0]!==ENTRY.person.no){
+    SETS[ENTRY.person.no+'#'+Number(ENTRY.round||1)]=ENTRY.combos;
+    ENTRY.person={no:a[0],nm:a[1],sex:a[2],age:a[3]+'岁',marry:'—',cls:a[4],st:a[9],
+      day:a[6],unit:a[5],id:'—',tel:'—',dept:'一般检查'};
+    ENTRY.combos=SETS[a[0]+'#'+Number(ENTRY.round||1)]||buildCombos(true);
+    ENTRY.sel=0;ENTRY.focus=0;ENTRY.edit={};ENTRY.cfilter='全部';
+    ENTRY.sum={};ENTRY.diag=[];ENTRY.advice='';
+  }
+  closeScan();
+  renderWk();
+  toast('已接诊：'+a[1]+' · '+a[0]);
+}
+
+/* ================= 真实后端接线（/admin/v2/dept-exam） ================= */
+var LIVE={dept:'', depts:[], queue:[], ledger:[], loading:false};
+function tk(){try{return localStorage.getItem('hms_token')||''}catch(e){return ''}}
+function liveApi(method,url,body){
+  var h={'Content-Type':'application/json'};
+  var t=tk(); if(t) h['Authorization']='Bearer '+t;
+  var isGet=String(method).toUpperCase()==='GET';
+  return fetch(url,{method:method,headers:h,body:body?JSON.stringify(body):undefined,credentials:'include'})
+    .then(function(r){return r.json()})
+    .then(function(j){
+      if(String(j.code)!=='0') throw new Error(j.message||j.msg||('接口错误 '+j.code));
+      if(isGet) cacheSet(url, j.data);   // 读接口留一份本地缓存，后端不可达时顶上
+      return j.data;
+    })
+    .catch(function(e){
+      // 只有「不可达/空包体」才用缓存，业务错误照旧抛
+      if(isGet && isOfflineErr(e)){
+        var hit=cacheGet(url);
+        if(hit!==undefined){ toast('后端不可达，显示本地缓存数据'); return hit; }
+      }
+      throw e;
+    });
+}
+/* 极简 GET 缓存，与 Vue 侧 hms_get_cache_v1 同一存储键与结构 */
+function cacheSet(uri,data){
+  try{
+    var map=JSON.parse(localStorage.getItem('hms_get_cache_v1')||'{}');
+    map[uri]={at:Date.now(),data:data};
+    var keys=Object.keys(map);
+    if(keys.length>150){ keys.sort(function(a,b){return (map[a].at||0)-(map[b].at||0)}); keys.slice(0,keys.length-150).forEach(function(k){delete map[k]}); }
+    localStorage.setItem('hms_get_cache_v1', JSON.stringify(map));
+  }catch(e){}
+}
+function cacheGet(uri){
+  try{
+    var map=JSON.parse(localStorage.getItem('hms_get_cache_v1')||'{}');
+    return map[uri] ? map[uri].data : undefined;
+  }catch(e){ return undefined; }
+}
+function statusTag(st){
+  var s=String(st||'');
+  if(/已检|完成/.test(s)) return 'tag ok';
+  if(/弃检/.test(s)) return 'tag bad';
+  if(/未检|待|录入/.test(s)) return 'tag warn';
+  return 'tag';
+}
+function deptSelectHTML(){
+  if(!LIVE.depts.length) return '<select class="dept-select" disabled><option>无可检科室（请确认已登录）</option></select>';
+  return '<select class="dept-select" onchange="switchDept(this.value)" title="体检科室">'+LIVE.depts.map(function(d){
+    return '<option value="'+esc2(d.name)+'"'+(d.name===LIVE.dept?' selected':'')+'>'+esc2(d.name)+'</option>';
+  }).join('')+'</select>';
+}
+function loadAllowedDepts(){
+  return liveApi('GET','/admin/v2/dept-exam/allowed-depts').then(function(d){
+    LIVE.depts=(d.records||[]).map(function(x){return {code:x.code||'',name:x.name||''}});
+    LIVE.dept=d.current||(LIVE.depts[0]&&LIVE.depts[0].name)||'';
+    return d;
+  }).catch(function(e){toast('可检科室加载失败：'+e.message);throw e;});
+}
+function switchDept(dept){
+  if(!dept) return;
+  if(dept===LIVE.dept && ENTRY.combos.length) return;
+  LIVE.dept=dept;
+  ENTRY.person.dept=dept;
+  var no=ENTRY.loadedNo;
+  // 已接诊人员：按新科室重新拉取本科室组合项目；先取数再渲染，避免清空组合时渲染报错中断流程
+  var load = no
+    ? loadEntry(no,true).catch(function(e){toast('切换科室失败：'+e.message);ENTRY.combos=[];})
+    : Promise.resolve().then(function(){ENTRY.combos=[];});
+  return load
+    .then(function(){
+      ENTRY.sel=0;ENTRY.focus=0;ENTRY.edit={};ENTRY.cfilter='全部';ENTRY.sum={};ENTRY.diag=[];ENTRY.advice='';
+      // 本科室没有该体检号的组合项目时给出明确反馈，避免「切了科室像没反应」
+      if(!ENTRY.combos.length) toast('本科室（'+dept+'）暂无该体检号的组合项目');
+      // 先按新科室渲染组合项目，队列/台账随后异步刷新，避免切科室后要等数秒才看到项目
+      try{renderSub();renderView();}catch(e){renderWk();}
+      return fillQueue().catch(function(){});
+    })
+    .then(function(){return fillLedger().catch(function(){});})
+    .then(function(){try{renderSub();renderView();}catch(e){renderWk();}});
+}
+function fillQueue(){
+  var v=MODULES[0].views[0];
+  LIVE.loading=true;
+  return liveApi('GET','/admin/v2/dept-exam/queue?dept='+encodeURIComponent(LIVE.dept)).then(function(d){
+    LIVE.queue=d.records||[];
+    var k=d.kpi||{};
+    v.kpi=[[String(k.waiting||0),'候检人数'],[String(k.undone||0),'待录项'],
+           [String(k.done||0),'已完成'],[String(k.discarded||0),'已弃检','warn']];
+    v.rows=LIVE.queue.map(function(r){
+      var combos=(r.combos||[]).map(function(c){
+        return [c.code||'—',c.name||'—',String(c.itemCount||0),String(c.doneCount||0),
+                c.statusText||'未检',c.doctor||'—',c.examTime||'—'];
+      });
+      return {v:[r.no||'—',r.name||'—',r.sex||'—',String(r.age||'—'),r.cls||'健康体检',
+                 r.unit||'—',r.day||'—',String(r.comboCount||combos.length),
+                 (r.doneItems||0)+' / '+(r.totalItems||0),r.examStatus||'待接诊'],c:combos,_no:r.no};
+    });
+    LIVE.loading=false;
+    return d;
+  },function(e){LIVE.loading=false;toast('队列接口失败：'+e.message);throw e;});
+}
+function fillLedger(){
+  var v=MODULES[0].views[2];
+  return liveApi('GET','/admin/v2/dept-exam/ledger?dept='+encodeURIComponent(LIVE.dept)).then(function(d){
+    LIVE.ledger=d.records||[];
+    var k=d.kpi||{};
+    v.kpi=[[String(k.done||0),'已检记录'],[String(k.discarded||0),'弃检'],
+           [String((d.records||[]).length),'全部记录'],[String(k.abnormal||0),'含异常项','bad']];
+    v.rows=LIVE.ledger.map(function(m){
+      var items=(m.items||[]).map(function(i){
+        return [i.name||'—',i.value||'—',i.unit||'—',i.ref||'—',i.hint||'',i.last||'—'];
+      });
+      return {v:[m.no||'—',m.name||'—',m.name2||'—',m.dept||'—',String(m.itemCount||0),
+                 m.statusText||'已检',m.doctor||'—',m.examTime||'—'],c:items,_id:String(m.comboId)};
+    });
+    return d;
+  });
+}
+function entryToCombo(c){
+  return {
+    id:String(c.comboId||''), code:c.code||'', name:c.name||'', dept:c.dept||LIVE.dept,
+    status:c.statusText||'未检', doc:c.doctor||'', time:c.examTime||'', why:c.discardReason||'',
+    items:(c.items||[]).map(function(i){
+      var tpl=String(i.templates||'').split(/[|,，]/).filter(function(x){return x.trim()!==''});
+      return {id:String(i.itemId||''), nm:i.name||'', val:i.value||'', unit:i.unit||'—',
+              ref:i.ref||'—', hint:i.hint||'', last:i.last||'', last2:i.last2||'',
+              origin:i.originValue||'', originHint:i.originHint||'', change:i.changeFlag||'',
+              tpl:tpl.length?tpl:['正常范围','阴性','未见异常']};
+    })
+  };
+}
+/* 同一轮次内「同科室 + 同组合编码」只保留一张卡：历史上出现过同一组合渲染成两张（在检 + 未检空卡） */
+function dedupeCombos(list){
+  var seen={},out=[];
+  (list||[]).forEach(function(c){
+    var k=String(c.dept||'')+'|'+String(c.code||c.name||'');
+    var done=(c.items||[]).filter(function(i){return String(i.val).trim()!==''}).length;
+    var idx=seen[k];
+    if(idx===undefined){ seen[k]=out.length; out.push(c); return; }
+    var prev=out[idx];
+    var prevDone=(prev.items||[]).filter(function(i){return String(i.val).trim()!==''}).length;
+    if(done>prevDone) out[idx]=c;   // 保留录入更完整的那条
+  });
+  return out;
+}
+function loadEntry(no,quiet){  // 只读取当前操作员可检科室下的组合项目，避免跨科室误录；round 为复查轮次（1 初检）
+  var rd=ENTRY.round||1;
+  return liveApi('GET','/admin/v2/dept-exam/entry?no='+encodeURIComponent(no)+'&dept='+encodeURIComponent(LIVE.dept)+'&round='+rd).then(function(p){
+      ENTRY.person={no:p.no,nm:p.name,sex:p.sex,age:String(p.age||'')+'岁0月',marry:p.marryFlag==='1'?'已婚':'其他',
+        cls:p.cls||'健康体检',st:'',day:p.day||'—',unit:p.unit||'—',id:'—',tel:p.phone||'—',dept:LIVE.dept};
+      ENTRY.combos=dedupeCombos((p.combos||[]).map(entryToCombo));
+      ENTRY.loadedNo=p.no||no;
+      ENTRY.round=p.round||1;
+      ENTRY.currentRound=p.currentRound||1;
+      ENTRY.rounds=p.rounds||[];
+      ENTRY.sel=0;ENTRY.focus=0;ENTRY.edit={};ENTRY.cfilter='全部';
+      ENTRY.sum={};ENTRY.advice=p.advice||'';
+      if(p.diagLib&&p.diagLib.length){DIAGLIB=p.diagLib.map(function(x){return {code:x.code,txt:x.txt}});}
+      if(!quiet) toast('已接诊：'+p.name+' · '+p.no+'（'+ENTRY.combos.length+' 个组合 · '+(roundLabel(ENTRY.round))+'）');
+      return p;
+    });
+}
+/* 复查轮次：体检号不变，1 初检 / 2 第1次复查 … */
+function roundLabel(r){
+  r=Number(r||1);
+  return r<=1?'初检':'第'+(r-1)+'次复查';
+}
+function roundSelectHTML(){
+  var rs=ENTRY.rounds||[];
+  if(rs.length<=1) return '<span class="tag" style="margin-right:8px">初检</span>';
+  return '<select class="dept-select" onchange="switchRound(this.value)" title="复查轮次" style="min-width:104px">'+
+    rs.map(function(r){
+      return '<option value="'+r.roundNo+'"'+(Number(r.roundNo)===Number(ENTRY.round||1)?' selected':'')+'>'+
+        esc2(roundLabel(r.roundNo))+(r.statusName&&r.roundNo>1?'·'+esc2(r.statusName):'')+'</option>';
+    }).join('')+'</select>';
+}
+function switchRound(r){
+  ENTRY.round=Number(r||1);
+  var no=ENTRY.loadedNo;
+  if(!no){renderWk();return}
+  loadEntry(no,true).then(function(){
+    ENTRY.edit={};renderSub();renderView();
+    toast('已切换到「'+roundLabel(ENTRY.round)+'」');
+  }).catch(function(e){toast('切换轮次失败：'+e.message);});
+}
+/* 复查登记：新建复查批次（+1 轮），把上一轮组合项目带原值快照复制过来 */
+function openReexam(){
+  var no=ENTRY.person&&ENTRY.person.no;
+  if(!no){toast('请先刷号接诊');return}
+  var why=window.prompt('复查原因（如：肺部啰音复查 / 血压复查）','复查');
+  if(why===null) return;
+  var plan=window.prompt('计划复查日期（YYYY-MM-DD，可留空）','');
+  if(plan===null) plan='';
+  postOrQueue('/admin/v2/reexam/batch/create',{no:no,reason:String(why).trim(),planDate:String(plan||'').trim()},'复查登记 '+no)
+    .then(function(r){
+      if(r&&r.queued){toast('后端不可用，复查登记已暂存本地，联网后自动上传');return}
+      toast('已登记'+roundLabel(r.roundNo)+'（'+(r.copiedItems||0)+' 项，含原值快照）');
+      ENTRY.round=r.roundNo;
+      loadEntry(no,true).then(function(){renderSub();renderView();fillQueue().catch(function(){})});
+    })
+    .catch(function(e){toast('复查登记失败：'+e.message)});
+}
+function reloadEntryAndQueue(){return loadEntry(ENTRY.person.no,true).then(function(){renderWk();return fillQueue().then(function(){return fillLedger().catch(function(){})})});}
+
+/* 提交：写库并置已检 */
+submitCombo=function(ci){
+  var c=ENTRY.combos[ci]; if(!c||!c.id){toast('未取到组合项目，请先刷号接诊');return}
+  var empty=c.items.filter(function(i){return String(i.val).trim()===''}).length;
+  var values=c.items.map(function(i){return {itemId:i.id,name:i.nm,value:i.val,hint:i.hint}});
+  var payload={no:ENTRY.person.no,dept:LIVE.dept,comboId:c.id,values:values,summary:ENTRY.sum[ci]||'',advice:ENTRY.advice||''};
+  // 先落库草稿，再判断能否置为已检；后端不可达时改为本地暂存（返回 queued）
+  postOrQueue('/admin/v2/dept-exam/entry/save',payload,'草稿 '+ENTRY.person.no+' '+c.name)
+    .then(function(r){
+      if(r&&r.queued){
+        if(!empty) postOrQueue('/admin/v2/dept-exam/entry/submit',payload,'提交 '+ENTRY.person.no+' '+c.name);
+        ENTRY.edit[ci]=false;ENTRY.sel=ci;ENTRY.focus=ci;
+        c.status=empty?'未检':'已检';
+        renderOfflineBar();renderWk();
+        toast('后端不可用，'+(empty?'草稿':'结果')+'已暂存本地，联网后自动上传');
+        return null;
+      }
+      if(empty) { toast('已保存草稿，还有 '+empty+' 项未录入，补全后再提交'); return null; }
+      return postOrQueue('/admin/v2/dept-exam/entry/submit',payload,'提交 '+ENTRY.person.no+' '+c.name)
+        .then(function(r2){
+          ENTRY.edit[ci]=false;ENTRY.sel=ci;ENTRY.focus=ci;
+          if(r2&&r2.queued){c.status='已检';renderOfflineBar();renderWk();toast('后端不可用，已暂存本地，联网后自动置为已检');return null;}
+          return reloadEntryAndQueue();
+        })
+        .then(function(){toast(c.name+' 已提交，状态：已检');});
+    })
+    .catch(function(e){toast('提交失败：'+e.message);});
+};
+/* 弃检：写库（必须理由） */
+abandonCombo=function(ci){
+  var c=ENTRY.combos[ci]; if(!c||!c.id){toast('未取到组合项目，请先刷号接诊');return}
+  var why=window.prompt('请填写弃检理由','受检人主动放弃');
+  if(why===null) return;
+  if(!String(why).trim()){toast('弃检必须填写理由');return}
+  postOrQueue('/admin/v2/dept-exam/entry/discard',{comboId:c.id,reason:String(why).trim()},'弃检 '+ENTRY.person.no+' '+c.name)
+    .then(function(r){
+      ENTRY.edit[ci]=false;ENTRY.sel=ci;
+      if(r&&r.queued){c.status='弃检';renderOfflineBar();renderWk();toast('后端不可用，弃检已暂存本地，联网后自动上传');return null;}
+      return reloadEntryAndQueue();
+    })
+    .then(function(){toast(c.name+' 已登记弃检');})
+    .catch(function(e){toast('弃检失败：'+e.message);});
+};
+/* 刷号接诊：从队列取人，走真实 entry */
+scanPick=function(no){
+  var hit=LIVE.queue.filter(function(r){return String(r.no)===String(no)})[0];
+  if(!hit){toast('本科室候检队列中无体检号 '+no);return}
+  loadEntry(no).then(function(){closeScan();renderWk();}).catch(function(e){toast('接诊失败：'+e.message)});
+};
+scanGo=function(no){
+  no=String(no||'').trim();
+  if(!no){toast('请先刷入或输入体检号');return}
+  scanPick(no);
+};
+/* 快捷操作：三个视图分别落真实动作 */
+doAction=function(name){
+  if(qSuppress){qSuppress=false;return}
+  var v=view();
+  if(v.id==='d2'){
+    var ci=focusCombo();
+    if(name==='提交结果'||name==='提交'){submitCombo(ci);return}
+    if(name==='修改'){editCombo(ci);return}
+    if(name==='弃检'){abandonCombo(ci);return}
+    if(name==='全部按模板填充'||name==='全部填充'){fillAll(ci);return}
+    if(name==='其他科室项目'){ENTRY.othOpen=!ENTRY.othOpen;renderWk();return}
+    if(name==='体检人员'){openPersons();return}
+    if(name==='下一条'){ENTRY.sel=(ci+1)%ENTRY.combos.length;renderWk();return}
+    if(name==='上一条'){ENTRY.sel=(ci-1+ENTRY.combos.length)%ENTRY.combos.length;renderWk();return}
+    if(name==='刷号接诊'||name==='更换受检人'){openScan();return}
+    toast(name+'：请在右侧列表操作');return;
+  }
+  var idx=focusCombo();
+  var r=v.rows[idx];
+  if(v.id==='d1'){
+    if(name==='刷新队列'){fillQueue().then(function(){renderView();toast('队列已刷新')});return}
+    if(name==='刷号进入'||name==='叫号'){if(r)scanPick(r.v[0]);else toast('请先选择一行');return}
+    if(name==='本月台账'){cur.view=2;renderSub();fillLedger().then(renderView);return}
+    toast(name+'：已触发（本科室 '+LIVE.dept+'）');return;
+  }
+  if(v.id==='d3'){
+    if(name==='查看明细'||name==='补录修改'){if(typeof idx==='number')openCombo(idx);return}
+    if(name==='撤销弃检'){
+      if(!r){toast('请先选择一行');return}
+      liveApi('POST','/admin/v2/dept-exam/entry/undo-discard',{comboId:r._id})
+        .then(function(){return fillLedger()}).then(function(){renderView();toast('已撤销弃检');})
+        .catch(function(e){toast('撤销失败：'+e.message)});return;
+    }
+    if(name==='删除记录'){
+      if(!r){toast('请先选择一行');return}
+      if(!window.confirm('确认删除 '+r.v[1]+' 的「'+r.v[2]+'」记录？')) return;
+      liveApi('POST','/admin/v2/dept-exam/ledger/delete',{comboId:r._id})
+        .then(function(){return fillLedger()}).then(function(){renderView();toast('记录已删除');})
+        .catch(function(e){toast('删除失败：'+e.message)});return;
+    }
+    if(name==='同步总检'){
+      if(!r){toast('请先选择一行');return}
+      liveApi('POST','/admin/v2/dept-exam/ledger/sync',{no:r.v[0],dept:LIVE.dept})
+        .then(function(d){toast('已同步总检：'+d.synced+' 个组合');})
+        .catch(function(e){toast('同步失败：'+e.message)});return;
+    }
+    if(name==='核对未检项'){cur.view=0;renderSub();fillQueue().then(renderView);toast('已切换到候检队列');return}
+    toast(name+'：已触发');return;
+  }
+  toast(name+'：已触发');
+};
+
+
+/* ===== 版本公共脚手（十版共用，功能与原页一致） ===== */
+var VHINT='看板式：待录 / 录入中 / 已检 三列排布';
+(function(){if(!document.getElementById('foot')){var f=document.createElement('div');f.id='foot';f.className='vstatus';var m=document.querySelector('.main');if(m)m.appendChild(f);}})();
+function vHead(t,s,extra){
+  document.getElementById('tblTitle').innerHTML='<span>'+t+'<span class="cnt">'+s+'</span></span>';
+  document.getElementById('tblRight').innerHTML=deptSelectHTML()+roundSelectHTML()
+    +'<button class="btn sm primary" onclick="openScan()">刷号接诊</button>'
+    +'<button class="btn sm" onclick="openReexam()">复查登记</button>'
+    +(extra||'')
+    +'<button class="btn sm" onclick="clearFilters()">清除筛选</button>'
+    +'<button class="btn sm" onclick="vRefresh()">刷新</button>';
+}
+function vRefresh(){return fillQueue().then(function(){return fillLedger().catch(function(){})}).then(function(){renderSub();renderView();toast('已刷新');}).catch(function(e){toast('刷新失败：'+e.message)})}
+function vQuery(no){no=String(no||'').trim();if(!no){toast('请先输入体检号');return}loadEntry(no).then(function(){renderWk()}).catch(function(e){toast('接诊失败：'+(e.message||e))})}
+function renderSub(){
+  var sn=document.getElementById('subnav'),vs=MODULES[0].views;
+  sn.style.display='flex';
+  sn.innerHTML='<div class="vseg">'+vs.map(function(v,i){return '<button class="vs'+(i===cur.view?' on':'')+'" onclick="pickView('+i+')">'+v.name+'</button>'}).join('')+'</div><span class="hint">'+VHINT+'</span>';
+}
+function toggleChk(cb,i){
+  var v=view();checks[v.id]=checks[v.id]||new Set();
+  if(cb.checked) checks[v.id].add(i); else checks[v.id].delete(i);
+  cb.closest('tr').classList.toggle('sel',cb.checked);
+  var f=document.getElementById('foot'),b=f&&f.querySelector('b');if(b)b.textContent=checks[v.id].size;
+}
+function renderView(){
+  var v=view();
+  if(v.id==='d2'){renderWk();return;}
+  var twEl=document.getElementById('tw');twEl.classList.remove('wkbody');
+  vHead(v.title,v.sub,v.id==='d1'?'<button class="btn sm primary" onclick="enterEntry()">进入录入 →</button>':'');
+  var pre=document.getElementById('pre');pre.style.display='none';pre.innerHTML='';
+  var kp=document.getElementById('kpis');kp.style.display='flex';
+  kp.innerHTML=v.kpi.map(function(k){return '<div class="kpi'+(k[2]?' '+k[2]:'')+'"><div class="n">'+k[0]+'</div><div class="l">'+k[1]+'</div></div>'}).join('');
+  var rows=filteredRows(v),n=v.cols.length+1;
+  var head='<tr>'+v.cols.map(function(c){
+    var f=filters[fkey(c.k)];
+    return '<th style="width:'+c.w+'px"><div class="th'+(f?' act':'')+'" onclick="openPop(event,\''+c.k+'\')"><span class="tx">'+c.t+'</span><span class="fi">'+(c.type==='date'?'▤':'▾')+'</span></div></th>';
+  }).join('')+'<th class="ck" style="width:104px"><div class="th"><span class="tx">勾选 · 序号</span><span class="fi">☑</span></div></th></tr>';
+  var body=rows.map(function(r,ri){
+    var realIdx=v.rows.indexOf(r),sel=(checks[v.id]&&checks[v.id].has(realIdx));
+    var html='<tr class="mrow'+(sel?' sel':'')+'" data-i="'+realIdx+'" onclick="toggleRow(event,this)">'+
+      v.cols.map(function(c,ci){
+        var p2=ci===0?'<span class="ex"><span class="car">▶</span>':'',post=ci===0?'</span>':'';
+        return '<td>'+p2+cellHTML(c,r.v[ci])+post+'</td>';
+      }).join('')+'<td class="ck" onclick="event.stopPropagation()"><input type="checkbox" '+(sel?'checked':'')+' onchange="toggleChk(this,'+realIdx+')" /><span class="idx">'+String(ri+1).padStart(2,'0')+'</span></td></tr>';
+    var ch='';
+    if(r.c&&r.c.length){
+      ch='<tr class="crow hide"><td colspan="'+n+'"><div class="child"><div class="child-h"><b>'+v.child.title+'</b><span>共 '+r.c.length+' 条</span></div><table class="ct"><thead><tr>'+v.child.cols.map(function(cc){return '<th style="width:'+cc.w+'px">'+cc.t+'</th>'}).join('')+'</tr></thead><tbody>'+
+        r.c.map(function(cr){return '<tr>'+cr.map(function(x){return '<td>'+(x||'—')+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div></td></tr>';
+    }
+    return html+ch;
+  }).join('');
+  twEl.innerHTML='<table class="mt"><thead>'+head+'</thead><tbody>'+body+'</tbody></table>'+(rows.length?'':'<div class="vempty">当前筛选无数据，试试「清除筛选」</div>');
+  var selN=(checks[v.id]?checks[v.id].size:0);
+  var _f=document.getElementById('foot');
+  if(_f)_f.innerHTML='<span>已选 <b>'+selN+'</b> 条</span><span class="sep">|</span><span>共 <b>'+rows.length+'</b> / '+v.rows.length+' 条</span><span class="right">'+v.foot+'</span>';
+  paintQuick();
+}
+function vStats(){
+  var tot=0,done=0,dc=0,i;
+  for(i=0;i<ENTRY.combos.length;i++){
+    var c=ENTRY.combos[i],k,j,d=0;
+    for(j=0;j<c.items.length;j++){if(String(c.items[j].val).trim()!=='')d++}
+    tot+=c.items.length;done+=d;if(c.status==='已检')dc++;
+  }
+  return {tot:tot,done:done,dc:dc,pct:tot?Math.round(done/tot*100):0};
+}
+function vChips(f){return ['全部','未检','已检','弃检'].map(function(k){return '<button class="vchip'+(f===k?' on':'')+'" onclick="ENTRY.cfilter=&#39;'+k+'&#39;;renderWk()">'+k+'</button>'}).join('')}
+function vFoot(h){var f=document.getElementById('foot');if(f)f.innerHTML=h}
+function vPersonBar(cls){
+  var p=ENTRY.person,S=vStats();
+  return '<div class="'+cls+'">'
+    +'<input class="vno" id="noInput" value="'+p.no+'" placeholder="扫 / 输体检号回车" onkeydown="if(event.key===\'Enter\')vQuery(this.value)"/>'
+    +'<button class="btn primary sm" onclick="vQuery(document.getElementById(\'noInput\').value)">查询</button>'
+    +'<b class="vnm">'+p.nm+'</b><span class="tag ok">'+p.st+'</span>'
+    +'<span class="vmeta">'+p.sex+' · '+p.age+' · '+p.marry+' · '+p.cls+'</span>'
+    +'<span class="vmeta">'+p.unit+' · '+p.day+' · '+p.tel+'</span>'
+    +'<span class="vsp"></span>'
+    +'<span class="vprog">已录 <b>'+S.done+'</b>/'+S.tot+' · 已检组合 <b>'+S.dc+'</b>/'+ENTRY.combos.length+' · <b>'+S.pct+'%</b></span>'
+    +'<button class="btn sm" onclick="openArchive(event)">档案</button>'
+    +'<button class="btn sm" onclick="openPersons()">体检人员</button>'
+    +'</div>';
+}
+function vActBar(cls,extra){
+  var sel='ENTRY.sel||0';
+  return '<div class="'+cls+'">'
+    +'<button class="btn primary" onclick="submitCombo('+sel+')">提交结果</button>'
+    +'<button class="btn" onclick="editCombo('+sel+')">修改</button>'
+    +'<button class="btn danger" onclick="abandonCombo('+sel+')">弃检</button>'
+    +'<button class="btn" onclick="fillAll('+sel+')">全部填充</button>'
+    +'<span class="vsp"></span>'+(extra||'')+'</div>';
+}
+function vRows(c,ci,isRe){
+  var locked=!(c.status==='未检'||ENTRY.edit[ci]);
+  return c.items.map(function(it,ii){
+    var hint=it.hint?('<span class="tag '+(/C/.test(it.hint)?'warn':'bad')+'">'+it.hint+'</span>'):'<span style="color:#B9CBD0">—</span>';
+    var chg=it.change?('<span class="tag '+(/转阴|好转/.test(it.change)?'ok':(/加重|新增/.test(it.change)?'bad':'warn'))+'">'+it.change+'</span>'):'<span style="color:#B9CBD0">—</span>';
+    return '<tr'+(locked?' class="lk"':'')+'><td class="ix">'+String(ii+1).padStart(2,'0')+'</td><td class="nm" title="'+it.nm+'">'+it.nm+'</td>'
+      +'<td><input class="ri2'+(locked?' ro':'')+'" data-k="'+ci+'-'+ii+'" '+(locked?'readonly':'')+' value="'+(it.val||'')+'" placeholder="'+(locked?'—':'录入')+'" onfocus="tsShow('+ci+','+ii+')" oninput="setVal('+ci+','+ii+',this.value);tsFilter(this.value);refreshCard('+ci+')" onkeydown="tsKey(event,'+ci+','+ii+')"/></td>'
+      +'<td class="u">'+it.unit+'</td><td class="rf">'+it.ref+'</td><td class="hint">'+hint+'</td>'
+      +(isRe?'<td class="last">'+(it.origin||'—')+'</td><td class="chg">'+chg+'</td>':'<td class="last">'+it.last+'</td>')
+      +'<td class="tpl"><button class="tpb" title="结果模板" onclick="openTpl(event,'+ci+','+ii+')">⎘</button></td></tr>';
+  }).join('');
+}
+function vTable(c,ci,isRe,cls){
+  return '<table class="vtt '+(cls||'')+'"><thead><tr><th class="ix"></th><th class="nm">项目</th><th>本次结果</th><th class="u">单位</th><th class="rf">参考值</th><th class="hint">提示</th>'
+    +(isRe?'<th class="last">原结果</th><th class="chg">变化</th>':'<th class="last">上次</th>')
+    +'<th class="tpl"></th></tr></thead><tbody>'+vRows(c,ci,isRe)+'</tbody></table>';
+}
+
+
+function renderWk(){
+  var p=ENTRY.person,combos=ENTRY.combos,S=vStats(),sel=ENTRY.sel||0;
+  vHead('本科室项目录入 · 看板','按状态分三列摆放组合，右侧录当前组合');
+  document.getElementById('pre').style.display='none';
+  document.getElementById('kpis').style.display='none';
+  var tw=document.getElementById('tw');tw.classList.add('wkbody');
+  function card(i){
+    var x=combos[i],d=x.items.filter(function(k){return String(k.val).trim()!==''}).length;
+    var pc=x.items.length?Math.round(d/x.items.length*100):0;
+    return '<div class="kcard'+(i===sel?' on':'')+'" onclick="ENTRY.sel='+i+';renderWk()"><b>'+x.name+'</b>'
+      +'<div class="m"><span>'+x.code+'</span><span style="margin-left:auto">'+d+'/'+x.items.length+'</span></div>'
+      +'<div class="bar"><i class="'+(pc===100?'full':'')+'" style="width:'+pc+'%"></i></div></div>';
+  }
+  var wait=[],doing=[],done=[];
+  combos.forEach(function(x,i){
+    if(i===sel){doing.push(i);return;}
+    if(x.status==='已检'||x.status==='弃检'){done.push(i);}
+    else {wait.push(i);}
+  });
+  var colW='<div class="kc wait"><div class="kh">待录 <i>'+wait.length+'</i></div><div class="kb">'+(wait.map(card).join('')||'<div class="kempty">没有待录组合</div>')+'</div></div>';
+  var colD='<div class="kc"><div class="kh">录入中 <i>1</i></div><div class="kb">'+(doing.map(card).join('')||'<div class="kempty">点左侧卡片开始录入</div>')+'</div></div>';
+  var colOk='<div class="kc done"><div class="kh">已检 / 弃检 <i>'+done.length+'</i></div><div class="kb">'+(done.map(card).join('')||'<div class="kempty">还没有完成的组合</div>')+'</div></div>';
+  tw.innerHTML='<div class="v18">'+vPersonBar('vtop')+vActBar('vact','<button class="btn sm" onclick="ENTRY.botHide=!ENTRY.botHide;renderWk()">'+(ENTRY.botHide?'显示建议区':'收起建议区')+'</button>')
+    +'<div class="v18body"><div class="v18cols">'+colW+colD+colOk+'</div>'
+    +'<aside class="v18p">'+recPanel(sel)+'</aside></div>'
+    +bottomPanels()+'</div>';
+  vFoot('<span>'+((LIVE.dept||p.dept)||'—')+'</span><span class="sep">|</span><span>组合 <b>'+combos.length+'</b> · 项目 <b>'+S.tot+'</b></span><span class="sep">|</span><span>已录 <b>'+S.done+'</b> · 已检组合 <b>'+S.dc+'</b></span><span class="right">点任意卡片即切到右侧录入</span>');
+  paintQuick();
+}
+
+/* ================= 初始化 ================= */
+function bootLive(){
+  loadAllowedDepts().then(function(){
+    return fillQueue().then(function(){
+      renderSub();renderView();
+      if(LIVE.queue.length) loadEntry(LIVE.queue[0].no,true).then(function(){if(cur.view===1)renderWk()}).catch(function(){});
+      fillLedger().catch(function(){});
+    });
+  }).catch(function(){renderSub();renderView();});
+}
+bootLive();
+initOfflineQueue();
+</script>
+</body>
+</html>

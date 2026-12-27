@@ -1,0 +1,36 @@
+:root {
+  --k-primary: #1668dc;
+  --k-primary-dark: #0b3d91;
+  --k-bg: #eef5ff;
+  --k-card: #ffffff;
+  --k-text: #14213d;
+  --k-muted: #5b6b8c;
+  --k-border: #d8e4f5;
+  --k-danger: #d93026;
+  --k-success: #16a34a;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body, #app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body {
+  font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+  background: var(--k-bg);
+  color: var(--k-text);
+  font-size: clamp(16px, 1.35vw, 26px);
+  user-select: none;
+}
+button { font-family: inherit; cursor: pointer; }
+.k-btn {
+  border: none; border-radius: 16px; padding: 0 40px;
+  min-height: clamp(64px, 7vh, 96px); line-height: 1.2;
+  font-size: clamp(22px, 2vw, 36px); font-weight: 700; letter-spacing: 2px;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.k-btn:active { transform: scale(.985); }
+.k-btn-primary { background: var(--k-primary); color: #fff; box-shadow: 0 8px 22px rgba(22,104,220,.28); }
+.k-btn-ghost { background: #e9f2ff; color: var(--k-primary-dark); }
+.k-btn-danger { background: var(--k-danger); color: #fff; }
+.k-btn:disabled { opacity: .55; cursor: not-allowed; }
+.k-card { background: var(--k-card); border-radius: 24px; box-shadow: 0 12px 40px rgba(20,60,130,.10); }
+.k-muted { color: var(--k-muted); }
+.k-danger { color: var(--k-danger); }
+.k-success { color: var(--k-success); }

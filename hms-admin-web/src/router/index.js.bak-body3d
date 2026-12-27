@@ -1,0 +1,74 @@
+/** 路由：菜单按权限动态过滤，无权限路由不注册（不是置灰）。V2.0 新增九项优化页面。 */
+import { createRouter, createWebHistory } from 'vue-router'
+import { useUserStore } from '@/store/user'
+
+const routes = [
+  { path: '/login', name: 'Login', component: () => import('@/views/Login.vue'), meta: { public: true } },
+  {
+    path: '/',
+    component: () => import('@/layout/MainLayout.vue'),
+    redirect: '/dashboard',
+    children: [
+      { path: 'dashboard', name: 'Dashboard', component: () => import('@/views/Dashboard.vue'), meta: { title: '控制台', perms: ['exam:register:list'] } },
+      // 登记与在检（「到检登记」与「现场登记」已合并为唯一的「现场登记」）
+      { path: 'register', name: 'Register', component: () => import('@/views/register/RegisterList.vue'), meta: { title: '体检登记', perms: ['exam:register:list'] } },
+      // 旧入口永久重定向，兼容历史书签与外部链接；不再注册独立的到检登记页面
+      { path: 'checkin', redirect: '/onsite-register' },
+      { path: 'onsite-register', name: 'OnsiteRegister', component: () => import('@/views/register/OnsiteRegister.vue'), meta: { title: '现场登记', perms: ['exam:register:list'] } },
+      // 个人登记（接待管理 → 个人登记）：按《现场登记提示词》重建的个人散客登记页
+      { path: 'personal-register', name: 'PersonalRegister', component: () => import('@/views/register/PersonalRegister.vue'), meta: { title: '个人登记', perms: ['exam:register:list'] } },
+      { path: 'inspect', name: 'Inspect', component: () => import('@/views/register/Inspect.vue'), meta: { title: '在检管理', perms: ['exam:register:list'] } },
+      // V3 新增：科室结果录入（刷体检号 + 科室下拉过滤）
+      { path: 'dept-result', name: 'DeptResult', component: () => import('@/views/register/DeptResult.vue'), meta: { title: '科室录结果', perms: ['exam:register:list'] } },
+      // V2.0 新增：登记结算与折扣审批
+      { path: 'settlement', name: 'Settlement', component: () => import('@/views/register/Settlement.vue'), meta: { title: '登记结算', perms: ['exam:register:list'] } },
+      // 总检链路
+      { path: 'pre-chief', name: 'PreChief', component: () => import('@/views/chief/PreChief.vue'), meta: { title: '预总检', perms: ['exam:chief:pre'] } },
+      { path: 'chief', name: 'Chief', component: () => import('@/views/chief/Chief.vue'), meta: { title: '总检', perms: ['exam:chief'] } },
+      { path: 'audit', name: 'Audit', component: () => import('@/views/chief/Audit.vue'), meta: { title: '总审', perms: ['exam:chief:audit'] } },
+      // 报告
+      { path: 'report', name: 'Report', component: () => import('@/views/report/ReportList.vue'), meta: { title: '报告管理', perms: ['report:export'] } },
+      { path: 'report/preview/:id', name: 'ReportPreview', component: () => import('@/views/report/ReportPreview.vue'), meta: { title: '报告预览', perms: ['report:export'] } },
+      // 阳性告警与随访
+      { path: 'positive', name: 'Positive', component: () => import('@/views/positive/PositiveAlert.vue'), meta: { title: '阳性告警', perms: ['exam:result'] } },
+      { path: 'followup', name: 'Followup', component: () => import('@/views/followup/FollowupTask.vue'), meta: { title: '随访工单', perms: ['fu:task:assign'] } },
+      // 知识库结论
+      { path: 'kb', name: 'KnowledgeBase', component: () => import('@/views/kb/KnowledgeBase.vue'), meta: { title: '我的结论', perms: ['kb:conclusion'] } },
+      { path: 'kb/audit', name: 'KbAudit', component: () => import('@/views/kb/KbAudit.vue'), meta: { title: '结论审核', perms: ['kb:conclusion:audit'] } },
+      // V2.0 新增：知识库维护二级三页
+      { path: 'kb/exam-items', name: 'KbExamItems', component: () => import('@/views/kb/ExamItems.vue'), meta: { title: '体检项目', perms: ['kb:conclusion'] } },
+      { path: 'kb/combo-items', name: 'KbComboItems', component: () => import('@/views/kb/ComboItems.vue'), meta: { title: '组合项目', perms: ['kb:conclusion'] } },
+      { path: 'kb/packages', name: 'KbPackages', component: () => import('@/views/kb/PackageMaintain.vue'), meta: { title: '套餐维护', perms: ['kb:conclusion'] } },
+      // V3 新增：体检科室（图一「编辑科室」弹窗）
+      { path: 'kb/exam-department', name: 'ExamDepartment', component: () => import('@/views/kb/ExamDepartment.vue'), meta: { title: '体检科室', perms: ['kb:conclusion'] } },
+      // 基础数据清单（四份 xlsx 导入数据库）
+      { path: 'kb/department', name: 'Department', component: () => import('@/views/kb/Department.vue'), meta: { title: '科室管理', perms: ['kb:conclusion'] } },
+      { path: 'kb/diagnosis', name: 'Diagnosis', component: () => import('@/views/kb/Diagnosis.vue'), meta: { title: '诊断管理', perms: ['kb:conclusion'] } },
+      // 团体客户与统计、系统设置
+      { path: 'enterprise', name: 'Enterprise', component: () => import('@/views/enterprise/Enterprise.vue'), meta: { title: '团体客户', perms: ['ent:employee:export'] } },
+      { path: 'group-contract', name: 'GroupContract', component: () => import('@/views/enterprise/GroupContract.vue'), meta: { title: '团体合同', perms: ['ent:employee:export'] } },
+      { path: 'stats', name: 'Stats', component: () => import('@/views/stats/Stats.vue'), meta: { title: '统计报表', perms: ['report:export'] } },
+      { path: 'system', name: 'System', component: () => import('@/views/system/System.vue'), meta: { title: '系统参数', perms: ['sys:config'] } },
+      { path: 'system/exam-type', name: 'ExamType', component: () => import('@/views/system/ExamType.vue'), meta: { title: '体检类型', perms: ['sys:config'] } },
+      { path: 'system/oper-log', name: 'OperLog', component: () => import('@/views/system/OperLog.vue'), meta: { title: '操作日志', perms: ['sys:config'] } },
+      // V3 新增：导检单 / 条码单拖拽设计
+      { path: 'system/slip-design', name: 'SlipDesign', component: () => import('@/views/system/SlipDesign.vue'), meta: { title: '单据设计', perms: ['sys:config'] } },
+      { path: 'system/message', name: 'Message', component: () => import('@/views/system/Message.vue'), meta: { title: '消息管理', perms: ['sys:config:message'] } },
+      { path: 'system/kiosk', name: 'KioskConfig', component: () => import('@/views/system/KioskConfig.vue'), meta: { title: '自助机配置', perms: ['sys:config'] } }
+    ]
+  },
+  { path: '/:pathMatch(.*)*', redirect: '/' }
+]
+
+const router = createRouter({ history: createWebHistory(), routes })
+
+router.beforeEach((to, from, next) => {
+  const store = useUserStore()
+  if (to.meta.public) return next()
+  if (!store.logged) return next({ path: '/login', query: { redirect: to.fullPath } })
+  const need = to.meta.perms || []
+  if (need.length && !need.some((p) => store.hasPerm(p))) return next({ path: '/dashboard' })
+  next()
+})
+
+export default router

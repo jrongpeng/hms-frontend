@@ -1,0 +1,2936 @@
+{
+  "version": "1.1.0",
+  "updatedAt": "2026-12-13",
+  "schema": "body3d/part-map@1",
+  "license": {
+    "modelSource": "程序化生成（Three.js 几何体拼装，无第三方模型文件）",
+    "modelLicense": "自建几何体，版权归交付方；Three.js 运行时 MIT License",
+    "threeVersion": "r149",
+    "dataLicense": "诊断建议为示例数据，正式数据以后端 /admin/body3d 接口为准"
+  },
+  "systems": [
+    {
+      "code": "SURFACE",
+      "name": "体表区域",
+      "color": "#9aa7b8"
+    },
+    {
+      "code": "NEURO",
+      "name": "神经系统",
+      "color": "#7c6cf0"
+    },
+    {
+      "code": "SENSORY",
+      "name": "感觉器官",
+      "color": "#f2a03d"
+    },
+    {
+      "code": "RESP",
+      "name": "呼吸系统",
+      "color": "#39b3a7"
+    },
+    {
+      "code": "CIRC",
+      "name": "心血管系统",
+      "color": "#e0525f"
+    },
+    {
+      "code": "DIGEST",
+      "name": "消化系统",
+      "color": "#d0873a"
+    },
+    {
+      "code": "URINARY",
+      "name": "泌尿系统",
+      "color": "#3f8ae0"
+    },
+    {
+      "code": "ENDO",
+      "name": "内分泌系统",
+      "color": "#b264c8"
+    },
+    {
+      "code": "IMMUNE",
+      "name": "免疫系统",
+      "color": "#5aa469"
+    },
+    {
+      "code": "SKELETAL",
+      "name": "骨骼系统",
+      "color": "#b9c2cc"
+    },
+    {
+      "code": "MUSCLE",
+      "name": "肌肉系统",
+      "color": "#c2665a"
+    },
+    {
+      "code": "REPRO",
+      "name": "生殖系统",
+      "color": "#e07a9a"
+    }
+  ],
+  "parts": [
+    {
+      "id": "head_surface",
+      "name": "头部",
+      "nameEn": "Head",
+      "code": "T01",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "颅面部区域，含眉弓、眼眶、颞部、颌部。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0,
+            1.6,
+            0
+          ],
+          "s": [
+            0.112,
+            0.132,
+            0.122
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "neck_surface",
+      "name": "颈部",
+      "nameEn": "Neck",
+      "code": "T02",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "颈部前区、颈侧区与项部，甲状腺及颈动脉走行区。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0,
+            1.5,
+            0
+          ],
+          "b": [
+            0,
+            1.36,
+            0
+          ],
+          "r": 0.055,
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "chest_surface",
+      "name": "胸部",
+      "nameEn": "Chest",
+      "code": "T03",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "胸廓前区，含锁骨、胸骨、胸大肌覆盖区。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0,
+            1.28,
+            0
+          ],
+          "s": [
+            0.165,
+            0.135,
+            0.102
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "abdomen_surface",
+      "name": "腹部",
+      "nameEn": "Abdomen",
+      "code": "T04",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "腹前区，肝、胆、胰、胃、肠投影区。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0,
+            1.055,
+            0
+          ],
+          "s": [
+            0.145,
+            0.112,
+            0.094
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "back_surface",
+      "name": "背部",
+      "nameEn": "Back",
+      "code": "T05",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "脊柱两侧、肩胛区与腰背部。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0,
+            1.16,
+            -0.02
+          ],
+          "s": [
+            0.163,
+            0.2,
+            0.096
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "waist_surface",
+      "name": "腰部",
+      "nameEn": "Waist",
+      "code": "T06",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "腰腹部，含肾区与输尿管走行。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0,
+            0.95,
+            0
+          ],
+          "s": [
+            0.14,
+            0.092,
+            0.092
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "pelvis_surface",
+      "name": "骨盆区",
+      "nameEn": "Pelvis",
+      "code": "T07",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "髂骨、耻骨联合与膀胱投影区。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0,
+            0.87,
+            0
+          ],
+          "s": [
+            0.148,
+            0.09,
+            0.096
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "upper_arm_surface",
+      "name": "上臂",
+      "nameEn": "Upper arm",
+      "code": "T08",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "肩关节以下至肘窝区域。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0.19,
+            1.365,
+            0
+          ],
+          "b": [
+            0.235,
+            1.1,
+            0.012
+          ],
+          "r": 0.038,
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        },
+        {
+          "t": "capsule",
+          "a": [
+            -0.19,
+            1.365,
+            0
+          ],
+          "b": [
+            -0.235,
+            1.1,
+            0.012
+          ],
+          "r": 0.038,
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "forearm_surface",
+      "name": "前臂",
+      "nameEn": "Forearm",
+      "code": "T09",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "肘部至腕部，含桡尺骨与腕管区。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0.238,
+            1.085,
+            0.012
+          ],
+          "b": [
+            0.268,
+            0.865,
+            0.024
+          ],
+          "r": 0.031,
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        },
+        {
+          "t": "capsule",
+          "a": [
+            -0.238,
+            1.085,
+            0.012
+          ],
+          "b": [
+            -0.268,
+            0.865,
+            0.024
+          ],
+          "r": 0.031,
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "hand_surface",
+      "name": "手部",
+      "nameEn": "Hand",
+      "code": "T10",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "腕关节以远，含掌指关节。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.272,
+            0.825,
+            0.026
+          ],
+          "s": [
+            0.032,
+            0.055,
+            0.019
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.272,
+            0.825,
+            0.026
+          ],
+          "s": [
+            0.032,
+            0.055,
+            0.019
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "thigh_surface",
+      "name": "大腿",
+      "nameEn": "Thigh",
+      "code": "T11",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "髋关节以下至膝关节区域。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0.088,
+            0.855,
+            0
+          ],
+          "b": [
+            0.085,
+            0.475,
+            0.006
+          ],
+          "r": 0.055,
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        },
+        {
+          "t": "capsule",
+          "a": [
+            -0.088,
+            0.855,
+            0
+          ],
+          "b": [
+            -0.085,
+            0.475,
+            0.006
+          ],
+          "r": 0.055,
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "lower_leg_surface",
+      "name": "小腿",
+      "nameEn": "Lower leg",
+      "code": "T12",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "膝关节以下至踝关节区域。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0.085,
+            0.455,
+            0.004
+          ],
+          "b": [
+            0.082,
+            0.095,
+            0.01
+          ],
+          "r": 0.042,
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        },
+        {
+          "t": "capsule",
+          "a": [
+            -0.085,
+            0.455,
+            0.004
+          ],
+          "b": [
+            -0.082,
+            0.095,
+            0.01
+          ],
+          "r": 0.042,
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "foot_surface",
+      "name": "足部",
+      "nameEn": "Foot",
+      "code": "T13",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "踝关节以下，含足弓与足底。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.085,
+            0.042,
+            0.052
+          ],
+          "s": [
+            0.036,
+            0.028,
+            0.076
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.085,
+            0.042,
+            0.052
+          ],
+          "s": [
+            0.036,
+            0.028,
+            0.076
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "brain",
+      "name": "脑",
+      "nameEn": "Brain",
+      "code": "N01",
+      "system": "NEURO",
+      "category": "organ",
+      "layer": "organ",
+      "description": "含大脑、小脑与脑干，负责人体感觉、运动与意识活动。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0,
+            1.615,
+            0.004
+          ],
+          "s": [
+            0.075,
+            0.062,
+            0.086
+          ],
+          "c": "#e8a0a6"
+        }
+      ]
+    },
+    {
+      "id": "pituitary",
+      "name": "垂体",
+      "nameEn": "Pituitary",
+      "code": "N02",
+      "system": "ENDO",
+      "category": "organ",
+      "layer": "organ",
+      "description": "内分泌腺体，调节甲状腺、肾上腺与性腺功能。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0,
+            1.636,
+            0.018
+          ],
+          "r": 0.013,
+          "c": "#c79ad6"
+        }
+      ]
+    },
+    {
+      "id": "eye",
+      "name": "眼",
+      "nameEn": "Eyes",
+      "code": "S01",
+      "system": "SENSORY",
+      "category": "organ",
+      "layer": "organ",
+      "description": "双眼及眼眶结构，影响视力与眼底指标判读。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.04,
+            1.617,
+            0.092
+          ],
+          "r": 0.024,
+          "c": "#f4f7fa"
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.04,
+            1.617,
+            0.092
+          ],
+          "r": 0.024,
+          "c": "#f4f7fa"
+        }
+      ]
+    },
+    {
+      "id": "ear",
+      "name": "耳",
+      "nameEn": "Ears",
+      "code": "S02",
+      "system": "SENSORY",
+      "category": "organ",
+      "layer": "organ",
+      "description": "双侧外耳与耳道，听力与耳鸣相关。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.106,
+            1.598,
+            0.002
+          ],
+          "s": [
+            0.018,
+            0.034,
+            0.026
+          ],
+          "c": "#f0c9a6"
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.106,
+            1.598,
+            0.002
+          ],
+          "s": [
+            0.018,
+            0.034,
+            0.026
+          ],
+          "c": "#f0c9a6"
+        }
+      ]
+    },
+    {
+      "id": "thyroid",
+      "name": "甲状腺",
+      "nameEn": "Thyroid",
+      "code": "E01",
+      "system": "ENDO",
+      "category": "organ",
+      "layer": "organ",
+      "description": "位于颈前部，关联甲功五项、甲状腺超声与结节随访。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0,
+            1.402,
+            0.026
+          ],
+          "s": [
+            0.032,
+            0.024,
+            0.026
+          ],
+          "c": "#c05fb8"
+        }
+      ]
+    },
+    {
+      "id": "tonsil",
+      "name": "扁桃体",
+      "nameEn": "Tonsils",
+      "code": "I01",
+      "system": "IMMUNE",
+      "category": "organ",
+      "layer": "organ",
+      "description": "咽部淋巴组织，关联反复咽痛与扁桃体炎。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.018,
+            1.428,
+            0.032
+          ],
+          "r": 0.015,
+          "c": "#7fbf8c"
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.018,
+            1.428,
+            0.032
+          ],
+          "r": 0.015,
+          "c": "#7fbf8c"
+        }
+      ]
+    },
+    {
+      "id": "trachea",
+      "name": "气管",
+      "nameEn": "Trachea",
+      "code": "R01",
+      "system": "RESP",
+      "category": "organ",
+      "layer": "organ",
+      "description": "颈部至胸腔的通气管道，关联咳嗽、慢阻肺随访。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0,
+            1.372,
+            0.02
+          ],
+          "b": [
+            0,
+            1.192,
+            0.014
+          ],
+          "r": 0.021,
+          "c": "#79c9c0"
+        }
+      ]
+    },
+    {
+      "id": "bronchus",
+      "name": "支气管",
+      "nameEn": "Bronchi",
+      "code": "R02",
+      "system": "RESP",
+      "category": "organ",
+      "layer": "organ",
+      "description": "左右主支气管，关联支气管扩张、咳痰。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0,
+            1.19,
+            0.014
+          ],
+          "b": [
+            0.072,
+            1.128,
+            0.004
+          ],
+          "r": 0.014,
+          "c": "#79c9c0"
+        },
+        {
+          "t": "capsule",
+          "a": [
+            0,
+            1.19,
+            0.014
+          ],
+          "b": [
+            -0.072,
+            1.128,
+            0.004
+          ],
+          "r": 0.014,
+          "c": "#79c9c0"
+        }
+      ]
+    },
+    {
+      "id": "lung_l",
+      "name": "左肺",
+      "nameEn": "Left lung",
+      "code": "R03",
+      "system": "RESP",
+      "category": "organ",
+      "layer": "organ",
+      "description": "两叶三段，关联胸部 CT、肺功能与低剂量筛查。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.078,
+            1.252,
+            0.002
+          ],
+          "s": [
+            0.072,
+            0.126,
+            0.056
+          ],
+          "c": "#8fd6cc"
+        }
+      ]
+    },
+    {
+      "id": "lung_r",
+      "name": "右肺",
+      "nameEn": "Right lung",
+      "code": "R04",
+      "system": "RESP",
+      "category": "organ",
+      "layer": "organ",
+      "description": "三叶，关联肺结节、支气管炎与肺功能异常。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            -0.078,
+            1.252,
+            0.002
+          ],
+          "s": [
+            0.072,
+            0.126,
+            0.056
+          ],
+          "c": "#8fd6cc"
+        }
+      ]
+    },
+    {
+      "id": "heart",
+      "name": "心脏",
+      "nameEn": "Heart",
+      "code": "C01",
+      "system": "CIRC",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联心电图、心脏超声、冠脉 CTA 与 BNP/NT-proBNP。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.034,
+            1.19,
+            0.026
+          ],
+          "s": [
+            0.054,
+            0.068,
+            0.048
+          ],
+          "c": "#e0525f",
+          "rot": [
+            0,
+            0,
+            0.28
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aorta",
+      "name": "主动脉",
+      "nameEn": "Aorta",
+      "code": "C02",
+      "system": "CIRC",
+      "category": "vessel",
+      "layer": "organ",
+      "description": "升主动脉、弓与降主动脉，关联血压、动脉硬化检测。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0.006,
+            1.352,
+            0.004
+          ],
+          "b": [
+            0,
+            1.3,
+            -0.03
+          ],
+          "r": 0.014,
+          "c": "#d4485a"
+        },
+        {
+          "t": "capsule",
+          "a": [
+            0,
+            1.3,
+            -0.03
+          ],
+          "b": [
+            0,
+            0.98,
+            -0.04
+          ],
+          "r": 0.014,
+          "c": "#d4485a"
+        }
+      ]
+    },
+    {
+      "id": "esophagus",
+      "name": "食管",
+      "nameEn": "Esophagus",
+      "code": "G01",
+      "system": "DIGEST",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联胃食管反流、吞咽不适与食管黏膜判读。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0,
+            1.386,
+            0.02
+          ],
+          "b": [
+            0,
+            1.118,
+            0.014
+          ],
+          "r": 0.011,
+          "c": "#e0a173"
+        }
+      ]
+    },
+    {
+      "id": "liver",
+      "name": "肝脏",
+      "nameEn": "Liver",
+      "code": "G02",
+      "system": "DIGEST",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联肝功能、肝胆超声与肝癌风险分层。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            -0.062,
+            1.098,
+            0.01
+          ],
+          "s": [
+            0.086,
+            0.056,
+            0.062
+          ],
+          "c": "#a8583f"
+        }
+      ]
+    },
+    {
+      "id": "gallbladder",
+      "name": "胆囊",
+      "nameEn": "Gallbladder",
+      "code": "G03",
+      "system": "DIGEST",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联胆囊结石、胆囊壁毛糙与脂肪肝同查。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            -0.052,
+            1.042,
+            0.046
+          ],
+          "r": 0.022,
+          "c": "#8fae4a"
+        }
+      ]
+    },
+    {
+      "id": "stomach",
+      "name": "胃",
+      "nameEn": "Stomach",
+      "code": "G04",
+      "system": "DIGEST",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联幽门螺杆菌、胃镜与胃部超声。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.052,
+            1.062,
+            0.016
+          ],
+          "s": [
+            0.056,
+            0.05,
+            0.043
+          ],
+          "c": "#dd8f6d"
+        }
+      ]
+    },
+    {
+      "id": "spleen",
+      "name": "脾脏",
+      "nameEn": "Spleen",
+      "code": "I02",
+      "system": "IMMUNE",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联血常规、脾大与免疫功能评估。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.09,
+            1.086,
+            -0.006
+          ],
+          "s": [
+            0.03,
+            0.04,
+            0.028
+          ],
+          "c": "#7a4a52"
+        }
+      ]
+    },
+    {
+      "id": "pancreas",
+      "name": "胰腺",
+      "nameEn": "Pancreas",
+      "code": "G05",
+      "system": "DIGEST",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联血糖、糖化血红蛋白与胰腺超声。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            -0.042,
+            1.016,
+            0.012
+          ],
+          "b": [
+            0.056,
+            1.03,
+            0.01
+          ],
+          "r": 0.017,
+          "c": "#d9b04a"
+        }
+      ]
+    },
+    {
+      "id": "small_intestine",
+      "name": "小肠",
+      "nameEn": "Small intestine",
+      "code": "G06",
+      "system": "DIGEST",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联肠镜、便隐血与营养素吸收评估。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0,
+            0.988,
+            0.004
+          ],
+          "s": [
+            0.07,
+            0.056,
+            0.043
+          ],
+          "c": "#e3b57e"
+        }
+      ]
+    },
+    {
+      "id": "large_intestine",
+      "name": "大肠",
+      "nameEn": "Colon",
+      "code": "G07",
+      "system": "DIGEST",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联肠镜、便血与排便习惯改变。",
+      "geometry": [
+        {
+          "t": "box",
+          "p": [
+            -0.074,
+            0.996,
+            0.004
+          ],
+          "s": [
+            0.019,
+            0.056,
+            0.036
+          ],
+          "c": "#d69a62"
+        },
+        {
+          "t": "box",
+          "p": [
+            0.078,
+            0.996,
+            0.004
+          ],
+          "s": [
+            0.019,
+            0.056,
+            0.036
+          ],
+          "c": "#d69a62"
+        },
+        {
+          "t": "box",
+          "p": [
+            0,
+            1.04,
+            0.004
+          ],
+          "s": [
+            0.078,
+            0.017,
+            0.033
+          ],
+          "c": "#d69a62"
+        },
+        {
+          "t": "box",
+          "p": [
+            0.018,
+            0.944,
+            0.008
+          ],
+          "s": [
+            0.026,
+            0.036,
+            0.03
+          ],
+          "c": "#d69a62"
+        }
+      ]
+    },
+    {
+      "id": "rectum",
+      "name": "直肠",
+      "nameEn": "Rectum",
+      "code": "G08",
+      "system": "DIGEST",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联便血、肛肠疾病与直肠指检。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0,
+            0.902,
+            0.006
+          ],
+          "b": [
+            0,
+            0.856,
+            0.006
+          ],
+          "r": 0.026,
+          "c": "#c9854f"
+        }
+      ]
+    },
+    {
+      "id": "kidney_l",
+      "name": "左肾",
+      "nameEn": "Left kidney",
+      "code": "U01",
+      "system": "URINARY",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联肾功能、尿常规与肾脏超声（空腹饮水憋尿）。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.074,
+            1.052,
+            -0.026
+          ],
+          "s": [
+            0.027,
+            0.043,
+            0.028
+          ],
+          "c": "#8a5a3a"
+        }
+      ]
+    },
+    {
+      "id": "kidney_r",
+      "name": "右肾",
+      "nameEn": "Right kidney",
+      "code": "U02",
+      "system": "URINARY",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联肾功能、尿常规与肾脏超声（空腹饮水憋尿）。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            -0.074,
+            1.052,
+            -0.026
+          ],
+          "s": [
+            0.027,
+            0.043,
+            0.028
+          ],
+          "c": "#8a5a3a"
+        }
+      ]
+    },
+    {
+      "id": "ureter",
+      "name": "输尿管",
+      "nameEn": "Ureters",
+      "code": "U03",
+      "system": "URINARY",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联输尿管结石、肾绞痛与积水。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0.072,
+            1.018,
+            -0.02
+          ],
+          "b": [
+            0.048,
+            0.876,
+            0.006
+          ],
+          "r": 0.007,
+          "c": "#c58a52"
+        },
+        {
+          "t": "capsule",
+          "a": [
+            -0.072,
+            1.018,
+            -0.02
+          ],
+          "b": [
+            -0.048,
+            0.876,
+            0.006
+          ],
+          "r": 0.007,
+          "c": "#c58a52"
+        }
+      ]
+    },
+    {
+      "id": "bladder",
+      "name": "膀胱",
+      "nameEn": "Bladder",
+      "code": "U04",
+      "system": "URINARY",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联尿频、尿急与前列腺增生排查。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0,
+            0.856,
+            0.012
+          ],
+          "s": [
+            0.035,
+            0.03,
+            0.03
+          ],
+          "c": "#e0c46a"
+        }
+      ]
+    },
+    {
+      "id": "prostate",
+      "name": "前列腺",
+      "nameEn": "Prostate",
+      "code": "U05",
+      "system": "URINARY",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联 PSA、前列腺超声与残余尿。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0,
+            0.812,
+            0.01
+          ],
+          "r": 0.026,
+          "c": "#d58a94"
+        }
+      ]
+    },
+    {
+      "id": "adrenal",
+      "name": "肾上腺",
+      "nameEn": "Adrenal glands",
+      "code": "E02",
+      "system": "ENDO",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联皮质醇、醛固酮与血压波动。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.05,
+            1.1,
+            -0.016
+          ],
+          "r": 0.017,
+          "c": "#b264c8"
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.05,
+            1.1,
+            -0.016
+          ],
+          "r": 0.017,
+          "c": "#b264c8"
+        }
+      ]
+    },
+    {
+      "id": "spine",
+      "name": "脊柱",
+      "nameEn": "Spine",
+      "code": "B01",
+      "system": "SKELETAL",
+      "category": "bone",
+      "layer": "organ",
+      "description": "关联骨密度、椎体压缩性骨折与腰椎间盘评估。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0,
+            0.845,
+            -0.056
+          ],
+          "b": [
+            0,
+            1.452,
+            -0.05
+          ],
+          "r": 0.03,
+          "c": "#dfe4ea"
+        }
+      ]
+    },
+    {
+      "id": "ribcage",
+      "name": "肋骨胸廓",
+      "nameEn": "Rib cage",
+      "code": "B02",
+      "system": "SKELETAL",
+      "category": "bone",
+      "layer": "organ",
+      "description": "关联胸廓形态、肺部保护与骨密度。",
+      "geometry": [
+        {
+          "t": "torus",
+          "p": [
+            0,
+            1.352,
+            -0.004
+          ],
+          "R": 0.098,
+          "tube": 0.011,
+          "arc": 3.9,
+          "rot": [
+            -1.5708,
+            0,
+            0
+          ],
+          "s": [
+            1,
+            1,
+            0.66
+          ],
+          "c": "#e6ebf0"
+        },
+        {
+          "t": "torus",
+          "p": [
+            0,
+            1.3,
+            -0.004
+          ],
+          "R": 0.112,
+          "tube": 0.011,
+          "arc": 3.9,
+          "rot": [
+            -1.5708,
+            0,
+            0
+          ],
+          "s": [
+            1,
+            1,
+            0.66
+          ],
+          "c": "#e6ebf0"
+        },
+        {
+          "t": "torus",
+          "p": [
+            0,
+            1.246,
+            -0.004
+          ],
+          "R": 0.122,
+          "tube": 0.011,
+          "arc": 3.9,
+          "rot": [
+            -1.5708,
+            0,
+            0
+          ],
+          "s": [
+            1,
+            1,
+            0.66
+          ],
+          "c": "#e6ebf0"
+        },
+        {
+          "t": "torus",
+          "p": [
+            0,
+            1.192,
+            -0.004
+          ],
+          "R": 0.128,
+          "tube": 0.011,
+          "arc": 3.9,
+          "rot": [
+            -1.5708,
+            0,
+            0
+          ],
+          "s": [
+            1,
+            1,
+            0.66
+          ],
+          "c": "#e6ebf0"
+        },
+        {
+          "t": "torus",
+          "p": [
+            0,
+            1.138,
+            -0.004
+          ],
+          "R": 0.126,
+          "tube": 0.011,
+          "arc": 3.9,
+          "rot": [
+            -1.5708,
+            0,
+            0
+          ],
+          "s": [
+            1,
+            1,
+            0.66
+          ],
+          "c": "#e6ebf0"
+        }
+      ]
+    },
+    {
+      "id": "skull",
+      "name": "颅骨",
+      "nameEn": "Skull",
+      "code": "B03",
+      "system": "SKELETAL",
+      "category": "bone",
+      "layer": "organ",
+      "description": "关联骨密度、头颅 CT 与脑部影像判读参考。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0,
+            1.6,
+            0.002
+          ],
+          "s": [
+            0.1,
+            0.116,
+            0.11
+          ],
+          "c": "#eef2f6"
+        }
+      ]
+    },
+    {
+      "id": "humerus",
+      "name": "肱骨",
+      "nameEn": "Humerus",
+      "code": "B04",
+      "system": "SKELETAL",
+      "category": "bone",
+      "layer": "organ",
+      "description": "关联骨密度与外伤骨折风险。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0.184,
+            1.378,
+            0
+          ],
+          "b": [
+            0.234,
+            1.102,
+            0.012
+          ],
+          "r": 0.024,
+          "c": "#eef2f6"
+        },
+        {
+          "t": "capsule",
+          "a": [
+            -0.184,
+            1.378,
+            0
+          ],
+          "b": [
+            -0.234,
+            1.102,
+            0.012
+          ],
+          "r": 0.024,
+          "c": "#eef2f6"
+        }
+      ]
+    },
+    {
+      "id": "forearm_bone",
+      "name": "桡尺骨",
+      "nameEn": "Radius & ulna",
+      "code": "B05",
+      "system": "SKELETAL",
+      "category": "bone",
+      "layer": "organ",
+      "description": "关联腕关节骨密度与桡骨远端骨松质评估。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0.236,
+            1.092,
+            0.01
+          ],
+          "b": [
+            0.266,
+            0.858,
+            0.022
+          ],
+          "r": 0.019,
+          "c": "#eef2f6"
+        },
+        {
+          "t": "capsule",
+          "a": [
+            -0.236,
+            1.092,
+            0.01
+          ],
+          "b": [
+            -0.266,
+            0.858,
+            0.022
+          ],
+          "r": 0.019,
+          "c": "#eef2f6"
+        }
+      ]
+    },
+    {
+      "id": "femur",
+      "name": "股骨",
+      "nameEn": "Femur",
+      "code": "B06",
+      "system": "SKELETAL",
+      "category": "bone",
+      "layer": "organ",
+      "description": "关联骨密度 T 值与髋部骨折风险评估。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0.086,
+            0.848,
+            0
+          ],
+          "b": [
+            0.084,
+            0.472,
+            0.006
+          ],
+          "r": 0.031,
+          "c": "#eef2f6"
+        },
+        {
+          "t": "capsule",
+          "a": [
+            -0.086,
+            0.848,
+            0
+          ],
+          "b": [
+            -0.084,
+            0.472,
+            0.006
+          ],
+          "r": 0.031,
+          "c": "#eef2f6"
+        }
+      ]
+    },
+    {
+      "id": "tibia",
+      "name": "胫骨腓骨",
+      "nameEn": "Tibia & fibula",
+      "code": "B07",
+      "system": "SKELETAL",
+      "category": "bone",
+      "layer": "organ",
+      "description": "关联骨密度小腿部位测量与运动损伤评估。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0.084,
+            0.456,
+            0.002
+          ],
+          "b": [
+            0.082,
+            0.092,
+            0.01
+          ],
+          "r": 0.024,
+          "c": "#eef2f6"
+        },
+        {
+          "t": "capsule",
+          "a": [
+            -0.084,
+            0.456,
+            0.002
+          ],
+          "b": [
+            -0.082,
+            0.092,
+            0.01
+          ],
+          "r": 0.024,
+          "c": "#eef2f6"
+        }
+      ]
+    },
+    {
+      "id": "deltoid",
+      "name": "三角肌",
+      "nameEn": "Deltoid",
+      "code": "M01",
+      "system": "MUSCLE",
+      "category": "muscle",
+      "layer": "organ",
+      "description": "关联肩周炎、颈椎病与肌力评估。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.188,
+            1.358,
+            0
+          ],
+          "s": [
+            0.052,
+            0.05,
+            0.048
+          ],
+          "c": "#c2665a"
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.188,
+            1.358,
+            0
+          ],
+          "s": [
+            0.052,
+            0.05,
+            0.048
+          ],
+          "c": "#c2665a"
+        }
+      ]
+    },
+    {
+      "id": "quadriceps",
+      "name": "股四头肌",
+      "nameEn": "Quadriceps",
+      "code": "M02",
+      "system": "MUSCLE",
+      "category": "muscle",
+      "layer": "organ",
+      "description": "关联肌力、跌倒风险与膝关节功能。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.086,
+            0.7,
+            0.006
+          ],
+          "s": [
+            0.05,
+            0.092,
+            0.05
+          ],
+          "c": "#c2665a"
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.086,
+            0.7,
+            0.006
+          ],
+          "s": [
+            0.05,
+            0.092,
+            0.05
+          ],
+          "c": "#c2665a"
+        }
+      ]
+    },
+    {
+      "id": "gastrocnemius",
+      "name": "腓肠肌",
+      "nameEn": "Gastrocnemius",
+      "code": "M03",
+      "system": "MUSCLE",
+      "category": "muscle",
+      "layer": "organ",
+      "description": "关联跟腱、抽筋与下肢静脉功能评估。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.086,
+            0.28,
+            0.006
+          ],
+          "s": [
+            0.042,
+            0.078,
+            0.045
+          ],
+          "c": "#c2665a"
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.086,
+            0.28,
+            0.006
+          ],
+          "s": [
+            0.042,
+            0.078,
+            0.045
+          ],
+          "c": "#c2665a"
+        }
+      ]
+    },
+    {
+      "id": "breast",
+      "name": "乳腺",
+      "nameEn": "Breasts",
+      "code": "P01",
+      "system": "REPRO",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联乳腺超声、钼靶与乳腺增生评估。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.058,
+            1.238,
+            0.07
+          ],
+          "s": [
+            0.048,
+            0.048,
+            0.03
+          ],
+          "c": "#e07a9a"
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.058,
+            1.238,
+            0.07
+          ],
+          "s": [
+            0.048,
+            0.048,
+            0.03
+          ],
+          "c": "#e07a9a"
+        }
+      ]
+    },
+    {
+      "id": "uterus",
+      "name": "子宫",
+      "nameEn": "Uterus",
+      "code": "P02",
+      "system": "REPRO",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联妇科超声、宫颈筛查与月经异常评估。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0,
+            0.926,
+            0.02
+          ],
+          "s": [
+            0.038,
+            0.044,
+            0.03
+          ],
+          "c": "#e58fa8"
+        }
+      ]
+    },
+    {
+      "id": "ovary",
+      "name": "卵巢",
+      "nameEn": "Ovaries",
+      "code": "P03",
+      "system": "REPRO",
+      "category": "organ",
+      "layer": "organ",
+      "description": "关联妇科超声、内分泌与卵巢囊肿随访。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.048,
+            0.944,
+            0.018
+          ],
+          "r": 0.016,
+          "c": "#d96e8c"
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.048,
+            0.944,
+            0.018
+          ],
+          "r": 0.016,
+          "c": "#d96e8c"
+        }
+      ]
+    },
+    {
+      "id": "blood_vessel",
+      "name": "体循环血管",
+      "nameEn": "Systemic vessels",
+      "code": "C03",
+      "system": "CIRC",
+      "category": "vessel",
+      "layer": "organ",
+      "description": "四肢主干血管，关联血压、动脉硬化与静脉功能评估。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0.186,
+            1.372,
+            0.004
+          ],
+          "b": [
+            0.232,
+            1.106,
+            0.014
+          ],
+          "r": 0.008,
+          "c": "#d4485a"
+        },
+        {
+          "t": "capsule",
+          "a": [
+            0.234,
+            1.098,
+            0.014
+          ],
+          "b": [
+            0.264,
+            0.866,
+            0.026
+          ],
+          "r": 0.007,
+          "c": "#d4485a"
+        },
+        {
+          "t": "capsule",
+          "a": [
+            0.086,
+            0.842,
+            0.004
+          ],
+          "b": [
+            0.084,
+            0.478,
+            0.01
+          ],
+          "r": 0.009,
+          "c": "#d4485a"
+        },
+        {
+          "t": "capsule",
+          "a": [
+            0.084,
+            0.47,
+            0.008
+          ],
+          "b": [
+            0.082,
+            0.1,
+            0.014
+          ],
+          "r": 0.007,
+          "c": "#d4485a"
+        },
+        {
+          "t": "capsule",
+          "a": [
+            -0.186,
+            1.372,
+            0.004
+          ],
+          "b": [
+            -0.232,
+            1.106,
+            0.014
+          ],
+          "r": 0.008,
+          "c": "#d4485a"
+        },
+        {
+          "t": "capsule",
+          "a": [
+            -0.234,
+            1.098,
+            0.014
+          ],
+          "b": [
+            -0.264,
+            0.866,
+            0.026
+          ],
+          "r": 0.007,
+          "c": "#d4485a"
+        },
+        {
+          "t": "capsule",
+          "a": [
+            -0.086,
+            0.842,
+            0.004
+          ],
+          "b": [
+            -0.084,
+            0.478,
+            0.01
+          ],
+          "r": 0.009,
+          "c": "#d4485a"
+        },
+        {
+          "t": "capsule",
+          "a": [
+            -0.084,
+            0.47,
+            0.008
+          ],
+          "b": [
+            -0.082,
+            0.1,
+            0.014
+          ],
+          "r": 0.007,
+          "c": "#d4485a"
+        }
+      ]
+    },
+    {
+      "id": "shoulder_surface",
+      "name": "肩部",
+      "nameEn": "Shoulder",
+      "code": "T14",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "肩关节与三角肌覆盖区，双侧对称。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.185,
+            1.33,
+            0
+          ],
+          "s": [
+            0.075,
+            0.065,
+            0.08
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.185,
+            1.33,
+            0
+          ],
+          "s": [
+            0.075,
+            0.065,
+            0.08
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "hip_surface",
+      "name": "髋部",
+      "nameEn": "Hip",
+      "code": "T15",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "髋关节与臀部外形区，双侧对称。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.085,
+            0.86,
+            0
+          ],
+          "s": [
+            0.065,
+            0.07,
+            0.075
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.085,
+            0.86,
+            0
+          ],
+          "s": [
+            0.065,
+            0.07,
+            0.075
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "knee_surface",
+      "name": "膝部",
+      "nameEn": "Knee",
+      "code": "T16",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "膝关节区，双侧对称。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.086,
+            0.475,
+            0.005
+          ],
+          "s": [
+            0.05,
+            0.052,
+            0.05
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.086,
+            0.475,
+            0.005
+          ],
+          "s": [
+            0.05,
+            0.052,
+            0.05
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "ankle_surface",
+      "name": "踝部",
+      "nameEn": "Ankle",
+      "code": "T17",
+      "system": "SURFACE",
+      "category": "surface",
+      "layer": "surface",
+      "description": "踝关节区，双侧对称。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.083,
+            0.115,
+            0.008
+          ],
+          "s": [
+            0.038,
+            0.042,
+            0.038
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.083,
+            0.115,
+            0.008
+          ],
+          "s": [
+            0.038,
+            0.042,
+            0.038
+          ],
+          "c": "#e8d3bd",
+          "opacity": 0.16
+        }
+      ]
+    },
+    {
+      "id": "pelvis_bone",
+      "name": "骨盆骨",
+      "nameEn": "Pelvis",
+      "code": "B08",
+      "system": "SKELETAL",
+      "category": "bone",
+      "layer": "organ",
+      "description": "骨盆骨骼，关联骨密度与髋部评估。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0,
+            0.87,
+            -0.005
+          ],
+          "s": [
+            0.105,
+            0.072,
+            0.075
+          ],
+          "c": "#eef2f6"
+        }
+      ]
+    },
+    {
+      "id": "clavicle",
+      "name": "锁骨",
+      "nameEn": "Clavicle",
+      "code": "B09",
+      "system": "SKELETAL",
+      "category": "bone",
+      "layer": "organ",
+      "description": "左右锁骨，关联肩部与胸廓结构评估。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0.03,
+            1.362,
+            0.052
+          ],
+          "b": [
+            0.158,
+            1.345,
+            0.045
+          ],
+          "r": 0.013,
+          "c": "#eef2f6"
+        },
+        {
+          "t": "capsule",
+          "a": [
+            -0.03,
+            1.362,
+            0.052
+          ],
+          "b": [
+            -0.158,
+            1.345,
+            0.045
+          ],
+          "r": 0.013,
+          "c": "#eef2f6"
+        }
+      ]
+    },
+    {
+      "id": "scapula",
+      "name": "肩胛骨",
+      "nameEn": "Scapula",
+      "code": "B10",
+      "system": "SKELETAL",
+      "category": "bone",
+      "layer": "organ",
+      "description": "左右肩胛骨，位于背部。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.1,
+            1.3,
+            -0.048
+          ],
+          "s": [
+            0.05,
+            0.062,
+            0.018
+          ],
+          "c": "#eef2f6"
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.1,
+            1.3,
+            -0.048
+          ],
+          "s": [
+            0.05,
+            0.062,
+            0.018
+          ],
+          "c": "#eef2f6"
+        }
+      ]
+    },
+    {
+      "id": "pectoralis",
+      "name": "胸大肌",
+      "nameEn": "Pectoralis",
+      "code": "M04",
+      "system": "MUSCLE",
+      "category": "muscle",
+      "layer": "organ",
+      "description": "左右胸大肌，关联乳腺与胸壁检查。",
+      "geometry": [
+        {
+          "t": "sphere",
+          "p": [
+            0.062,
+            1.29,
+            0.058
+          ],
+          "s": [
+            0.055,
+            0.045,
+            0.03
+          ],
+          "c": "#c98a76"
+        },
+        {
+          "t": "sphere",
+          "p": [
+            -0.062,
+            1.29,
+            0.058
+          ],
+          "s": [
+            0.055,
+            0.045,
+            0.03
+          ],
+          "c": "#c98a76"
+        }
+      ]
+    },
+    {
+      "id": "rectus_abdominis",
+      "name": "腹直肌",
+      "nameEn": "Rectus Abdominis",
+      "code": "M05",
+      "system": "MUSCLE",
+      "category": "muscle",
+      "layer": "organ",
+      "description": "腹部正中两侧肌束。",
+      "geometry": [
+        {
+          "t": "box",
+          "p": [
+            0,
+            1.07,
+            0.088
+          ],
+          "s": [
+            0.055,
+            0.11,
+            0.02
+          ],
+          "c": "#c98a76"
+        }
+      ]
+    },
+    {
+      "id": "erector_spinae",
+      "name": "竖脊肌",
+      "nameEn": "Erector Spinae",
+      "code": "M06",
+      "system": "MUSCLE",
+      "category": "muscle",
+      "layer": "organ",
+      "description": "脊柱两侧竖脊肌群，双侧对称。",
+      "geometry": [
+        {
+          "t": "capsule",
+          "a": [
+            0.045,
+            1.05,
+            -0.075
+          ],
+          "b": [
+            0.05,
+            1.32,
+            -0.07
+          ],
+          "r": 0.022,
+          "c": "#c98a76"
+        },
+        {
+          "t": "capsule",
+          "a": [
+            -0.045,
+            1.05,
+            -0.075
+          ],
+          "b": [
+            -0.05,
+            1.32,
+            -0.07
+          ],
+          "r": 0.022,
+          "c": "#c98a76"
+        }
+      ]
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "S001",
+      "title": "血压显著升高，建议心内科随诊",
+      "partIds": [
+        "heart",
+        "aorta",
+        "chest_surface"
+      ],
+      "severity": "critical",
+      "department": "心血管内科",
+      "evidence": "诊室血压 168/104 mmHg，脉搏 92 次/分",
+      "advice": "低盐低脂饮食，2 周内复测血压并启动家庭血压监测，必要时心内科用药评估。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S002",
+      "title": "心电图 ST-T 改变",
+      "partIds": [
+        "heart"
+      ],
+      "severity": "warning",
+      "department": "心血管内科",
+      "evidence": "静息心电图提示 II、III、aVF 导联 ST 段压低 0.05mV",
+      "advice": "建议心脏超声与冠脉 CTA 评估，1 个月内专科门诊复核。",
+      "category": "影像/功能"
+    },
+    {
+      "id": "S003",
+      "title": "心脏超声左室舒张功能减低",
+      "partIds": [
+        "heart"
+      ],
+      "severity": "warning",
+      "department": "心血管内科",
+      "evidence": "E/A 0.62，左房增大 41mm",
+      "advice": "控制血压与体重，限盐饮食，3 个月后复查心脏超声。",
+      "category": "影像/功能"
+    },
+    {
+      "id": "S004",
+      "title": "颈动脉斑块形成",
+      "partIds": [
+        "aorta",
+        "neck_surface"
+      ],
+      "severity": "warning",
+      "department": "神经内科",
+      "evidence": "右侧颈动脉内中膜厚度 1.3mm，可见混合回声斑块",
+      "advice": "低盐低脂饮食、控制血压血脂，1 年内复查颈动脉超声。",
+      "category": "影像/功能"
+    },
+    {
+      "id": "S005",
+      "title": "肺结节待随访",
+      "partIds": [
+        "lung_r",
+        "lung_l"
+      ],
+      "severity": "notice",
+      "department": "呼吸内科",
+      "evidence": "右下肺 8mm 实性结节",
+      "advice": "建议 6 个月后复查低剂量胸部 CT，吸烟者建议戒烟。",
+      "category": "影像/功能"
+    },
+    {
+      "id": "S006",
+      "title": "肺功能通气功能轻度受限",
+      "partIds": [
+        "lung_l",
+        "lung_r",
+        "trachea"
+      ],
+      "severity": "notice",
+      "department": "呼吸内科",
+      "evidence": "FEV1/FVC 68.3%，低于参考区间下限",
+      "advice": "增加有氧运动，避免粉尘与烟雾暴露，呼吸内科随诊评估。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S007",
+      "title": "支气管扩张症可能",
+      "partIds": [
+        "bronchus"
+      ],
+      "severity": "warning",
+      "department": "呼吸内科",
+      "evidence": "咳黄痰 3 个月，支气管造影呈柱状扩张",
+      "advice": "规律排痰、雾化吸入，呼吸内科专科用药与随访。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S008",
+      "title": "转氨酶升高提示肝功能异常",
+      "partIds": [
+        "liver"
+      ],
+      "severity": "warning",
+      "department": "消化内科",
+      "evidence": "ALT 78 U/L，AST 62 U/L",
+      "advice": "戒酒、避免肝损药物，1 个月内复查肝功能并做肝胆超声。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S009",
+      "title": "脂肪肝",
+      "partIds": [
+        "liver"
+      ],
+      "severity": "notice",
+      "department": "消化内科",
+      "evidence": "肝内回声增强、血管纹理显示欠清",
+      "advice": "控制体重、减少精制碳水与饱和脂肪摄入，6 个月后复查腹部超声。",
+      "category": "影像/功能"
+    },
+    {
+      "id": "S010",
+      "title": "胆囊结石伴慢性胆囊炎",
+      "partIds": [
+        "gallbladder"
+      ],
+      "severity": "notice",
+      "department": "肝胆外科",
+      "evidence": "胆囊内 1.8cm 强回声团，胆囊壁厚 4mm",
+      "advice": "避免高脂高油饮食，出现右上腹绞痛及时就诊外科评估手术指征。",
+      "category": "影像/功能"
+    },
+    {
+      "id": "S011",
+      "title": "胃部不适，建议完善胃镜",
+      "partIds": [
+        "stomach"
+      ],
+      "severity": "notice",
+      "department": "消化内科",
+      "evidence": "上腹隐痛伴反酸，Hp 呼气试验阳性",
+      "advice": "根除幽门螺杆菌治疗 14 天，2 周后复查，必要时胃镜检查。",
+      "category": "主诉/指标"
+    },
+    {
+      "id": "S012",
+      "title": "血糖异常（糖尿病前期）",
+      "partIds": [
+        "pancreas",
+        "abdomen_surface"
+      ],
+      "severity": "warning",
+      "department": "内分泌科",
+      "evidence": "空腹血糖 6.8 mmol/L，糖化血红蛋白 6.4%",
+      "advice": "控制精制糖与主食总量，每周 150 分钟以上有氧运动，3 个月复查糖化血红蛋白。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S013",
+      "title": "血脂异常",
+      "partIds": [
+        "aorta",
+        "heart"
+      ],
+      "severity": "warning",
+      "department": "心血管内科",
+      "evidence": "LDL-C 3.9 mmol/L，甘油三酯 2.4 mmol/L",
+      "advice": "低脂饮食、限酒，3 个月后复查血脂，必要时他汀类药物治疗。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S014",
+      "title": "体重指数超标",
+      "partIds": [
+        "abdomen_surface",
+        "waist_surface"
+      ],
+      "severity": "notice",
+      "department": "营养/健康管理",
+      "evidence": "BMI 27.8，腰围 92cm",
+      "advice": "制定减重计划，每周减重 0.5kg 以内，重点改善腰围与代谢指标。",
+      "category": "体格检查"
+    },
+    {
+      "id": "S015",
+      "title": "甲状腺结节 TI-RADS 3 类",
+      "partIds": [
+        "thyroid",
+        "neck_surface"
+      ],
+      "severity": "notice",
+      "department": "内分泌科",
+      "evidence": "甲状腺右叶 0.9cm 结节，TI-RADS 3 类",
+      "advice": "每 12 个月复查甲状腺超声与甲功，忌自行补充含碘保健品。",
+      "category": "影像/功能"
+    },
+    {
+      "id": "S016",
+      "title": "甲状腺功能指标异常",
+      "partIds": [
+        "thyroid",
+        "pituitary"
+      ],
+      "severity": "warning",
+      "department": "内分泌科",
+      "evidence": "TSH 6.8 mIU/L，FT3 偏低",
+      "advice": "2-4 周后复查甲功，明确亚临床甲减分型，必要时开始替代治疗。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S017",
+      "title": "空腹血糖升高",
+      "partIds": [
+        "pancreas"
+      ],
+      "severity": "critical",
+      "department": "内分泌科",
+      "evidence": "空腹血糖 8.9 mmol/L，尿糖 +2",
+      "advice": "建议内分泌科就诊完善糖化与胰岛功能评估，明确诊断后规范治疗。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S018",
+      "title": "eGFR 下降提示肾功能受损",
+      "partIds": [
+        "kidney_l",
+        "kidney_r"
+      ],
+      "severity": "warning",
+      "department": "肾内科",
+      "evidence": "eGFR 58 mL/min/1.73m²，尿素 8.2 mmol/L",
+      "advice": "低盐低蛋白饮食，血压与血糖严格控制，3 个月复查肾功能并查尿微量白蛋白。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S019",
+      "title": "尿蛋白阳性",
+      "partIds": [
+        "kidney_l",
+        "kidney_r"
+      ],
+      "severity": "warning",
+      "department": "肾内科",
+      "evidence": "尿蛋白 +1，24 小时尿蛋白 0.28g",
+      "advice": "复查尿常规与尿微量白蛋白，排查发热、剧烈运动等干扰因素。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S020",
+      "title": "肾结石",
+      "partIds": [
+        "kidney_r",
+        "ureter",
+        "waist_surface"
+      ],
+      "severity": "notice",
+      "department": "泌尿外科",
+      "evidence": "右肾 6mm 强回声团",
+      "advice": "多饮水每日 2000ml 以上，减少高草酸食物，出现肾绞痛及时就诊。",
+      "category": "影像/功能"
+    },
+    {
+      "id": "S021",
+      "title": "前列腺增生",
+      "partIds": [
+        "prostate",
+        "bladder"
+      ],
+      "severity": "notice",
+      "department": "泌尿外科",
+      "evidence": "前列腺 42ml，残余尿 32ml，夜尿 2-3 次",
+      "advice": "避免饮酒与久坐，憋尿，必要时泌尿外科评估用药。",
+      "category": "影像/功能"
+    },
+    {
+      "id": "S022",
+      "title": "PSA 轻度升高",
+      "partIds": [
+        "prostate"
+      ],
+      "severity": "notice",
+      "department": "泌尿外科",
+      "evidence": "总 PSA 4.6 ng/mL，游离/总 PSA 比值 0.21",
+      "advice": "建议 6-8 周后复查 PSA，必要时行前列腺 MRI 或穿刺评估。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S023",
+      "title": "血红蛋白偏低（轻度贫血）",
+      "partIds": [
+        "spleen",
+        "blood_vessel"
+      ],
+      "severity": "warning",
+      "department": "血液科",
+      "evidence": "Hb 108 g/L，MCV 78fL",
+      "advice": "明确贫血原因，补充铁剂并增加含铁食物，1 个月复查血常规。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S024",
+      "title": "白细胞轻度升高",
+      "partIds": [
+        "tonsil"
+      ],
+      "severity": "notice",
+      "department": "耳鼻喉科",
+      "evidence": "WBC 11.2×10⁹/L，中性粒细胞比例 78%，咽部充血",
+      "advice": "注意休息、多饮水，2 周后复查血常规，持续升高查感染灶。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S025",
+      "title": "视力下降，建议眼科检查",
+      "partIds": [
+        "eye"
+      ],
+      "severity": "notice",
+      "department": "眼科",
+      "evidence": "裸眼视力左 4.7 右 4.8，眼压 21mmHg",
+      "advice": "眼科验光与眼压复查，注意用眼卫生。",
+      "category": "体格检查"
+    },
+    {
+      "id": "S026",
+      "title": "眼底动脉硬化征",
+      "partIds": [
+        "eye"
+      ],
+      "severity": "notice",
+      "department": "眼科",
+      "evidence": "眼底可见动脉硬化 II 级改变",
+      "advice": "结合血压血脂情况评估，1 年内复查眼底照相。",
+      "category": "体格检查"
+    },
+    {
+      "id": "S027",
+      "title": "骨密度降低（骨量减少）",
+      "partIds": [
+        "spine",
+        "femur",
+        "tibia"
+      ],
+      "severity": "warning",
+      "department": "内分泌科",
+      "evidence": "腰椎 T 值 -1.4，股骨颈 T 值 -1.2",
+      "advice": "补充钙与维生素 D，负重运动，1 年后复查骨密度。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S028",
+      "title": "腰椎间盘突出",
+      "partIds": [
+        "spine",
+        "back_surface"
+      ],
+      "severity": "warning",
+      "department": "康复医学科",
+      "evidence": "L4/L5 椎间盘向左后突出，腰痛伴左下肢放射痛",
+      "advice": "避免久坐与弯腰负重，康复科评估，必要时专科就诊。",
+      "category": "影像/功能"
+    },
+    {
+      "id": "S029",
+      "title": "颈椎生理曲度变直",
+      "partIds": [
+        "spine",
+        "neck_surface"
+      ],
+      "severity": "notice",
+      "department": "康复医学科",
+      "evidence": "颈椎曲度变直，颈部活动受限",
+      "advice": "减少低头看手机时间，做颈后肌群拉伸，热敷缓解。",
+      "category": "影像/功能"
+    },
+    {
+      "id": "S030",
+      "title": "右肩外展受限",
+      "partIds": [
+        "deltoid",
+        "upper_arm_surface"
+      ],
+      "severity": "notice",
+      "department": "康复医学科",
+      "evidence": "右肩外展 140°，疼痛，肩关节 MRI 提示肩袖部分撕裂",
+      "advice": "康复科制定肩关节活动训练方案，避免提重物。",
+      "category": "影像/功能"
+    },
+    {
+      "id": "S031",
+      "title": "双下肢静脉曲张",
+      "partIds": [
+        "gastrocnemius",
+        "lower_leg_surface"
+      ],
+      "severity": "notice",
+      "department": "血管外科",
+      "evidence": "双小腿静脉扩张，站立后酸胀",
+      "advice": "避免久站久坐，穿着医用弹力袜，血管外科评估。",
+      "category": "影像/功能"
+    },
+    {
+      "id": "S032",
+      "title": "乳腺结节",
+      "partIds": [
+        "breast"
+      ],
+      "severity": "notice",
+      "department": "乳腺外科",
+      "evidence": "左乳 1.2cm 乳腺结节 BI-RADS 3 类",
+      "advice": "6 个月后复查乳腺超声，保持规律随访。",
+      "category": "影像/功能"
+    },
+    {
+      "id": "S033",
+      "title": "子宫肌瘤",
+      "partIds": [
+        "uterus"
+      ],
+      "severity": "notice",
+      "department": "妇科",
+      "evidence": "子宫前壁 2.6cm 实性肌瘤",
+      "advice": "妇科门诊随诊，3-6 个月复查妇科超声。",
+      "category": "影像/功能"
+    },
+    {
+      "id": "S034",
+      "title": "卵巢囊肿",
+      "partIds": [
+        "ovary"
+      ],
+      "severity": "info",
+      "department": "妇科",
+      "evidence": "右侧卵巢 3.1cm 囊性包块",
+      "advice": "下月经干净后复查妇科超声，监测大小变化。",
+      "category": "影像/功能"
+    },
+    {
+      "id": "S035",
+      "title": "幽门螺杆菌感染",
+      "partIds": [
+        "stomach"
+      ],
+      "severity": "warning",
+      "department": "消化内科",
+      "evidence": "13C 呼气试验 DOB 18.6",
+      "advice": "四联根除治疗 14 天，疗程结束 4 周后复查呼气试验。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S036",
+      "title": "尿酸升高（高尿酸血症）",
+      "partIds": [
+        "kidney_l",
+        "kidney_r"
+      ],
+      "severity": "warning",
+      "department": "风湿免疫科",
+      "evidence": "血尿酸 486 μmol/L",
+      "advice": "低嘌呤饮食、多饮水，3 个月复查尿酸，必要时风湿免疫科随诊。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S037",
+      "title": "幽门螺杆菌与胃炎相关主诉",
+      "partIds": [
+        "stomach",
+        "esophagus"
+      ],
+      "severity": "notice",
+      "department": "消化内科",
+      "evidence": "反酸、烧心症状，胃镜示反流性食管炎",
+      "advice": "睡前 2 小时不进食，抬高床头，必要时 PPI 抑酸治疗 8 周。",
+      "category": "主诉/指标"
+    },
+    {
+      "id": "S038",
+      "title": "睡眠呼吸暂停风险",
+      "partIds": [
+        "tonsil",
+        "trachea",
+        "adrenal"
+      ],
+      "severity": "warning",
+      "department": "呼吸内科/睡眠中心",
+      "evidence": "打鼾伴日间嗜睡，BMI 27.8，颈围 40cm",
+      "advice": "侧卧、控制体重与酒精，建议多导睡眠监测。",
+      "category": "主诉/指标"
+    },
+    {
+      "id": "S039",
+      "title": "肝功能与血脂合并异常的生活方式干预",
+      "partIds": [
+        "liver",
+        "pancreas",
+        "aorta"
+      ],
+      "severity": "notice",
+      "department": "健康管理科",
+      "evidence": "ALT 轻度升高合并 BMI 27.8、甘油三酯升高",
+      "advice": "体重下降 5%-10% 可显著改善脂肪肝与血脂，建议纳入体重管理年度目标。",
+      "category": "指标异常"
+    },
+    {
+      "id": "S040",
+      "title": "绝经后骨密度复查建议",
+      "partIds": [
+        "spine",
+        "femur",
+        "ovary"
+      ],
+      "severity": "info",
+      "department": "内分泌科",
+      "evidence": "绝经 3 年，腰椎 T 值 -1.4",
+      "advice": "绝经后女性建议每 1-2 年评估骨密度，补充钙与维生素 D。",
+      "category": "指标异常"
+    }
+  ]
+}

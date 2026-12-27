@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>个人登记 · 第二轮五版排版原型</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#eef2f7;color:#1f2329;font:13px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit}
+b{font-weight:600}
+
+/* ============ 外壳 ============ */
+.shell{position:sticky;top:0;z-index:80;display:flex;align-items:center;gap:14px;height:54px;padding:0 16px;background:#101c2b;color:#fff;box-shadow:0 1px 12px rgba(6,16,28,.3)}
+.brand{display:flex;align-items:center;gap:9px;flex:none}
+.brand .bg{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#38bdf8,#0ea5a4);display:grid;place-items:center;font-size:11px;font-weight:700}
+.brand b{display:block;font-size:13px;line-height:1.2}
+.brand span{display:block;font-size:10px;color:#7f9ab2}
+.xtabs{display:flex;gap:3px;padding:3px;border-radius:8px;background:rgba(255,255,255,.07);overflow:auto}
+.xtab{height:28px;padding:0 11px;border:0;border-radius:6px;background:none;color:#a8c1d4;font-size:11.5px;cursor:pointer;white-space:nowrap}
+.xtab:hover{background:rgba(255,255,255,.1);color:#fff}
+.xtab.on{background:#fff;color:#101c2b;font-weight:600}
+.shell .tail{margin-left:auto;font-size:11px;color:#8ba7bd;flex:none}
+
+/* 版本条 */
+.vb{max-width:1640px;margin:12px auto 0;padding:0 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vb .t{font-size:15px;font-weight:600;color:#12344d}
+.vb .t i{font-style:normal;font-size:10px;font-weight:700;color:#fff;background:#0ea5a4;border-radius:4px;padding:1px 5px;margin-right:7px;vertical-align:2px}
+.vb .d{flex:1;min-width:240px;font-size:12px;color:#5b6b7c}
+.vb .k{display:flex;gap:5px;flex-wrap:wrap}
+.vb .k span{height:22px;display:inline-flex;align-items:center;padding:0 8px;border-radius:11px;background:#fff;border:1px solid #d8e0ea;font-size:10.5px;color:#5b6b7c}
+
+.wrap{max-width:1640px;margin:0 auto;padding:0 18px 44px}
+.view{display:none}
+.view.on{display:block}
+
+/* ============ 通用小件 ============ */
+.sub{font-size:11.5px;color:#93a2b2}
+.muted{color:#93a2b2}
+.req{color:#e5484d}
+.tiny{font-size:10.5px;color:#93a2b2}
+.flex{display:flex;align-items:center;gap:8px}
+.mt8{margin-top:8px}.mt10{margin-top:10px}.mt12{margin-top:12px}
+.btn{height:34px;padding:0 14px;border:1px solid #d8e0ea;border-radius:8px;background:#fff;font-size:12.5px;color:#5b6b7c;cursor:pointer}
+.btn:hover{border-color:#b9c9d9;color:#12344d}
+.btn.pri{background:#1668dc;border-color:#1668dc;color:#fff}
+.btn.pri:hover{background:#0f52b3}
+.btn.xl{height:40px;padding:0 20px;font-size:13px}
+.money{font-variant-numeric:tabular-nums}
+
+/* 表单字段：文本框浮动标签（全站一致），select/date/number 保持普通样式 */
+.fld{position:relative;padding-top:16px;min-width:0}
+.fld>i{position:absolute;top:0;left:2px;font-style:normal;font-size:10.5px;color:#93a2b2;white-space:nowrap}
+.fld .fl{position:absolute;top:9px;left:8px;z-index:1;padding:0 5px;background:#fff;border-radius:3px;font-size:10.5px;font-weight:600;color:#1668dc;line-height:1.35;pointer-events:none}
+.fld input.ti,.fld select.sel{width:100%;height:34px;border:1px solid #d8e0ea;border-radius:7px;padding:0 10px;font:inherit;font-size:12.5px;color:#1f2329;background:#fff;outline:none}
+.fld input.ti::placeholder{color:#b7c1cc}
+.fld input.ti:focus,.fld select.sel:focus{border-color:#1668dc;box-shadow:0 0 0 3px rgba(22,104,220,.12)}
+.fld input.ti:disabled,.fld select.sel:disabled{background:#f5f7fa;color:#7d8894}
+.fld .inl{display:flex;gap:6px}
+.fld .inl input{flex:1;min-width:0}
+.fld .inl .btn,.fld .inl .sm{height:34px;padding:0 9px;border:1px solid #d8e0ea;border-radius:7px;background:#fff;font-size:11.5px;color:#5b6b7c;cursor:pointer;white-space:nowrap}
+.grid{display:grid;gap:10px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:26px;display:inline-flex;align-items:center;gap:5px;padding:0 9px;border:1px solid #d8e0ea;border-radius:13px;background:#fff;font-size:11px;color:#5b6b7c;cursor:pointer}
+.chip.on{border-color:#1668dc;background:#eaf2ff;color:#1668dc;font-weight:600}
+.chip .dot{width:11px;height:11px;border-radius:3px;border:1px solid #c3ccd8;display:grid;place-items:center;font-size:8px;color:#fff}
+.chip.on .dot{background:#1668dc;border-color:#1668dc}
+
+/* ================= V6 文档章节式 ================= */
+.t6{background:#fff;border:1px solid #e6ebf2;border-radius:12px;overflow:hidden}
+.t6-top{display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid #eef1f5;background:#fcfdff}
+.t6-top .doc{font-size:11px;color:#98a6b5}
+.t6-top b{font-size:14px;color:#12344d}
+.t6-body{display:grid;grid-template-columns:172px minmax(0,1fr) 268px;gap:0;min-height:640px}
+.t6-nav{border-right:1px solid #eef1f5;background:#fbfcfe;padding:14px 10px}
+.t6-nav .h{font-size:10px;color:#a3b0bd;letter-spacing:.5px;padding:0 8px 6px}
+.t6-nav a{display:flex;align-items:center;gap:7px;padding:8px 9px;border-radius:7px;font-size:12px;color:#5b6b7c;cursor:pointer;text-decoration:none}
+.t6-nav a:hover{background:#f1f6fb}
+.t6-nav a.on{background:#eaf2ff;color:#1668dc;font-weight:600}
+.t6-nav a em{margin-left:auto;font-style:normal;font-size:10px;color:#a3b0bd}
+.t6-nav a.done em{color:#0f9d58}
+.t6-main{padding:20px 26px 26px;min-width:0}
+.t6-sec{margin-bottom:22px}
+.t6-sec h4{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:13px;color:#12344d;font-family:"Songti SC","SimSun",serif;font-weight:700;letter-spacing:.5px}
+.t6-sec h4 span{font-size:10px;font-weight:400;color:#a3b0bd;font-family:-apple-system,"Microsoft YaHei",sans-serif;letter-spacing:0}
+.t6-sec .rule{height:1px;background:#eef1f5;margin:0 0 14px}
+.t6-side{border-left:1px solid #eef1f5;background:#fcfdff;padding:16px 14px}
+.t6-side .box{border:1px solid #e9eef5;border-radius:9px;padding:11px 12px;background:#fff;margin-bottom:10px}
+.t6-side .box h5{margin:0 0 8px;font-size:11.5px;color:#12344d}
+.t6-side .item{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#5b6b7c;padding:3px 0}
+.t6-side .item .ok{width:13px;height:13px;border-radius:50%;background:#eaf7ef;color:#0f8a4d;display:grid;place-items:center;font-size:9px}
+.t6-side .item .no{width:13px;height:13px;border-radius:50%;background:#fdeeee;color:#d4403f;display:grid;place-items:center;font-size:9px}
+.t6-side .bar{height:6px;border-radius:3px;background:#eef2f7;overflow:hidden;margin:8px 0 4px}
+.t6-side .bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#0ea5a4)}
+
+/* ================= V7 深色控制台 ================= */
+.t7{--dk:#0c1622;--dk2:#14212f;--dk3:#1b2b3b;--ln:#24384c;--tx:#e7eef6;--tx2:#93a9bd;--cy:#22d3ee;
+  display:grid;grid-template-columns:56px minmax(0,1fr);background:var(--dk);border-radius:12px;overflow:hidden;border:1px solid #1d2c3c}
+.t7-rail{background:#0a121c;border-right:1px solid var(--ln);padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.t7-rail .ri{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#6d839a;font-size:14px;cursor:pointer}
+.t7-rail .ri:hover{background:#14212f;color:#cfe1f0}
+.t7-rail .ri.on{background:#123a45;color:var(--cy)}
+.t7-main{padding:14px 16px 18px;min-width:0}
+.t7-head{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--ln)}
+.t7-av{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#0e7490,#155e75);display:grid;place-items:center;color:#e6feff;font-weight:700}
+.t7-head .nm{font-size:15px;font-weight:600;color:var(--tx)}
+.t7-head .nm span{font-size:10.5px;font-weight:500;color:var(--cy);border:1px solid #164e5a;background:#0d2b34;border-radius:4px;padding:1px 6px;margin-left:6px}
+.t7-head .mt{font-size:10.5px;color:var(--tx2);margin-top:2px;display:flex;gap:12px;flex-wrap:wrap}
+.t7-head .mt i{font-style:normal;color:#5f7688;margin-right:3px}
+.t7-head .acts{margin-left:auto;display:flex;gap:6px}
+.t7-btn{height:30px;padding:0 11px;border:1px solid #2a4155;border-radius:7px;background:#132131;color:#a9c0d4;font-size:11.5px;cursor:pointer;white-space:nowrap}
+.t7-btn:hover{background:#182838;color:#e7eef6}
+.t7-btn.cy{background:#0e7490;border-color:#0e7490;color:#ecfeff;font-weight:600}
+.t7-btn.cy:hover{background:#0891b2}
+.t7-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;margin-top:12px;align-items:start}
+.t7-card{background:var(--dk2);border:1px solid var(--ln);border-radius:10px}
+.t7-card .hd{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--ln);font-size:11.5px;color:#b7cbdc}
+.t7-card .hd b{color:var(--tx);font-size:12px}
+.t7-card .hd em{margin-left:auto;font-style:normal;font-size:10px;color:#5f7688}
+.t7-card .bd{padding:12px}
+.t7-gh{font-size:10px;color:#5f7688;letter-spacing:.6px;margin-bottom:1px;padding-left:2px}
+.t7 .fld{padding-top:15px}
+.t7 .fld>i{color:#6d839a;font-size:10px}
+.t7 .fld .fl{background:var(--dk2);color:var(--cy)}
+.t7 .fld input.ti,.t7 .fld select.sel{background:#0f1b27;border-color:#26394c;color:var(--tx);height:32px;font-size:12px}
+.t7 .fld input.ti::placeholder{color:#4d6579}
+.t7 .fld input.ti:focus,.t7 .fld select.sel:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(34,211,238,.14)}
+.t7 .fld input.ti:disabled,.t7 .fld select.sel:disabled{background:#0b1520;color:#6d839a;border-color:#1f2f40}
+.t7 .fld .inl .sm,.t7 .fld .inl .btn{background:#132131;border-color:#2a4155;color:#a9c0d4;height:32px}
+.t7 .chip{background:#0f1b27;border-color:#26394c;color:#93a9bd;height:24px;font-size:10.5px}
+.t7 .chip.on{background:#0d2b34;border-color:#0e7490;color:var(--cy)}
+.t7 .chip .dot{background:#0f1b27;border-color:#2a4155}
+.t7 .chip.on .dot{background:var(--cy);border-color:var(--cy);color:#062a30}
+.t7-tb{width:100%;border-collapse:collapse;font-size:11.5px}
+.t7-tb th{background:#0f1b27;color:#6d839a;font-weight:500;font-size:10.5px;text-align:left;padding:6px 9px;border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:1}
+.t7-tb td{padding:6px 9px;border-bottom:1px solid #1a2a39;color:#c3d5e5;white-space:nowrap}
+.t7-tb tbody tr:hover{background:#16283a;cursor:pointer}
+.t7-tb .m{text-align:right;color:#fbbf24;font-variant-numeric:tabular-nums}
+.t7-tb .dim{color:#5f7688}
+.t7-tb .add{color:var(--cy);cursor:pointer}
+.t7-scroll{max-height:268px;overflow:auto}
+.t7-sum{padding:10px 12px;border-top:1px solid var(--ln);background:#0f1b27;border-radius:0 0 10px 10px}
+.t7-sum .r{display:flex;justify-content:space-between;font-size:11px;color:#93a9bd;padding:2px 0}
+.t7-sum .r b{color:#c3d5e5;font-variant-numeric:tabular-nums}
+.t7-big{display:flex;align-items:flex-end;justify-content:space-between;padding:12px;margin-top:10px;border-radius:10px;background:linear-gradient(135deg,#0b3a47,#0a2430);border:1px solid #144653}
+.t7-big span{font-size:10.5px;color:#7fc8d8}
+.t7-big b{font-size:26px;line-height:1;color:#67e8f9;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.t7-flag{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:8px;background:#3a1f14;border:1px solid #6b3a1f;color:#fbbf24;font-size:10.5px;margin-top:10px}
+
+/* ================= V8 套餐商店式 ================= */
+.t8{background:#fff;border:1px solid #e6ebf2;border-radius:12px;padding:14px}
+.t8-top{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #f0f3f7}
+.t8-av{width:40px;height:40px;border-radius:12px;background:#fff3e6;color:#c2410c;display:grid;place-items:center;font-weight:700}
+.t8-top b{font-size:15px;color:#12344d}
+.t8-top .meta{font-size:11px;color:#93a2b2;margin-top:2px}
+.t8-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;margin-top:14px;align-items:start}
+.t8-pkgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pkgc{position:relative;border:1px solid #e6ebf2;border-radius:11px;padding:13px 13px 11px;background:#fff;cursor:pointer;transition:.15s}
+.pkgc:hover{border-color:#f0b27a;box-shadow:0 6px 18px rgba(194,65,12,.09);transform:translateY(-1px)}
+.pkgc.on{border-color:#f97316;background:linear-gradient(180deg,#fff8f1,#fff)}
+.pkgc .tg{position:absolute;top:10px;right:10px;font-size:9.5px;color:#c2410c;background:#ffedd5;border-radius:9px;padding:1px 7px}
+.pkgc .pn{font-size:13.5px;font-weight:600;color:#12344d;padding-right:52px}
+.pkgc .pd{font-size:10.5px;color:#93a2b2;margin:4px 0 9px}
+.pkgc .pp{display:flex;align-items:baseline;gap:3px;color:#c2410c}
+.pkgc .pp b{font-size:19px;line-height:1}
+.pkgc .pp i{font-style:normal;font-size:11px}
+.pkgc .pl{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.pkgc .pl span{font-size:9.5px;color:#5b6b7c;background:#f4f7fb;border-radius:4px;padding:1px 5px}
+.t8-cart{border:1px solid #e6ebf2;border-radius:11px;background:#fcfdff;display:flex;flex-direction:column;position:sticky;top:66px}
+.t8-cart .ct{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #eef1f5;background:#fff;border-radius:11px 11px 0 0}
+.t8-cart .ct b{font-size:12.5px}
+.t8-cart .ct em{font-style:normal;font-size:10px;color:#fff;background:#f97316;border-radius:9px;padding:1px 7px}
+.t8-cart .list{padding:8px 10px;max-height:266px;overflow:auto}
+.citem{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid #eef1f5;border-radius:8px;background:#fff;margin-bottom:6px}
+.citem .cn{font-size:11.5px;color:#33424f;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.citem .cp{font-size:11.5px;color:#c2410c;font-variant-numeric:tabular-nums}
+.citem .cx{border:0;background:none;color:#c3ccd8;font-size:13px;cursor:pointer;padding:0 2px}
+.citem .cx:hover{color:#e5484d}
+.t8-cart .sum{padding:10px 12px;border-top:1px dashed #e2e8f0;background:#fff}
+.t8-cart .sum .r{display:flex;justify-content:space-between;font-size:11.5px;color:#5b6b7c;padding:2px 0}
+.t8-cart .sum .big{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;padding-top:7px;border-top:1px solid #eef1f5}
+.t8-cart .sum .big span{font-size:11.5px;color:#5b6b7c}
+.t8-cart .sum .big b{font-size:22px;color:#c2410c;font-variant-numeric:tabular-nums}
+.t8-cart .go{padding:0 12px 12px;background:#fff;border-radius:0 0 11px 11px}
+.acc{margin-top:14px;border:1px solid #e6ebf2;border-radius:11px;overflow:hidden}
+.acc .ah{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fbfcfe;border-bottom:1px solid #eef1f5}
+.acc .ah b{font-size:12.5px;color:#12344d}
+.acc .ah em{font-style:normal;font-size:10.5px;color:#93a2b2;margin-left:auto}
+.acc .arow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 12px}
+.acc .ai{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #eef1f5;border-radius:8px;font-size:11.5px;color:#33424f;background:#fff;cursor:pointer}
+.acc .ai:hover{border-color:#cfe0fb;background:#f8fbff}
+.acc .ai b{font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc .ai .p{color:#c2410c;font-variant-numeric:tabular-nums}
+.acc .ai.done{background:#f3f8f5;border-color:#d5e9de;color:#0f8a4d}
+
+/* ================= V9 导检单实时预览 ================= */
+.t9{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:14px;align-items:start}
+.t9-form{background:#fff;border:1px solid #e6ebf2;border-radius:11px}
+.t9-form .hd{display:flex;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid #eef1f5}
+.t9-form .hd b{font-size:13px;color:#12344d}
+.t9-form .hd .sw{margin-left:auto;display:flex;border:1px solid #d8e0ea;border-radius:7px;overflow:hidden}
+.t9-form .hd .sw button{height:26px;padding:0 9px;border:0;background:#fff;font-size:11px;color:#5b6b7c;cursor:pointer}
+.t9-form .hd .sw button+button{border-left:1px solid #d8e0ea}
+.t9-form .hd .sw button.on{background:#1668dc;color:#fff}
+.t9-sec{border-bottom:1px solid #f2f5f9}
+.t9-sec .sh{display:flex;align-items:center;gap:7px;padding:9px 13px;cursor:pointer}
+.t9-sec .sh b{font-size:12px;color:#33424f}
+.t9-sec .sh .arw{margin-left:auto;color:#b7c1cc;font-size:11px;transition:.2s}
+.t9-sec.closed .arw{transform:rotate(-90deg)}
+.t9-sec .sc{padding:0 13px 12px}
+.t9-sec.closed .sc{display:none}
+.t9-preview{position:sticky;top:66px}
+.a4wrap{background:#dfe6ee;border-radius:11px;padding:12px;border:1px solid #d5dee8}
+.a4{background:#fff;border-radius:3px;box-shadow:0 6px 22px rgba(24,44,66,.16);padding:16px 16px 12px;font-size:9px;line-height:1.5;color:#2a3542;aspect-ratio:210/297;display:flex;flex-direction:column;overflow:hidden}
+.a4 .ah{text-align:center;border-bottom:1.5px solid #1f2937;padding-bottom:6px;margin-bottom:8px}
+.a4 .ah b{font-size:14px;letter-spacing:2px;display:block}
+.a4 .ah span{font-size:8px;color:#6b7280;letter-spacing:1px}
+.a4 .row{display:grid;grid-template-columns:repeat(3,1fr);gap:3px 8px;font-size:8.5px;margin-bottom:7px}
+.a4 .row i{font-style:normal;color:#9aa5b1}
+.a4 .row b{font-weight:500}
+.a4 table{width:100%;border-collapse:collapse;font-size:8px;margin:2px 0 6px}
+.a4 table th{border:.5px solid #cbd5e1;background:#f3f6f9;padding:2px 3px;font-weight:500;color:#5b6b7c}
+.a4 table td{border:.5px solid #e2e8ef;padding:2px 3px}
+.a4 .tip{font-size:7.5px;color:#6b7280;border-top:1px dashed #d7dee8;padding-top:5px;margin-top:auto}
+.a4 .bc{display:flex;justify-content:space-between;align-items:flex-end;margin-top:4px}
+.a4 .barcode{width:88px;height:22px;background:repeating-linear-gradient(90deg,#111 0 1px,#fff 1px 3px)}
+.a4 .pg{font-size:7px;color:#9aa5b1}
+.pvbar{display:flex;gap:6px;margin-top:9px}
+.pvbar .btn{flex:1;height:32px;font-size:11.5px}
+
+/* ================= V10 表格批量录入 ================= */
+.t10{background:#fff;border:1px solid #e6ebf2;border-radius:11px;overflow:hidden}
+.t10-top{display:flex;align-items:center;gap:10px;padding:10px 13px;border-bottom:1px solid #eef1f5;flex-wrap:wrap}
+.t10-top b{font-size:13.5px;color:#12344d}
+.t10-top .sp{margin-left:auto;display:flex;gap:6px;align-items:center}
+.sheetwrap{overflow:auto;max-height:calc(100vh - 300px)}
+.sheet{width:100%;border-collapse:separate;border-spacing:0;font-size:11.5px;min-width:1220px}
+.sheet th{position:sticky;top:0;z-index:2;background:#f6f9fc;color:#6b7b8c;font-weight:500;font-size:10.5px;text-align:left;padding:7px 6px;border-bottom:1px solid #e2e8f0;white-space:nowrap}
+.sheet th.stick{left:0;z-index:3}
+.sheet td{padding:3px 5px;border-bottom:1px solid #f2f5f9;background:#fff}
+.sheet td.stick{position:sticky;left:0;z-index:1;background:#fff;color:#a3b0bd;font-size:10.5px;text-align:center}
+.sheet tr:hover td{background:#fbfdff}
+.sheet tr:hover td.stick{background:#fbfdff}
+.sheet tr.done td{background:#f8fcfa}
+.sheet tr.done td.stick{background:#f8fcfa}
+.sheet input.c,.sheet select.c{width:100%;height:28px;border:1px solid transparent;border-radius:5px;padding:0 6px;font:inherit;font-size:11.5px;color:#1f2329;background:transparent;outline:none}
+.sheet input.c:hover,.sheet select.c:hover{border-color:#e2e8f0;background:#fff}
+.sheet input.c:focus,.sheet select.c:focus{border-color:#1668dc;background:#fff;box-shadow:0 0 0 2px rgba(22,104,220,.12)}
+.sheet .st{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:10px;font-size:10px;background:#fdeeee;color:#d4403f}
+.sheet .st.ok{background:#eaf7ef;color:#0f8a4d}
+.sheet .am{text-align:right;font-variant-numeric:tabular-nums;color:#c2410c}
+.t10-foot{display:flex;align-items:center;gap:12px;padding:9px 13px;border-top:1px solid #eef1f5;background:#fbfcfe;flex-wrap:wrap}
+.t10-foot .stat{display:flex;gap:14px;font-size:11.5px;color:#5b6b7c}
+.t10-foot .stat b{color:#12344d;font-variant-numeric:tabular-nums}
+.t10-foot .right{margin-left:auto;display:flex;gap:8px}
+
+@media (max-width:1280px){
+  .t6-body{grid-template-columns:150px minmax(0,1fr)}
+  .t6-side{display:none}
+  .t7-grid{grid-template-columns:minmax(0,1fr)}
+  .t8-grid{grid-template-columns:minmax(0,1fr)}
+  .t8-cart{position:static}
+  .t8-pkgs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .t9{grid-template-columns:minmax(0,1fr)}
+  .t9-preview{position:static}
+}
+@media (max-width:860px){
+  .t8-pkgs{grid-template-columns:minmax(0,1fr)}
+  .vb .k{display:none}
+  .shell .tail{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="shell">
+  <div class="brand">
+    <div class="bg">体检</div>
+    <div><b>个人登记</b><span>第二轮 · 五版排版</span></div>
+  </div>
+  <nav class="xtabs" id="xtabs"></nav>
+  <div class="tail">演示数据 · 张清扬</div>
+</header>
+
+<div class="vb" id="vb"></div>
+
+<main class="wrap">
+  <section class="view on" id="sV6"></section>
+  <section class="view" id="sV7"></section>
+  <section class="view" id="sV8"></section>
+  <section class="view" id="sV9"></section>
+  <section class="view" id="sV10"></section>
+</main>
+
+<script>
+/* ================= 数据 ================= */
+const P = {
+  examType:'健康体检', examMethod:'常规体检', idTypes:['居民身份证'],
+  idCard:'34031120070314102X', preDate:'2026-12-23', preSlot:'09:00-10:00',
+  name:'张清扬', nameEn:'ZHANG QINGYANG', gender:'女', birthday:'2007-03-14',
+  age:'19', phone:'18932418069', marriage:'未婚', nationality:'中国',
+  education:'本科', occupation:'学生', pregnant:'否', dept:'体检中心',
+  company:'之江能谷', householdType:'城镇',
+  householdAddress:'安徽省蚌埠市蚌山区胜利路 88 号',
+  homeAddress:'安徽省蚌埠市禹会区东升路 12 号', introducer:'王医生',
+  introducerDept:'体检中心', familyContact:'0552-3123456', userLevel:'普通用户',
+  reportWay:'自取', breakfast:'是', campusType:'总院区', dataSource:'现场登记',
+  usePlace:'本部', remark:'', pkgRemark:''
+};
+
+const GROUPS = [
+  { t:'体检与证件', f:[
+    { k:'examType', l:'体检类别', c:'sel', opt:['健康体检','入职体检','健康证体检','职业病体检','学生体检'], req:1 },
+    { k:'examMethod', l:'体检方式', c:'sel', opt:['常规体检','上门体检','外出体检'], dis:1 },
+    { k:'idTypes', l:'证件类型', c:'checks', span:2, opt:['居民身份证','护照','港澳居住证','军官证'] },
+    { k:'idCard', l:'证件号码', c:'inp', req:1, act:'查档案' },
+    { k:'preDate', l:'预检时间', c:'date', req:1 },
+    { k:'preSlot', l:'预检时段', c:'sel', opt:['08:00-09:00','09:00-10:00','10:00-11:00','14:00-15:00'], dis:1 }
+  ]},
+  { t:'基本信息', f:[
+    { k:'name', l:'姓名', c:'inp', req:1, act:'查档案' },
+    { k:'nameEn', l:'英文姓名', c:'inp' },
+    { k:'gender', l:'性别', c:'sel', opt:['男','女'], dis:1 },
+    { k:'birthday', l:'出生日期', c:'date', dis:1 },
+    { k:'age', l:'年龄', c:'num', dis:1 },
+    { k:'phone', l:'联系电话', c:'inp', req:1 },
+    { k:'marriage', l:'婚姻', c:'sel', opt:['未婚','已婚','离异','丧偶'], dis:1 },
+    { k:'nationality', l:'国籍', c:'sel', opt:['中国','美国','日本'], dis:1 },
+    { k:'education', l:'文化程度', c:'sel', opt:['高中/中专','大专','本科','硕士及以上'], dis:1 },
+    { k:'occupation', l:'职业', c:'sel', opt:['学生','教师','职员','工人'], dis:1 },
+    { k:'pregnant', l:'是否怀孕', c:'sel', opt:['否','是','不适用'], dis:1 }
+  ]},
+  { t:'工作与联系', f:[
+    { k:'dept', l:'部门', c:'inp' },
+    { k:'company', l:'工作单位', c:'company' },
+    { k:'householdType', l:'户口类型', c:'sel', opt:['城镇','农村'], dis:1 },
+    { k:'householdAddress', l:'户籍地址', c:'inp', act:'同户籍' },
+    { k:'homeAddress', l:'家庭地址', c:'inp' },
+    { k:'introducer', l:'介绍人', c:'sel', opt:['王医生','李医生','张主任'], sel:1 },
+    { k:'introducerDept', l:'介绍人科室', c:'sel', opt:['体检中心','内科','外科'], dis:1 },
+    { k:'familyContact', l:'家庭联系方式', c:'inp' }
+  ]},
+  { t:'其他信息', f:[
+    { k:'userLevel', l:'用户等级', c:'sel', opt:['普通用户','银卡','金卡'], dis:1 },
+    { k:'reportWay', l:'报告领取方式', c:'sel', opt:['自取','邮寄','电子报告'], dis:1 },
+    { k:'breakfast', l:'免费早餐', c:'sel', opt:['是','否'], dis:1 },
+    { k:'campusType', l:'院区类型', c:'inp', dis:1 },
+    { k:'dataSource', l:'数据来源', c:'sel', opt:['现场登记','线上预约','单位导入'], dis:1 },
+    { k:'usePlace', l:'使用地点', c:'sel', opt:['本部','分院','外出'], dis:1 },
+    { k:'remark', l:'备注', c:'inp', span:2 },
+    { k:'pkgRemark', l:'套餐名称备注', c:'inp' }
+  ]}
+];
+
+const PKGS = [
+  { n:'入职体检A', p:286, sex:'不限', mar:'不限', cnt:8, tags:['血常规','肝功','胸片'], hot:'热门' },
+  { n:'健康体检基础', p:420, sex:'不限', mar:'不限', cnt:12, tags:['生化全套','彩超','心电图'] },
+  { n:'女性关爱套餐', p:680, sex:'女', mar:'已婚', cnt:16, tags:['妇科','乳腺彩超','TCT'], hot:'女性' },
+  { n:'职业病筛查', p:520, sex:'不限', mar:'不限', cnt:11, tags:['肺功能','纯音听阈','胸片'] },
+  { n:'学生体检套餐', p:180, sex:'不限', mar:'不限', cnt:6, tags:['视力','结核筛查','身高体重'] }
+];
+
+const COMBOS = [
+  { n:'一般检查', p:0, d:'一般检查', req:1 }, { n:'血常规', p:25, d:'检验科', req:1 },
+  { n:'尿常规', p:20, d:'检验科', req:1 }, { n:'肝功能8项', p:60, d:'检验科' },
+  { n:'肾功能4项', p:55, d:'检验科' }, { n:'心电图', p:30, d:'功能科', req:1 },
+  { n:'胸部正位片', p:80, d:'放射科' }, { n:'腹部彩超', p:120, d:'超声科' },
+  { n:'妇科检查', p:60, d:'妇科' }, { n:'内外科检查', p:15, d:'内外科' }
+];
+
+const HISTORY = [
+  { d:'2024-11-08', n:'学生体检套餐', r:'未见明显异常', dr:'李总检' },
+  { d:'2023-09-21', n:'健康体检基础', r:'血脂偏高，建议复查', dr:'王总检' }
+];
+
+const S = {
+  ver:'v6',
+  pkg:'入职体检A',
+  cart:[{n:'一般检查',p:0,d:'一般检查'},{n:'血常规',p:25,d:'检验科'},{n:'尿常规',p:20,d:'检验科'},{n:'心电图',p:30,d:'功能科'}],
+  dept:'全部',
+  t6nav:'s1',
+  t9open:{ g1:true, g2:true, g3:false, g4:false },
+  batch:[
+    { name:'张清扬', sex:'女', age:19, id:'34031120070314102X', tel:'18932418069', type:'健康体检', pkg:'入职体检A', cnt:4, amt:75, ok:false },
+    { name:'李承泽', sex:'男', age:32, id:'34031119940118051X', tel:'13855210088', type:'入职体检', pkg:'入职体检A', cnt:4, amt:75, ok:true },
+    { name:'王雨桐', sex:'女', age:26, id:'340311200005263027', tel:'15955210033', type:'入职体检', pkg:'健康体检基础', cnt:4, amt:75, ok:false }
+  ]
+};
+
+/* ================= 工具 ================= */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = n => '¥' + Number(n).toFixed(2);
+const total = () => S.cart.reduce((a, b) => a + Number(b.p || 0), 0);
+const inCart = n => S.cart.some(x => x.n === n);
+const pkgPrice = n => (PKGS.find(p => p.n === n) || { p:0 }).p;
+
+/* ================= 字段 ================= */
+function cellHTML(f, cols){
+  const v = P[f.k];
+  const sp = (f.span === 2 && cols > 1) ? 'grid-column:span 2' : '';
+  const wrap = (inner) => `<div class="fld" style="${sp}">${inner}</div>`;
+  if (f.c === 'inp'){
+    const lab = `<span class="fl">${esc(f.l)}${f.req?' *':''}</span>`;
+    if (f.act) return wrap(`${lab}<div class="inl"><input class="ti" value="${esc(v)}" placeholder="手填或读卡带出" ${f.dis?'disabled':''}><button class="sm">${esc(f.act)}</button></div>`);
+    return wrap(`${lab}<input class="ti" value="${esc(v)}" placeholder="${f.dis?'系统回填':'请输入'+esc(f.l)}" ${f.dis?'disabled':''}>`);
+  }
+  if (f.c === 'sel'){
+    const o = (f.opt||[]).map(x => `<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+    return wrap(`<i>${esc(f.l)}${f.req?' <b class="req">*</b>':''}${f.dis?' 🔒':''}</i><select class="sel" ${f.dis?'disabled':''}>${o}</select>`);
+  }
+  if (f.c === 'date') return wrap(`<i>${esc(f.l)}${f.req?' <b class="req">*</b>':''}${f.dis?' 🔒':''}</i><input class="ti" type="date" value="${esc(v)}" ${f.dis?'disabled':''} style="padding:0 8px">`);
+  if (f.c === 'num') return wrap(`<i>${esc(f.l)}${f.dis?' 🔒':''}</i><div class="inl"><input class="ti" type="number" value="${esc(v)}" disabled style="padding:0 8px"><select class="sel" disabled style="width:62px"><option>岁</option><option>月</option></select></div>`);
+  if (f.c === 'checks'){
+    const cks = (f.opt||[]).map(o => `<span class="chip ${(v||[]).includes(o)?'on':''}"><span class="dot">✓</span>${esc(o)}</span>`).join('');
+    return wrap(`<i>${esc(f.l)}</i><div class="chips">${cks}</div>`);
+  }
+  if (f.c === 'company'){
+    return wrap(`<span class="fl">${esc(f.l)}</span><div class="inl"><input class="ti" value="${esc(v)}" placeholder="可手填或从单位档案选择"><button class="sm">选择单位</button><span class="chip on" style="height:34px;border-radius:7px"><span class="dot">✓</span>保留</span></div>`);
+  }
+  return '';
+}
+function groupFields(g, cols){
+  return `<div class="grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${g.f.map(f => cellHTML(f, cols)).join('')}</div>`;
+}
+
+/* ================= 版本配置 ================= */
+const VERSIONS = [
+  { k:'v6', n:'V6 文档章节式', tag:'稳重', t:'左侧章节目录 + 单栏正文 + 右侧校验清单',
+    d:'把表单当"一份要签字的登记单"来排：左边是章节目录（带完成状态），中间单栏从证件到其他信息一路往下，右边常驻必填完成度与缺项提示，缺哪项点一下直接跳过去。气质克制，接近纸质登记单的阅读顺序。',
+    ks:['单栏正文','目录锚点','必填校验'] },
+  { k:'v7', n:'V7 深色控制台', tag:'专业', t:'深色底 + 左侧图标栏 + 双栏（信息 / 项目结算）',
+    d:'给夜班和长时间盯屏的场景：深色底降低亮度冲击，青色作为唯一强调色，金额用大号数字贴右下，项目表压缩到 11.5px 高密度行。视觉重心在"项目 + 金额"，适合熟练操作员。',
+    ks:['深色主题','高密度表格','大号金额'] },
+  { k:'v8', n:'V8 套餐商店式', tag:'好卖', t:'套餐卡片网格 + 右侧购物车 + 组合项目手风琴',
+    d:'把选套餐做成"挑商品"：卡片带价格、含项数、适用性别与卖点标签，点一张卡片即选中并带出组合；右侧购物车常驻，增删项目实时改价，下面按科室分组的手风琴补充加项。适合前台自费、加项推销。',
+    ks:['卡片选套餐','购物车','分组加项'] },
+  { k:'v9', n:'V9 导检单实时预览', tag:'所见', t:'左侧折叠录入 + 右侧 A4 导检单实时渲染',
+    d:'右边就是打印出来的那张 A4 导检单：改姓名、改项目，右侧版面同步变化，所见即所打。左侧分组可折叠，默认只展开当前在填的两组，减少滚动。适合核对"打出来是什么样"。',
+    ks:['A4 预览','折叠分组','所见即打'] },
+  { k:'v10', n:'V10 表格批量录入', tag:'批量', t:'行式表格一行一人 + Tab 流转 + 批量套套餐',
+    d:'面向单位团体、学校体检这类"一次几十人"的登记：一人一行，姓名/证件/电话直接格内输入，套餐下拉，Tab 键横向流转，底部实时汇总人数与金额。个体登记也能用，只是变成了"表格里的一行"。',
+    ks:['一行一人','格内编辑','批量套用'] }
+];
+
+const el = id => document.getElementById(id);
+
+function renderShell(){
+  el('xtabs').innerHTML = VERSIONS.map(v => `<button class="xtab ${S.ver===v.k?'on':''}" data-act="ver" data-name="${v.k}">${v.n}</button>`).join('');
+  const v = VERSIONS.find(x => x.k === S.ver);
+  el('vb').innerHTML = `<div class="t"><i>${v.tag}</i>${v.t}</div><div class="d">${v.d}</div><div class="k">${v.ks.map(k=>`<span>${k}</span>`).join('')}</div>`;
+}
+
+/* ================= V6 文档章节式 ================= */
+function renderV6(){
+  const secs = [
+    { id:'s1', n:'体检与证件', g:0, done:3, total:6 },
+    { id:'s2', n:'基本信息', g:1, done:9, total:11 },
+    { id:'s3', n:'工作与联系', g:2, done:6, total:8 },
+    { id:'s4', n:'其他信息', g:3, done:5, total:8 },
+    { id:'s5', n:'体检项目', g:-1, done:S.cart.length, total:6 }
+  ];
+  const nav = secs.map(s => `<a class="${S.t6nav===s.id?'on':''}" data-act="t6nav" data-name="${s.id}">${s.n}<em class="${s.done>=s.total?'done':''}">${s.done}/${s.total}</em></a>`).join('');
+
+  const body = GROUPS.map((g,i) => `
+    <div class="t6-sec" id="s${i+1}">
+      <h4>${['一','二','三','四'][i]}、${esc(g.t)}<span>共 ${g.f.length} 项，🔒 为读卡 / 档案回填</span></h4>
+      <div class="rule"></div>
+      ${groupFields(g, 2)}
+    </div>`).join('');
+
+  const proj = `
+    <div class="t6-sec" id="s5">
+      <h4>五、体检项目<span>套餐带入后可按科室增补</span></h4>
+      <div class="rule"></div>
+      <div class="flex mt8" style="flex-wrap:wrap">
+        <select class="sel" style="max-width:220px">${PKGS.map(p=>`<option ${S.pkg===p.n?'selected':''}>${p.n}（${money(p.p)}）</option>`).join('')}</select>
+        <div class="chips">${['全部','检验科','功能科','放射科','超声科'].map(d=>`<span class="chip ${S.dept===d?'on':''}" data-act="dept" data-name="${d}">${d}</span>`).join('')}</div>
+      </div>
+      <div class="mt10" style="border:1px solid #eef1f5;border-radius:8px;overflow:hidden">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead><tr style="background:#fafbfd"><th style="text-align:left;padding:6px 10px;color:#93a2b2;font-weight:500;font-size:11px">组合项目</th><th style="text-align:right;padding:6px 10px;color:#93a2b2;font-weight:500;font-size:11px;width:80px">价格</th><th style="text-align:left;padding:6px 10px;color:#93a2b2;font-weight:500;font-size:11px;width:88px">科室</th><th style="width:70px"></th></tr></thead>
+          <tbody>${COMBOS.filter(c=>S.dept==='全部'||c.d===S.dept).map(c=>`<tr><td style="padding:5px 10px;border-top:1px solid #f2f5f9">${esc(c.n)}</td><td style="padding:5px 10px;border-top:1px solid #f2f5f9;text-align:right;color:#c2410c">${money(c.p)}</td><td style="padding:5px 10px;border-top:1px solid #f2f5f9;color:#5b6b7c">${c.d}</td>
+            <td style="padding:5px 6px;border-top:1px solid #f2f5f9">${inCart(c.n)?'<span class="tiny" style="color:#0f8a4d">已加</span>':`<button class="lnk" data-act="add" data-name="${esc(c.n)}" style="border:0;background:none;color:#1668dc;font-size:11.5px;cursor:pointer">加入</button>`}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+      <div class="mt10" style="display:flex;justify-content:flex-end;gap:16px;font-size:12px;color:#5b6b7c">
+        <span>已选 <b>${S.cart.length}</b> 项</span><span>应收 <b style="color:#c2410c;font-size:15px">${money(total())}</b></span>
+      </div>
+    </div>`;
+
+  const checks = [
+    ['体检类别',1],['证件号码',1],['预检时间',1],['姓名',1],['联系电话',1],['预检时段',1],['是否怀孕',0],['工作单位',0]
+  ].map(x => `<div class="item"><span class="${x[1]?'ok':'no'}">${x[1]?'✓':'!'}</span>${x[0]}${x[1]?'':' <span class="tiny">待补</span>'}</div>`).join('');
+
+  return `
+  <div class="t6">
+    <div class="t6-top">
+      <span class="doc">首页 / 接待管理 / 个人登记</span>
+      <b>个人登记单</b>
+      <span class="tiny">编号待生成 · ${esc(P.examType)}</span>
+      <div class="flex" style="margin-left:auto">
+        <button class="btn" style="height:30px;font-size:11.5px">历史记录</button>
+        <button class="btn" style="height:30px;font-size:11.5px">个人档案</button>
+        <button class="btn pri" style="height:30px;font-size:11.5px">保存</button>
+      </div>
+    </div>
+    <div class="t6-body">
+      <nav class="t6-nav">
+        <div class="h">章节</div>
+        ${nav}
+        <div class="h" style="margin-top:12px">提示</div>
+        <div class="tiny" style="padding:0 8px;line-height:1.7">右侧清单里的红项点一下，正文自动滚到对应字段。</div>
+      </nav>
+      <div class="t6-main">${body}${proj}</div>
+      <aside class="t6-side">
+        <div class="box">
+          <h5>必填完成度 <span class="tiny" style="float:right">4/6</span></h5>
+          <div class="bar"><i style="width:67%"></i></div>
+          <div class="tiny">还有 2 项必填未完成：预检时段、是否怀孕</div>
+          <div class="mt10">${checks}</div>
+        </div>
+        <div class="box">
+          <h5>本次登记</h5>
+          <div class="flex" style="justify-content:space-between;font-size:11.5px;color:#5b6b7c;padding:2px 0"><span>套餐</span><b style="color:#33424f">${esc(S.pkg)}</b></div>
+          <div class="flex" style="justify-content:space-between;font-size:11.5px;color:#5b6b7c;padding:2px 0"><span>项目</span><b style="color:#33424f">${S.cart.length} 项</b></div>
+          <div class="flex" style="justify-content:space-between;font-size:11.5px;color:#5b6b7c;padding:2px 0"><span>应收</span><b style="color:#c2410c">${money(total())}</b></div>
+        </div>
+        <div class="box">
+          <h5>快捷入口</h5>
+          <div class="tiny" style="line-height:1.9">读卡带入 · 同户籍 · 选单位<br>上次套餐 · 打印导检单</div>
+        </div>
+      </aside>
+    </div>
+  </div>`;
+}
+
+/* ================= V7 深色控制台 ================= */
+function renderV7(){
+  const rail = ['▤','◉','☰','⬒','⚙'].map((s,i)=>`<div class="ri ${i===0?'on':''}">${s}</div>`).join('');
+  const cart = S.cart.map(c => `<tr><td>${esc(c.n)}</td><td class="dim">${esc(c.d)}</td><td class="m">${money(c.p)}</td>
+    <td><span class="dim" data-act="del" data-name="${esc(c.n)}" style="cursor:pointer">✕</span></td></tr>`).join('');
+  const combo = COMBOS.filter(c=>S.dept==='全部'||c.d===S.dept).slice(0,7).map(c => `<tr data-act="${inCart(c.n)?'':'add'}" data-name="${esc(c.n)}">
+    <td>${esc(c.n)}</td><td class="dim">${esc(c.d)}</td><td class="m">${money(c.p)}</td>
+    <td>${inCart(c.n)?'<span class="dim">已加</span>':'<span class="add">＋</span>'}</td></tr>`).join('');
+
+  return `
+  <div class="t7">
+    <div class="t7-rail">${rail}</div>
+    <div class="t7-main">
+      <div class="t7-head">
+        <div class="t7-av">张</div>
+        <div>
+          <div class="nm">${esc(P.name)}<span>${P.gender} · ${P.age} 岁</span><span>${esc(P.examType)}</span></div>
+          <div class="mt"><span><i>证件</i>${esc(P.idCard)}</span><span><i>电话</i>${esc(P.phone)}</span><span><i>单位</i>${esc(P.company)}</span><span><i>预检</i>${esc(P.preDate)} ${esc(P.preSlot)}</span></div>
+        </div>
+        <div class="acts">
+          <button class="t7-btn">读卡</button>
+          <button class="t7-btn">拍照</button>
+          <button class="t7-btn cy">保存登记</button>
+        </div>
+      </div>
+
+      <div class="t7-grid">
+        <div>
+          <div class="t7-card">
+            <div class="hd"><b>受检人信息</b><em>🔒 为读卡回填</em></div>
+            <div class="bd">
+              ${GROUPS.map((g,i)=>`<div style="margin-bottom:${i===GROUPS.length-1?0:14}px">
+                <div class="t7-gh">${esc(g.t)}</div>${groupFields(g,3)}</div>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="t7-card">
+            <div class="hd"><b>已选项目</b><em>${S.cart.length} 项</em></div>
+            <div class="t7-scroll"><table class="t7-tb"><tbody>${cart}</tbody></table></div>
+            <div class="t7-sum">
+              <div class="r"><span>原价合计</span><b>${money(total())}</b></div>
+              <div class="r"><span>折扣</span><b>100%</b></div>
+              <div class="r"><span>费用项</span><b>¥0.00</b></div>
+            </div>
+          </div>
+          <div class="t7-big"><span>应收金额<br><span style="font-size:9px;color:#5f9dab">含套餐 ${esc(S.pkg)}</span></span><b>${money(total())}</b></div>
+          <div class="t7-flag">⚑ 女性受检人已默认排除放射类组合，如需加检请手动勾选</div>
+
+          <div class="t7-card" style="margin-top:12px">
+            <div class="hd"><b>可加组合</b><em>点行加入</em></div>
+            <div class="bd" style="padding:8px 0 4px">
+              <div class="chips" style="padding:0 10px 6px">${['全部','检验科','功能科','放射科','超声科'].map(d=>`<span class="chip ${S.dept===d?'on':''}" data-act="dept" data-name="${d}">${d}</span>`).join('')}</div>
+              <div class="t7-scroll" style="max-height:210px"><table class="t7-tb"><tbody>${combo}</tbody></table></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= V8 套餐商店式 ================= */
+function renderV8(){
+  const cards = PKGS.map(p => `<div class="pkgc ${S.pkg===p.n?'on':''}" data-act="pkg" data-name="${esc(p.n)}">
+    ${p.hot?`<span class="tg">${p.hot}</span>`:''}
+    <div class="pn">${esc(p.n)}</div>
+    <div class="pd">含 ${p.cnt} 项 · 适用 ${p.sex}${p.mar!=='不限'?' / '+p.mar:''}</div>
+    <div class="pp"><i>¥</i><b>${p.p}</b></div>
+    <div class="pl">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+  </div>`).join('');
+
+  const items = S.cart.map(c => `<div class="citem"><span class="cn">${esc(c.n)}</span><span class="cp">${money(c.p)}</span>
+    <button class="cx" data-act="del" data-name="${esc(c.n)}">✕</button></div>`).join('');
+
+  const depts = [...new Set(COMBOS.map(c=>c.d))];
+  const accBody = depts.map(d => `
+    <div class="acc" style="margin-top:0">
+      <div class="ah"><b>${esc(d)}</b><em>${COMBOS.filter(c=>c.d===d).length} 项</em></div>
+      <div class="arow">${COMBOS.filter(c=>c.d===d).map(c=>`<div class="ai ${inCart(c.n)?'done':''}" data-act="add" data-name="${esc(c.n)}">
+        <b>${esc(c.n)}</b><span class="p">${money(c.p)}</span><span class="tiny">${inCart(c.n)?'已加':'＋'}</span></div>`).join('')}</div>
+    </div>`).join('');
+
+  return `
+  <div class="t8">
+    <div class="t8-top">
+      <div class="t8-av">张</div>
+      <div>
+        <b>${esc(P.name)}</b> <span class="tiny">${P.gender} · ${P.age} 岁 · ${esc(P.examType)}</span>
+        <div class="meta">${esc(P.idCard)} · ${esc(P.phone)} · ${esc(P.company)} · 预检 ${esc(P.preDate)}</div>
+      </div>
+      <div class="flex" style="margin-left:auto">
+        <button class="btn" style="height:30px;font-size:11.5px">读卡</button>
+        <button class="btn" style="height:30px;font-size:11.5px">历史套餐</button>
+      </div>
+    </div>
+
+    <div class="t8-grid">
+      <div>
+        <div class="flex" style="justify-content:space-between;margin-bottom:9px">
+          <b style="font-size:13px;color:#12344d">选套餐</b>
+          <span class="tiny">点卡片选中并带出组合项目 · 当前：<b style="color:#c2410c">${esc(S.pkg)}</b></span>
+        </div>
+        <div class="t8-pkgs">${cards}</div>
+
+        <div class="flex" style="justify-content:space-between;margin:16px 0 9px">
+          <b style="font-size:13px;color:#12344d">加项（按科室）</b>
+          <span class="tiny">点一下加入购物车，绿底表示已加</span>
+        </div>
+        ${accBody}
+      </div>
+
+      <aside class="t8-cart">
+        <div class="ct"><b>已选项目</b><em>${S.cart.length}</em></div>
+        <div class="list">${items || '<div class="tiny" style="padding:14px;text-align:center">还没有项目</div>'}</div>
+        <div class="sum">
+          <div class="r"><span>套餐</span><span>${esc(S.pkg)} ${money(pkgPrice(S.pkg))}</span></div>
+          <div class="r"><span>加项合计</span><span>${money(total())}</span></div>
+          <div class="big"><span>应收</span><b>${money(total() + pkgPrice(S.pkg))}</b></div>
+        </div>
+        <div class="go">
+          <button class="btn pri" style="width:100%;height:36px">保存并生成体检号</button>
+          <div class="flex mt8"><button class="btn" style="flex:1;height:30px;font-size:11.5px">打印导检单</button><button class="btn" style="flex:1;height:30px;font-size:11.5px">清空</button></div>
+        </div>
+      </aside>
+    </div>
+  </div>`;
+}
+
+/* ================= V9 导检单实时预览 ================= */
+function renderV9(){
+  const secs = [
+    { k:'g1', n:'体检与证件', g:0 }, { k:'g2', n:'基本信息', g:1 },
+    { k:'g3', n:'工作与联系', g:2 }, { k:'g4', n:'其他信息', g:3 }
+  ];
+  const form = secs.map(s => `<div class="t9-sec ${S.t9open[s.k]?'':'closed'}">
+      <div class="sh" data-act="t9sec" data-name="${s.k}"><b>${s.n}</b><span class="tiny">${GROUPS[s.g].f.length} 项</span><span class="arw">▾</span></div>
+      <div class="sc">${groupFields(GROUPS[s.g], 2)}</div>
+    </div>`).join('');
+
+  const rows = S.cart.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.n)}</td><td>${esc(c.d)}</td><td style="text-align:right">${money(c.p)}</td>
+    <td style="text-align:center">${i<2?'已完成':'待检'}</td></tr>`).join('');
+
+  return `
+  <div class="t9">
+    <div class="t9-form">
+      <div class="hd"><b>受检人信息</b><span class="tiny">${esc(P.name)} · ${P.gender} · ${P.age} 岁</span>
+        <div class="sw"><button class="on">全部展开</button><button>只看未填</button></div>
+      </div>
+      ${form}
+      <div class="t9-sec">
+        <div class="sh"><b>体检项目</b><span class="tiny">${S.cart.length} 项</span><span class="arw">▾</span></div>
+        <div class="sc">
+          <div class="chips" style="margin-bottom:8px">${['全部','检验科','功能科','放射科','超声科'].map(d=>`<span class="chip ${S.dept===d?'on':''}" data-act="dept" data-name="${d}">${d}</span>`).join('')}</div>
+          <div style="border:1px solid #eef1f5;border-radius:8px;overflow:hidden">
+            <table style="width:100%;border-collapse:collapse;font-size:11.5px">
+              <thead><tr style="background:#fafbfd"><th style="text-align:left;padding:6px 9px;color:#93a2b2;font-weight:500;font-size:10.5px">组 合</th><th style="text-align:right;padding:6px 9px;color:#93a2b2;font-weight:500;font-size:10.5px;width:64px">价格</th><th style="width:74px"></th></tr></thead>
+              <tbody>${COMBOS.filter(c=>S.dept==='全部'||c.d===S.dept).map(c=>`<tr><td style="padding:5px 9px;border-top:1px solid #f2f5f9">${esc(c.n)}<span class="tiny"> ${c.d}</span></td><td style="padding:5px 9px;border-top:1px solid #f2f5f9;text-align:right;color:#c2410c">${money(c.p)}</td>
+                <td style="padding:5px 6px;border-top:1px solid #f2f5f9">${inCart(c.n)?`<span class="tiny" style="color:#0f8a4d">已加</span>`:`<button data-act="add" data-name="${esc(c.n)}" style="border:0;background:none;color:#1668dc;font-size:11px;cursor:pointer">加入</button>`}</td></tr>`).join('')}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="t9-preview">
+      <div class="a4wrap">
+        <div class="a4">
+          <div class="ah"><b>健康体检导检单</b><span>HEALTH EXAMINATION GUIDE</span></div>
+          <div class="row">
+            <div><i>姓名 </i><b>${esc(P.name)}</b></div>
+            <div><i>性别 </i><b>${P.gender}</b></div>
+            <div><i>年龄 </i><b>${P.age} 岁</b></div>
+            <div><i>体检号 </i><b>待生成</b></div>
+            <div><i>体检类别 </i><b>${esc(P.examType)}</b></div>
+            <div><i>单位 </i><b>${esc(P.company)}</b></div>
+            <div><i>套餐 </i><b>${esc(S.pkg)}</b></div>
+            <div><i>预检 </i><b>${esc(P.preDate)}</b></div>
+            <div><i>电话 </i><b>${esc(P.phone)}</b></div>
+          </div>
+          <table><thead><tr><th style="width:22px">#</th><th>项目</th><th style="width:52px">科室</th><th style="width:44px">价格</th><th style="width:42px">状态</th></tr></thead>
+            <tbody>${rows}</tbody></table>
+          <div class="tip">
+            1. 请空腹 8 小时以上，抽血与腹部彩超完成后可进食；<br>
+            2. 请按科室顺序检查，全部项目完成后将导检单交回前台；<br>
+            3. 女性经期请勿做尿常规与妇科检查，怀孕或疑孕者请提前告知。
+          </div>
+          <div class="bc"><div class="barcode"></div><div class="pg">第 1 页 / 共 1 页 · 应收 ${money(total())}</div></div>
+        </div>
+      </div>
+      <div class="pvbar">
+        <button class="btn">打印预览</button>
+        <button class="btn pri">保存并打印</button>
+      </div>
+      <div class="tiny mt8" style="text-align:center">右侧为最终打印版面（A4），字段与项目改动即时同步</div>
+    </aside>
+  </div>`;
+}
+
+/* ================= V10 表格批量录入 ================= */
+function renderV10(){
+  const rows = S.batch.map((r,i) => `<tr class="${r.ok?'done':''}">
+    <td class="stick">${i+1}</td>
+    <td><input class="c" value="${esc(r.name)}" data-row="${i}" data-f="name"></td>
+    <td style="width:62px"><select class="c" data-row="${i}" data-f="sex"><option ${r.sex==='女'?'selected':''}>女</option><option ${r.sex==='男'?'selected':''}>男</option></select></td>
+    <td style="width:58px"><input class="c" value="${r.age}" data-row="${i}" data-f="age"></td>
+    <td style="width:172px"><input class="c" value="${esc(r.id)}" data-row="${i}" data-f="id"></td>
+    <td style="width:118px"><input class="c" value="${esc(r.tel)}" data-row="${i}" data-f="tel"></td>
+    <td style="width:112px"><select class="c" data-row="${i}" data-f="type">
+      <option ${r.type==='健康体检'?'selected':''}>健康体检</option><option ${r.type==='入职体检'?'selected':''}>入职体检</option><option ${r.type==='学生体检'?'selected':''}>学生体检</option></select></td>
+    <td style="width:150px"><select class="c" data-row="${i}" data-f="pkg">${PKGS.map(p=>`<option ${r.pkg===p.n?'selected':''}>${p.n}</option>`).join('')}</select></td>
+    <td style="width:66px;text-align:center">${r.cnt}</td>
+    <td class="am" style="width:78px">${money(r.amt)}</td>
+    <td style="width:76px"><span class="st ${r.ok?'ok':''}">${r.ok?'已保存':'待保存'}</span></td>
+    <td style="width:96px"><button class="btn" style="height:24px;padding:0 8px;font-size:10.5px">${r.ok?'打印':'保存'}</button></td>
+  </tr>`).join('');
+
+  const amt = S.batch.reduce((a,b)=>a+Number(b.amt||0),0);
+  return `
+  <div class="t10">
+    <div class="t10-top">
+      <b>批量登记</b><span class="tiny">一行一人 · Tab 横向流转 · 回车换行</span>
+      <div class="sp">
+        <input class="ti" placeholder="扫证件 / 输体检号快速建行" style="height:30px;width:220px;border:1px solid #d8e0ea;border-radius:7px;padding:0 9px;font-size:12px">
+        <button class="btn" style="height:30px;font-size:11.5px">批量套套餐</button>
+        <button class="btn" style="height:30px;font-size:11.5px">导入名单</button>
+        <button class="btn pri" style="height:30px;font-size:11.5px">全部保存</button>
+      </div>
+    </div>
+    <div class="sheetwrap">
+      <table class="sheet">
+        <thead><tr>
+          <th class="stick" style="width:38px">#</th><th style="width:100px">姓名</th><th style="width:62px">性别</th><th style="width:58px">年龄</th>
+          <th style="width:172px">证件号码</th><th style="width:118px">联系电话</th><th style="width:112px">体检类别</th>
+          <th style="width:150px">套餐</th><th style="width:66px;text-align:center">项目</th><th style="width:78px;text-align:right">金额</th>
+          <th style="width:76px">状态</th><th style="width:96px">操作</th>
+        </tr></thead>
+        <tbody>${rows}
+          <tr><td class="stick">+</td><td colspan="11"><button class="btn" style="height:26px;padding:0 9px;font-size:11px" data-act="newrow">＋ 新增一行</button>
+            <span class="tiny" style="margin-left:8px">从名单导入、刷证件自动建行也走这一屏</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="t10-foot">
+      <div class="stat">
+        <span>人次 <b>${S.batch.length}</b></span>
+        <span>已保存 <b>${S.batch.filter(r=>r.ok).length}</b></span>
+        <span>项目合计 <b>${S.batch.reduce((a,b)=>a+b.cnt,0)}</b></span>
+        <span>金额合计 <b style="color:#c2410c">${money(amt)}</b></span>
+      </div>
+      <div class="right">
+        <button class="btn" style="height:30px;font-size:11.5px">导出名单</button>
+        <button class="btn" style="height:30px;font-size:11.5px">批量打印导检单</button>
+        <button class="btn pri" style="height:30px;font-size:11.5px">保存并生成体检号</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= 渲染与交互 ================= */
+function render(){
+  renderShell();
+  el('sV6').innerHTML = renderV6();
+  el('sV7').innerHTML = renderV7();
+  el('sV8').innerHTML = renderV8();
+  el('sV9').innerHTML = renderV9();
+  el('sV10').innerHTML = renderV10();
+  VERSIONS.forEach(v => el('s' + v.k.toUpperCase()).classList.toggle('on', S.ver === v.k));
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+  const act = t.dataset.act, name = t.dataset.name;
+  if (act === 'ver'){ S.ver = name; render(); return; }
+  if (act === 'dept'){ S.dept = name; render(); return; }
+  if (act === 'pkg'){ S.pkg = name; render(); return; }
+  if (act === 'add'){ const c = COMBOS.find(x=>x.n===name); if (c && !inCart(c.n)){ S.cart.push({n:c.n,p:c.p,d:c.d}); render(); } return; }
+  if (act === 'del'){ S.cart = S.cart.filter(x=>x.n!==name); render(); return; }
+  if (act === 't6nav'){ S.t6nav = name; render();
+    const node = document.getElementById(name);
+    if (node) node.scrollIntoView({ behavior:'smooth', block:'start' });
+    return; }
+  if (act === 't9sec'){ S.t9open[name] = !S.t9open[name]; render(); return; }
+  if (act === 'newrow'){ S.batch.push({ name:'', sex:'女', age:'', id:'', tel:'', type:'健康体检', pkg:S.pkg, cnt:0, amt:0, ok:false }); render(); return; }
+});
+
+render();
+</script>
+</body>
+</html>

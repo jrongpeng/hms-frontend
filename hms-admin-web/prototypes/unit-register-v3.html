@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>单位登记 · 重设计 v3</title>
+<style>
+:root{
+  --bg:#f3f5f8; --card:#fff; --ink:#16222e; --ink2:#3a4a5c; --sub:#6d7f92;
+  --line:#e2e7ee; --line2:#eef1f5;
+  --navy:#1d4e89; --navy-soft:#eaf0f8; --amber:#b9761a; --amber-soft:#fdf3e2;
+  --green:#2f855a; --green-soft:#e9f5ee; --red:#c0392b; --red-soft:#fdecea;
+  --r:10px; --shadow:0 1px 2px rgba(20,35,50,.05);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#c9d4e0;border-radius:9px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#aebdcc;background-clip:content-box}
+a{color:var(--navy);text-decoration:none}
+
+/* ============ 顶栏（浅色） ============ */
+.top{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 22px;position:sticky;top:0;z-index:30}
+.logo{display:flex;align-items:center;gap:9px;font-weight:650;color:var(--ink);letter-spacing:.2px}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px;font-style:normal;font-weight:700}
+.logo small{font-size:10.5px;color:var(--sub);font-weight:400;letter-spacing:.5px;margin-left:2px}
+.nav{display:flex;gap:3px;margin-left:14px}
+.nav a{padding:6px 11px;border-radius:7px;font-size:12.5px;color:var(--ink2)}
+.nav a:hover{background:#f4f6f9}
+.nav a.on{background:var(--navy-soft);color:var(--navy);font-weight:600}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--sub)}
+.who{display:flex;align-items:center;gap:7px}
+.who b{width:26px;height:26px;border-radius:50%;background:#eef2f7;color:var(--ink2);display:grid;place-items:center;font-size:11.5px;font-weight:600}
+
+/* ============ 主区 ============ */
+.main{padding:16px 22px 26px;max-width:1560px;margin:0 auto}
+.phead{display:flex;align-items:flex-end;gap:12px;margin-bottom:13px}
+.phead h1{margin:0;font-size:20px;letter-spacing:.2px;display:flex;align-items:center;gap:9px}
+.ver{font-size:10.5px;font-weight:500;color:#7c5a17;background:var(--amber-soft);border:1px solid #f0dcba;border-radius:5px;padding:2px 7px;letter-spacing:.3px}
+.phead p{margin:3px 0 0;font-size:12px;color:var(--sub)}
+.phead .acts{margin-left:auto;display:flex;gap:8px}
+
+.btn{height:32px;padding:0 13px;border-radius:7px;border:1px solid #d5dde6;background:#fff;color:var(--ink2);font-size:12.5px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn:hover{border-color:#b9c6d5;color:var(--ink);background:#fafbfd}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.pri:hover{background:#1a4479;color:#fff}
+.btn.sm{height:27px;padding:0 10px;font-size:12px;border-radius:6px}
+.btn.link{border:none;background:none;color:var(--navy);padding:0;height:auto;font-size:12.3px}
+.btn.link:hover{text-decoration:underline;background:none}
+.btn.link.warn{color:var(--amber)}
+.btn.link.red{color:var(--red)}
+
+/* ============ 指标条 ============ */
+.kpi-strip{background:#fff;border:1px solid var(--line);border-radius:var(--r);display:grid;grid-template-columns:repeat(4,1fr);box-shadow:var(--shadow);overflow:hidden;margin-bottom:13px}
+.kpi-strip > div{padding:12px 16px;border-right:1px solid var(--line2)}
+.kpi-strip > div:last-child{border-right:none}
+.kpi-strip label{font-size:11.5px;color:var(--sub);display:block}
+.kpi-strip b{font-size:22px;font-weight:650;letter-spacing:.2px;display:block;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi-strip b small{font-size:11.5px;font-weight:400;color:var(--sub);margin-left:4px}
+.kpi-strip i{font-style:normal;font-size:11.5px;color:var(--sub)}
+.kpi-strip i em{font-style:normal;color:var(--green);font-weight:600}
+.kpi-strip i em.warn{color:var(--amber)}
+
+/* ============ 工具栏 ============ */
+.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:13px;flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:7px;height:33px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:0 10px;width:290px}
+.search:focus-within{border-color:#a9bed8;box-shadow:0 0 0 3px rgba(29,78,137,.08)}
+.search input{border:none;outline:none;flex:1;font-size:12.5px;font-family:inherit;background:none;color:var(--ink)}
+.sel{height:33px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:12.5px;color:var(--ink2);padding:0 8px;font-family:inherit;cursor:pointer}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff}
+.seg button{border:none;background:none;padding:0 12px;height:31px;font-size:12.3px;color:var(--ink2);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px}
+.seg button + button{border-left:1px solid var(--line2)}
+.seg button.on{background:var(--navy-soft);color:var(--navy);font-weight:600}
+.toolbar .spacer{flex:1}
+.toolbar .count{font-size:12px;color:var(--sub)}
+.toolbar .count b{color:var(--ink);font-weight:600}
+
+/* ============ 单位卡片 ============ */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ucard{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:13px 14px 11px;cursor:pointer;transition:.16s;box-shadow:var(--shadow)}
+.ucard:hover{border-color:#b8cbe2;box-shadow:0 4px 14px rgba(24,48,78,.09);transform:translateY(-1px)}
+.ucard::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:2.5px;border-radius:3px;background:#cfdae6}
+.ucard.due::before{background:var(--amber)}
+.ucard.clear::before{background:var(--green)}
+.ucard.hide{opacity:.72}
+.uc-head{display:flex;align-items:flex-start;gap:9px;padding-left:6px}
+.ava{width:33px;height:33px;border-radius:8px;background:#eef2f8;color:var(--navy);display:grid;place-items:center;font-weight:650;font-size:13px;flex:0 0 auto}
+.uc-title{min-width:0;flex:1}
+.uc-title b{display:block;font-size:13.4px;font-weight:600;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.uc-title span{display:block;font-size:11px;color:var(--sub);margin-top:2px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;padding:1px 6px;border-radius:4px;border:1px solid #e3e8ef;color:#5b6b7d;background:#fafbfd;white-space:nowrap}
+.chip.navy{color:var(--navy);border-color:#cfdff2;background:var(--navy-soft)}
+.chip.amber{color:var(--amber);border-color:#f0dcba;background:var(--amber-soft)}
+.chip.green{color:var(--green);border-color:#cfe8d9;background:var(--green-soft)}
+.chip.red{color:var(--red);border-color:#f5d5d1;background:var(--red-soft)}
+.chip.gray{color:#8496a8}
+.uc-tags{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0 0 6px}
+.uc-body{display:flex;align-items:center;gap:12px;margin-top:11px;padding:10px 0 0;border-top:1px dashed var(--line);padding-left:6px}
+.ring{width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--p)*1%), #e9eef4 0);display:grid;place-items:center;position:relative;flex:0 0 auto}
+.ring::after{content:'';position:absolute;inset:5px;background:#fff;border-radius:50%}
+.ring span{position:relative;z-index:1;font-size:10.5px;font-weight:650;color:var(--green);font-variant-numeric:tabular-nums}
+.ring.low{background:conic-gradient(var(--amber) calc(var(--p)*1%), #e9eef4 0)}
+.ring.low span{color:var(--amber)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1;min-width:0}
+.metrics div{min-width:0}
+.metrics label{display:block;font-size:10.5px;color:var(--sub)}
+.metrics b{font-size:13px;font-weight:620;font-variant-numeric:tabular-nums;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metrics b.money{color:var(--navy)}
+.metrics b.money.due{color:var(--amber)}
+.uc-foot{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line2);padding-left:6px;font-size:11.3px;color:var(--sub)}
+.uc-foot .spacer{flex:1}
+
+/* ============ 台账表 ============ */
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+table.tb{width:100%;border-collapse:collapse;font-size:12.4px}
+table.tb th{background:#f8fafc;border-bottom:1px solid var(--line);color:#5c6d80;font-size:11.6px;font-weight:600;text-align:left;padding:9px 12px;white-space:nowrap}
+table.tb td{padding:9px 12px;border-bottom:1px solid var(--line2);color:var(--ink2);vertical-align:middle}
+table.tb tbody tr:hover td{background:#fafcfe;cursor:pointer}
+table.tb tr:last-child td{border-bottom:none}
+table.tb td.num,table.tb th.num{text-align:right;font-variant-numeric:tabular-nums}
+table.tb td.strong{color:var(--ink);font-weight:600}
+table.tb td.muted{color:var(--sub)}
+.cell-unit{display:flex;align-items:center;gap:8px}
+.cell-unit .ava{width:26px;height:26px;border-radius:6px;font-size:11.5px}
+.cell-unit b{font-size:12.6px;font-weight:600;color:var(--ink);display:block;line-height:1.35}
+.cell-unit span{font-size:10.8px;color:var(--sub)}
+.mini-bar{height:5px;border-radius:5px;background:#edf1f6;overflow:hidden;margin-top:4px;width:80px}
+.mini-bar i{display:block;height:100%;background:var(--green);border-radius:5px}
+.mini-bar.low i{background:var(--amber)}
+.pager{display:flex;align-items:center;gap:10px;padding:9px 13px;border-top:1px solid var(--line2);font-size:11.8px;color:var(--sub);background:#fcfdfe}
+.pager .spacer{flex:1}
+.pager button{width:24px;height:24px;border:1px solid var(--line);background:#fff;border-radius:5px;color:var(--ink2);cursor:pointer;font-size:11.5px}
+.pager button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.empty{padding:40px;text-align:center;color:var(--sub);font-size:12.5px}
+
+/* ============ 单位工作台 ============ */
+.crumb{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--sub);margin-bottom:11px}
+.crumb button{border:none;background:none;color:var(--navy);font-size:12px;cursor:pointer;padding:0;font-family:inherit;display:inline-flex;align-items:center;gap:4px}
+.crumb button:hover{text-decoration:underline}
+.crumb .sep{color:#c3ceda}
+
+.wb-head{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);margin-bottom:12px}
+.wb-top{display:flex;align-items:flex-start;gap:12px}
+.wb-top .ava{width:44px;height:44px;font-size:17px;border-radius:10px}
+.wb-title{min-width:0;flex:1}
+.wb-title h2{margin:0;font-size:17.5px;letter-spacing:.2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wb-title .meta{font-size:11.8px;color:var(--sub);margin-top:4px;display:flex;gap:14px;flex-wrap:wrap}
+.wb-title .meta i{font-style:normal;color:var(--ink2)}
+.wb-acts{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.wb-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:13px;border-top:1px solid var(--line2);padding-top:12px}
+.wb-kpis > div{padding-right:18px;border-right:1px dashed var(--line);margin-right:18px}
+.wb-kpis > div:last-child{border-right:none;margin-right:0}
+.wb-kpis label{font-size:11px;color:var(--sub);display:block}
+.wb-kpis b{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+.wb-kpis b small{font-size:11px;color:var(--sub);font-weight:400;margin-left:3px}
+.wb-kpis b.amber{color:var(--amber)}
+
+.wb-body{display:grid;grid-template-columns:196px minmax(0,1fr);gap:12px;align-items:start}
+.wnav{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:7px;box-shadow:var(--shadow);position:sticky;top:70px}
+.wnav button{width:100%;display:flex;align-items:center;gap:8px;border:none;background:none;padding:9px 9px;border-radius:7px;font-size:12.5px;color:var(--ink2);cursor:pointer;font-family:inherit;text-align:left}
+.wnav button:hover{background:#f6f8fb}
+.wnav button.on{background:var(--navy-soft);color:var(--navy);font-weight:600}
+.wnav button i{font-style:normal;font-size:10.5px;color:#93a3b5;min-width:16px;font-variant-numeric:tabular-nums}
+.wnav button.on i{color:var(--navy)}
+.wnav button .st{margin-left:auto;font-size:10px;color:var(--sub)}
+.wnav button .st.done{color:var(--green)}
+.wnav button .st.warn{color:var(--amber)}
+.wnav .div{height:1px;background:var(--line2);margin:6px 4px}
+.wnav .hint{font-size:10.5px;color:#93a3b5;padding:2px 9px 6px;line-height:1.5}
+
+.sec{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.sec + .sec{margin-top:12px}
+.sec-h{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line2)}
+.sec-h h3{margin:0;font-size:13.2px;font-weight:600}
+.sec-h .sub{font-size:11.4px;color:var(--sub)}
+.sec-h .right{margin-left:auto;display:flex;gap:7px;align-items:center}
+.sec-b{padding:13px 14px}
+.sec-b.flush{padding:0}
+
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 22px}
+.kv > div{min-width:0}
+.kv label{display:block;font-size:11px;color:var(--sub);margin-bottom:1px}
+.kv span{font-size:12.6px;color:var(--ink);word-break:break-all}
+.kv span.dim{color:var(--sub)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.note{display:flex;gap:9px;border:1px solid #dce6f1;background:#f6f9fc;border-radius:8px;padding:9px 11px;font-size:11.8px;color:#42586d;line-height:1.6}
+.note b{color:var(--navy)}
+.note.amber{border-color:#f0dcba;background:#fdf9f0}
+.note.amber b{color:var(--amber)}
+
+.tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:1px solid var(--line)}
+.tl li{position:relative;padding:0 0 12px 12px;font-size:12px;color:var(--ink2)}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:'';position:absolute;left:-18px;top:4px;width:7px;height:7px;border-radius:50%;background:#cbd7e3;border:2px solid #fff}
+.tl li b{color:var(--ink)}
+.tl li time{display:block;font-size:10.8px;color:var(--sub);margin-top:1px}
+
+.pkg-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.pkg{border:1px solid var(--line);border-radius:9px;padding:11px 12px;background:#fff}
+.pkg .t{display:flex;align-items:flex-start;gap:8px}
+.pkg .t b{font-size:12.6px}
+.pkg .t .right{margin-left:auto}
+.pkg p{margin:6px 0 0;font-size:11.5px;color:var(--sub);line-height:1.55}
+.pkg .row{display:flex;gap:18px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+.pkg .row div{font-size:10.8px;color:var(--sub)}
+.pkg .row div b{display:block;font-size:12.6px;color:var(--ink);margin-top:1px}
+
+.aging{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.aging div{border:1px solid var(--line2);border-radius:8px;padding:9px 11px;background:#fbfcfd}
+.aging label{font-size:10.8px;color:var(--sub)}
+.aging b{font-size:15px;font-weight:650;display:block;margin-top:1px;font-variant-numeric:tabular-nums}
+.aging b.red{color:var(--red)}
+.aging b.amber{color:var(--amber)}
+.aging b.green{color:var(--green)}
+.aging .bar{height:5px;border-radius:5px;background:#eef2f7;margin-top:6px;overflow:hidden}
+.aging .bar i{display:block;height:100%;border-radius:5px}
+
+/* ============ 抽屉 ============ */
+.mask{position:fixed;inset:0;background:rgba(16,30,44,.32);opacity:0;pointer-events:none;transition:.18s;z-index:40}
+.mask.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:660px;max-width:96vw;background:#fff;z-index:41;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .26s cubic-bezier(.33,.72,.28,1);box-shadow:-18px 0 48px rgba(16,34,52,.2)}
+.drawer.on{transform:none}
+.drawer.wide{width:820px}
+.dh{padding:14px 18px 12px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start;background:#fcfdfe}
+.dh h3{margin:0;font-size:14.6px}
+.dh p{margin:3px 0 0;font-size:11.8px;color:var(--sub)}
+.x{margin-left:auto;width:28px;height:28px;border:none;background:none;border-radius:6px;color:#8b9caf;font-size:15px;cursor:pointer;display:grid;place-items:center}
+.x:hover{background:#f0f4f8;color:var(--ink)}
+.db{flex:1;overflow:auto;padding:15px 18px 20px}
+.df{padding:11px 18px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;background:#fcfdfe}
+.df .sum{margin-right:auto;font-size:12.4px;color:var(--sub)}
+.df .sum b{color:var(--navy);font-size:15px;font-variant-numeric:tabular-nums}
+
+.form{display:grid;grid-template-columns:1fr 1fr;gap:11px 14px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f.full{grid-column:1/-1}
+.f label{font-size:11.5px;color:#5b6c7f}
+.f label i{color:var(--red);font-style:normal;margin-left:2px}
+.f input,.f select,.f textarea{height:33px;border:1px solid #dbe2ea;border-radius:7px;padding:0 9px;font-size:12.6px;font-family:inherit;color:var(--ink);outline:none;background:#fff;width:100%}
+.f textarea{height:auto;padding:7px 9px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:#a3bcd8;box-shadow:0 0 0 3px rgba(29,78,137,.08)}
+.f .tip{font-size:10.8px;color:#93a3b5}
+.sect{font-size:12px;font-weight:600;margin:17px 0 9px;display:flex;align-items:center;gap:7px}
+.sect:first-child{margin-top:0}
+.sect::before{content:'';width:3px;height:11px;border-radius:2px;background:var(--navy)}
+
+.steps{display:flex;gap:8px;margin-bottom:14px}
+.steps div{flex:1;display:flex;align-items:center;gap:7px;border:1px solid var(--line2);border-radius:8px;padding:7px 9px;font-size:11.8px;color:var(--sub);background:#fbfcfd}
+.steps div b{width:18px;height:18px;border-radius:50%;background:#eef2f7;color:#6d7f92;display:grid;place-items:center;font-size:10.5px;font-weight:600}
+.steps div.on{border-color:#c5d7ec;background:var(--navy-soft);color:var(--navy);font-weight:600}
+.steps div.on b{background:var(--navy);color:#fff}
+.steps div.done b{background:var(--green);color:#fff}
+
+.drop{border:1.5px dashed #c7d5e4;border-radius:9px;padding:24px;text-align:center;background:#fafcfe;color:var(--sub);font-size:12.4px}
+.drop b{display:block;color:var(--ink);font-size:13px;margin-bottom:4px}
+.drop .row{margin-top:10px;display:flex;gap:8px;justify-content:center}
+
+.pick-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:11px}
+.pick-bar select{height:32px;border:1px solid #dbe2ea;border-radius:7px;font-size:12.5px;padding:0 8px;font-family:inherit;min-width:260px;background:#fff}
+.pick-bar .tag-n{font-size:11.5px;color:var(--navy);background:var(--navy-soft);border:1px solid #cfdff2;border-radius:20px;padding:2px 9px}
+.chk{width:14px;height:14px;accent-color:var(--navy);cursor:pointer;vertical-align:-2px}
+
+.toasts{position:fixed;top:16px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;align-items:center;z-index:60;pointer-events:none}
+.toast{background:#1c3448;color:#eaf2f8;font-size:12.4px;padding:9px 15px;border-radius:7px;box-shadow:0 10px 26px rgba(14,32,48,.28);opacity:0;transform:translateY(-6px);transition:.2s}
+.toast.on{opacity:1;transform:none}
+
+.hidden{display:none !important}
+@media (max-width:1320px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><i>检</i>慧检健康管理<small>HMS</small></div>
+  <nav class="nav">
+    <a href="javascript:;">工作台</a>
+    <a href="javascript:;" class="on">检前登记</a>
+    <a href="javascript:;">检中管理</a>
+    <a href="javascript:;">检后报告</a>
+    <a href="javascript:;">结算中心</a>
+  </nav>
+  <div class="right">
+    <span>滨江院区 · 体检中心</span>
+    <span id="today"></span>
+    <span class="who"><b>戴</b>戴***康</span>
+  </div>
+</header>
+
+<main class="main">
+  <!-- ================= 列表视图 ================= -->
+  <section id="listView">
+    <div class="phead">
+      <div>
+        <h1>单位登记<span class="ver">重设计 v3 · 卡片台账</span></h1>
+        <p>按单位组织客户资产：档案、合同、套餐、名单、结算在同一工作台内闭环</p>
+      </div>
+      <div class="acts">
+        <button class="btn" data-act="import">导入名单</button>
+        <button class="btn" data-act="newContract">新增合同</button>
+        <button class="btn pri" data-act="newUnit">＋ 新增单位</button>
+      </div>
+    </div>
+
+    <div class="kpi-strip" id="kpiStrip"></div>
+
+    <div class="toolbar">
+      <div class="search">
+        <span style="color:#96a7b9;font-size:12px">⌕</span>
+        <input id="q" placeholder="搜索单位名称 / 编码 / 联系人" autocomplete="off" />
+      </div>
+      <select class="sel" id="fType"></select>
+      <select class="sel" id="fSettle">
+        <option value="全部">结算状态：全部</option>
+        <option value="待结算">结算状态：待结算</option>
+        <option value="已结清">结算状态：已结清</option>
+      </select>
+      <div class="seg" id="viewSeg">
+        <button data-act="view" data-v="cards" class="on">卡片视图</button>
+        <button data-act="view" data-v="table">台账视图</button>
+      </div>
+      <div class="spacer"></div>
+      <div class="count" id="count"></div>
+    </div>
+
+    <div id="cardsWrap" class="grid"></div>
+    <div id="tableWrap" class="panel hidden"></div>
+  </section>
+
+  <!-- ================= 工作台视图 ================= -->
+  <section id="wbView" class="hidden"></section>
+</main>
+
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dh">
+    <div style="min-width:0"><h3 id="dTitle"></h3><p id="dSub"></p></div>
+    <button class="x" data-act="closeDrawer">✕</button>
+  </div>
+  <div class="db" id="dBody"></div>
+  <div class="df" id="dFoot"></div>
+</aside>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ============================================================
+   数据
+   ============================================================ */
+const UNITS = [
+  { id:'u1', name:'杭州华泰精密机械有限公司', code:'DW20240018', type:'企业', area:'滨江区', industry:'装备制造', scale:'中型 · 500-999 人',
+    credit:'91330108MA28H7XK3B', legal:'陈建国', contact:'王敏', phone:'138 6612 0043',
+    addr:'杭州市滨江区江陵路 88 号 3 幢 2 层', created:'2024-03-12', hidden:0, manager:'戴***康', level:'重点客户',
+    billing:'杭州华泰精密机械有限公司', taxNo:'91330108MA28H7XK3B', bank:'中国银行滨江支行', acct:'3762 0188 0091 220',
+    people:186, examined:142, pending:86400, aging:46,
+    contracts:[
+      {no:'HT2025-0418',name:'华泰精密 2025 年度职工体检',type:'职业健康体检',from:'2025-03-01',to:'2025-12-31',people:186,amount:118080,settled:86400,pkg:'优选套餐B（男）/ 女职工专项',status:'执行中'},
+      {no:'HT2024-0392',name:'华泰精密 2024 年度职工体检',type:'健康体检',from:'2024-03-01',to:'2024-12-31',people:172,amount:103200,settled:103200,pkg:'优选套餐A（男）',status:'已结束'}
+    ],
+    records:[
+      {date:'2025-11-28',no:'SK20251128003',way:'对公转账',amount:46080,op:'戴***康',note:'第一批次 96 人'},
+      {date:'2025-12-05',no:'SK20251205011',way:'对公转账',amount:40320,op:'戴***康',note:'第二批次 78 人'}
+    ]},
+  { id:'u2', name:'浙江天成建设集团有限公司', code:'DW20240021', type:'企业', area:'上城区', industry:'建筑工程', scale:'大型 · 1000 人以上',
+    credit:'91330102MA2GX8YU6L', legal:'李国强', contact:'张丽', phone:'139 5718 2260',
+    addr:'杭州市上城区秋涛路 258 号天成大厦 18 层', created:'2024-04-02', hidden:0, manager:'戴***康', level:'战略客户',
+    billing:'浙江天成建设集团有限公司', taxNo:'91330102MA2GX8YU6L', bank:'建设银行秋涛支行', acct:'3301 0288 0100 6677',
+    people:240, examined:180, pending:112000, aging:31,
+    contracts:[
+      {no:'HT2025-0521',name:'天成建设 2025 年度职工体检',type:'职业健康体检',from:'2025-04-01',to:'2026-03-31',people:240,amount:158400,settled:112000,pkg:'精英套餐A（男）/ 精英套餐B（女）',status:'执行中'},
+      {no:'HT2025-0522',name:'天成建设高处作业岗专项体检',type:'上岗前体检',from:'2025-06-01',to:'2025-09-30',people:68,amount:24480,settled:0,pkg:'职业专项套餐',status:'待结算'},
+      {no:'HT2024-0470',name:'天成建设 2024 年度职工体检',type:'健康体检',from:'2024-04-01',to:'2025-03-31',people:212,amount:127200,settled:127200,pkg:'优选套餐A（男）',status:'已结束'}
+    ],
+    records:[
+      {date:'2025-09-18',no:'SK20250918007',way:'对公转账',amount:72000,op:'戴***康',note:'第一批次 120 人'},
+      {date:'2025-12-02',no:'SK20251202009',way:'银行承兑',amount:40000,op:'戴***康',note:'第二批次 60 人'}
+    ]},
+  { id:'u3', name:'杭州市西湖区第三小学', code:'DW20240009', type:'事业单位', area:'西湖区', industry:'基础教育', scale:'小型 · 100-299 人',
+    credit:'123301064702831562', legal:'—', contact:'周敏', phone:'136 0651 7788',
+    addr:'杭州市西湖区文二路 21 号', created:'2024-02-26', hidden:0, manager:'王***莉', level:'常规客户',
+    billing:'杭州市西湖区第三小学', taxNo:'123301064702831562', bank:'杭州银行文二路支行', acct:'7570 8100 2266 001',
+    people:96, examined:96, pending:0, aging:0,
+    contracts:[
+      {no:'HT2025-0308',name:'西湖三小 2025 年度教职工体检',type:'健康体检',from:'2025-07-01',to:'2025-10-31',people:96,amount:56640,settled:56640,pkg:'优选套餐A（男）/ 优选套餐B（女）',status:'已结束'}
+    ],
+    records:[{date:'2025-10-22',no:'SK20251022004',way:'事业单位转账',amount:56640,op:'王***莉',note:'一次性结清'}]},
+  { id:'u4', name:'国网杭州供电公司余杭分公司', code:'DW20240026', type:'企业', area:'余杭区', industry:'电力供应', scale:'大型 · 1000 人以上',
+    credit:'91330110MA27KQ6X8T', legal:'赵伟', contact:'蒋晓峰', phone:'137 5820 4419',
+    addr:'杭州市余杭区南苑街道文一西路 1500 号', created:'2024-05-18', hidden:0, manager:'戴***康', level:'战略客户',
+    billing:'国网浙江省电力有限公司杭州供电公司', taxNo:'91330100143000000M', bank:'工商银行武林支行', acct:'1202 0210 0990 0011',
+    people:312, examined:260, pending:152000, aging:52,
+    contracts:[
+      {no:'HT2025-0633',name:'余杭供电 2025 年度职工体检',type:'健康体检',from:'2025-05-01',to:'2026-04-30',people:312,amount:205920,settled:152000,pkg:'精英套餐A（男）/ 精英套餐B（女）',status:'执行中'},
+      {no:'HT2025-0634',name:'余杭供电带电作业岗专项体检',type:'职业健康体检',from:'2025-06-15',to:'2025-12-15',people:74,amount:35520,settled:0,pkg:'职业专项套餐',status:'执行中'}
+    ],
+    records:[{date:'2025-10-30',no:'SK20251030002',way:'对公转账',amount:152000,op:'戴***康',note:'第一批次 260 人'}]},
+  { id:'u5', name:'杭州云栖科技发展有限公司', code:'DW20240031', type:'企业', area:'西湖区', industry:'软件与信息服务', scale:'小型 · 100-299 人',
+    credit:'91330106MA2J4F8H2N', legal:'黄晟', contact:'林小雨', phone:'135 8819 6620',
+    addr:'杭州市西湖区云栖小镇创业大街 7 号楼 5 层', created:'2024-06-11', hidden:0, manager:'王***莉', level:'成长客户',
+    billing:'杭州云栖科技发展有限公司', taxNo:'91330106MA2J4F8H2N', bank:'招商银行西溪支行', acct:'5719 0288 3301 002',
+    people:78, examined:40, pending:36000, aging:12,
+    contracts:[
+      {no:'HT2025-0712',name:'云栖科技 2025 年度员工体检',type:'健康体检',from:'2025-08-01',to:'2026-01-31',people:78,amount:46800,settled:36000,pkg:'优选套餐B（男）/ 优选套餐A（女）',status:'执行中'}
+    ],
+    records:[{date:'2025-12-10',no:'SK20251210006',way:'对公转账',amount:36000,op:'王***莉',note:'预付 60 人'}]},
+  { id:'u6', name:'杭州市拱墅区人民法院', code:'DW20240005', type:'机关', area:'拱墅区', industry:'司法行政', scale:'小型 · 100-299 人',
+    credit:'11330105002455118R', legal:'—', contact:'钱立', phone:'133 0571 9021',
+    addr:'杭州市拱墅区莫干山路 100 号', created:'2024-01-15', hidden:0, manager:'王***莉', level:'常规客户',
+    billing:'杭州市拱墅区人民法院', taxNo:'11330105002455118R', bank:'杭州银行拱墅支行', acct:'7570 8100 1122 088',
+    people:64, examined:64, pending:0, aging:0,
+    contracts:[
+      {no:'HT2025-0201',name:'拱墅法院 2025 年度干警体检',type:'健康体检',from:'2025-03-01',to:'2025-06-30',people:64,amount:38272,settled:38272,pkg:'优选套餐A（男）/ 优选套餐B（女）',status:'已结束'}
+    ],
+    records:[{date:'2025-06-28',no:'SK20250628001',way:'财政支付',amount:38272,op:'王***莉',note:'一次性结清'}]},
+  { id:'u7', name:'杭州医学院附属医院后勤服务中心', code:'DW20240033', type:'事业单位', area:'临平区', industry:'医疗卫生', scale:'中型 · 300-499 人',
+    credit:'12330100MB1A88273K', legal:'—', contact:'孙晓雯', phone:'138 6805 7712',
+    addr:'杭州市临平区迎宾路 369 号', created:'2024-07-08', hidden:1, manager:'戴***康', level:'常规客户',
+    billing:'杭州医学院附属医院', taxNo:'12330100MB1A88273K', bank:'农业银行临平支行', acct:'1905 0104 0011 668',
+    people:120, examined:88, pending:48000, aging:34,
+    contracts:[
+      {no:'HT2025-0805',name:'后勤服务中心 2025 年度职工体检',type:'健康体检',from:'2025-09-01',to:'2026-02-28',people:120,amount:69600,settled:48000,pkg:'优选套餐B（男）',status:'执行中'}
+    ],
+    records:[{date:'2025-11-15',no:'SK20251115008',way:'对公转账',amount:48000,op:'戴***康',note:'第一批次 88 人'}]},
+  { id:'u8', name:'浙江康恩贝制药股份有限公司（杭州厂）', code:'DW20240012', type:'企业', area:'钱塘区', industry:'医药制造', scale:'中型 · 500-999 人',
+    credit:'91330000142918057W', legal:'胡季强', contact:'吴敏', phone:'136 7588 0123',
+    addr:'杭州市钱塘区白杨街道 12 号大街 1 号', created:'2024-03-04', hidden:0, manager:'戴***康', level:'重点客户',
+    billing:'浙江康恩贝制药股份有限公司', taxNo:'91330000142918057W', bank:'中信银行钱塘支行', acct:'8110 7010 1420 0033',
+    people:205, examined:150, pending:96000, aging:18,
+    contracts:[
+      {no:'HT2025-0466',name:'康恩贝杭州厂 2025 年度职工体检',type:'职业健康体检',from:'2025-04-15',to:'2026-04-14',people:205,amount:135300,settled:96000,pkg:'优选套餐B（男）/ 女职工专项',status:'执行中'},
+      {no:'HT2025-0467',name:'康恩贝杭州厂噪声岗专项体检',type:'职业健康体检',from:'2025-05-01',to:'2025-11-30',people:46,amount:18400,settled:0,pkg:'职业专项套餐',status:'待结算'}
+    ],
+    records:[
+      {date:'2025-09-30',no:'SK20250930005',way:'对公转账',amount:60000,op:'戴***康',note:'第一批次 100 人'},
+      {date:'2025-12-08',no:'SK20251208013',way:'对公转账',amount:36000,op:'戴***康',note:'第二批次 50 人'}
+    ]}
+];
+
+const TYPES = ['全部单位','企业','事业单位','机关','社会团体'];
+const NAME_POOL = ['郑海峰','林小雨','陈志强','王丽娟','周建国','吴敏','徐鹏','孙晓雯','胡俊杰','何静','高峰','李娜','张伟民','黄婷','马晓东','杨帆','沈佳','罗永强','谢文','吕倩'];
+const DEPT_POOL = ['生产部','质检部','行政部','财务部','研发中心','仓储物流','设备部'];
+const PKG_M = ['优选套餐B（男）','精英套餐A（男）','入职体检套餐','职业专项套餐','优选套餐A（男）'];
+const PKG_F = ['优选套餐B（女）','精英套餐B（女）','女职工专项','入职体检套餐','优选套餐A（女）'];
+const ST_POOL = ['已检','已检','已检','已结算','在检','待检','待检'];
+const ITEMS = [['一般检查（身高体重血压）',8,'一般检查'],['内科常规',12,'内科'],['外科常规',12,'外科'],['眼科（视力 + 色觉）',10,'眼科'],['耳鼻喉科常规',10,'耳鼻喉科'],['血常规（五分类）',28,'检验科'],['尿常规（11 项）',18,'检验科'],['肝功能（8 项）',46,'检验科'],['肾功能（4 项）',38,'检验科'],['血脂四项',32,'检验科'],['心电图（十二导联）',22,'心电图室'],['胸部 DR 正位片',68,'放射科'],['腹部彩超（肝胆胰脾肾）',88,'超声科'],['纯音听阈测试',40,'耳鼻喉科'],['肺功能检查',60,'呼吸科']];
+
+/* ============================================================
+   状态 / 工具
+   ============================================================ */
+const state = { q:'', type:'全部单位', settle:'全部', view:'cards', unitId:null, section:'info', drawer:null,
+                picked:new Set(), checked:new Set(), settleCtx:null };
+const $ = (s,r=document)=>r.querySelector(s);
+const money = n => '¥' + Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const wan = n => n >= 10000 ? '¥' + (n/10000).toFixed(1) + ' 万' : money(n);
+const unit = () => UNITS.find(u=>u.id===state.unitId);
+const rate = u => u.people ? Math.round(u.examined/u.people*100) : 0;
+
+function toast(t){
+  const w = $('#toasts'); const el = document.createElement('div');
+  el.className='toast'; el.textContent=t; w.appendChild(el);
+  requestAnimationFrame(()=>el.classList.add('on'));
+  setTimeout(()=>{el.classList.remove('on'); setTimeout(()=>el.remove(),240);},2200);
+}
+function tag(s){
+  const map = {'执行中':'navy','待结算':'amber','已结束':'green','已检':'green','已结算':'green','在检':'navy','待检':'gray','已作废':'red'};
+  const dot = {'执行中':'#1d4e89','待结算':'#b9761a','已结束':'#2f855a','已检':'#2f855a','已结算':'#2f855a','在检':'#1d4e89','待检':'#9aabbd'};
+  return '<span class="chip ' + (map[s]||'') + '"><i style="width:5px;height:5px;border-radius:50%;background:' + (dot[s]||'#9aabbd') + ';display:inline-block"></i>' + s + '</span>';
+}
+function roster(u,n=20){
+  const seed = parseInt(u.id.replace('u',''),10) || 1;
+  return Array.from({length:n},(_,i)=>{
+    const idx=(i*3+seed*5)%NAME_POOL.length;
+    const sex=(idx+i)%2===0?'男':'女';
+    return { id:u.id+'-r'+i, name:NAME_POOL[idx], sex, age:24+((i*7+seed*3)%33),
+      dept:DEPT_POOL[(i+seed)%DEPT_POOL.length],
+      pkg: sex==='男'?PKG_M[(i+seed)%PKG_M.length]:PKG_F[(i+seed)%PKG_F.length],
+      status:ST_POOL[(i+seed)%ST_POOL.length],
+      phone:'1'+(3+i%6)+' '+(1000+((i*137+seed*53)%8999))+' '+(1000+((i*271+seed*97)%8999)),
+      contract:u.contracts[0]?u.contracts[0].no:'—' };
+  });
+}
+
+/* ============================================================
+   列表视图
+   ============================================================ */
+function renderKpi(){
+  const p=UNITS.reduce((a,u)=>a+u.people,0), e=UNITS.reduce((a,u)=>a+u.examined,0), d=UNITS.reduce((a,u)=>a+u.pending,0);
+  const due=UNITS.filter(u=>u.pending>0).length;
+  $('#kpiStrip').innerHTML =
+    '<div><label>合作单位</label><b>'+UNITS.length+'<small>家</small></b><i>本月新增 <em>2 家</em> · 隐藏 1 家</i></div>'+
+    '<div><label>在册人员</label><b>'+p.toLocaleString()+'<small>人</small></b><i>14 份合同在有效期内</i></div>'+
+    '<div><label>已完成体检</label><b>'+e.toLocaleString()+'<small>人</small></b><i>整体完成率 <em>'+(p? (e/p*100).toFixed(1):0)+'%</em></i></div>'+
+    '<div><label>待结算金额</label><b style="font-size:20px">'+money(d)+'</b><i><em class="warn">'+due+' 家单位</em> · 最长账龄 52 天</i></div>';
+}
+function renderTypeSel(){
+  $('#fType').innerHTML = TYPES.map(t=>'<option value="'+t+'"'+(state.type===t?' selected':'')+'>单位类型：'+t+'</option>').join('');
+}
+function filtered(){
+  const q = state.q.trim().toLowerCase();
+  return UNITS.filter(u=>{
+    if(state.type!=='全部单位' && u.type!==state.type) return false;
+    if(state.settle==='待结算' && u.pending<=0) return false;
+    if(state.settle==='已结清' && u.pending>0) return false;
+    if(!q) return true;
+    return (u.name+u.code+u.contact+u.phone).toLowerCase().includes(q);
+  });
+}
+function renderList(){
+  const list = filtered();
+  $('#count').innerHTML = '共 <b>'+list.length+'</b> 家单位 · 待结算 <b>'+money(list.reduce((a,u)=>a+u.pending,0))+'</b>';
+  const cards = $('#cardsWrap'), table = $('#tableWrap');
+
+  if(state.view==='cards'){
+    cards.classList.remove('hidden'); table.classList.add('hidden');
+    if(!list.length){ cards.innerHTML = '<div class="panel empty">没有匹配的单位，试试更换关键词或筛选条件</div>'; return; }
+    cards.innerHTML = list.map(u=>{
+      const p = rate(u), due = u.pending>0;
+      return '<article class="ucard '+(due?'due':'clear')+(u.hidden?' hide':'')+'" data-act="open" data-id="'+u.id+'">'+
+        '<div class="uc-head">'+
+          '<div class="ava">'+u.name.slice(0,1)+'</div>'+
+          '<div class="uc-title"><b>'+u.name+'</b><span>'+u.code+' · 建档 '+u.created+'</span></div>'+
+          (u.hidden?'<span class="chip gray">隐藏</span>':'<span class="chip '+(u.level==='战略客户'?'amber':'navy')+'">'+u.level+'</span>')+
+        '</div>'+
+        '<div class="uc-tags"><span class="chip">'+u.type+'</span><span class="chip">'+u.area+'</span><span class="chip">'+u.scale+'</span></div>'+
+        '<div class="uc-body">'+
+          '<div class="ring'+(p<70?' low':'')+'" style="--p:'+p+'"><span>'+p+'%</span></div>'+
+          '<div class="metrics">'+
+            '<div><label>在册</label><b>'+u.people+' <span style="font-size:10.5px;color:#8b9caf">人</span></b></div>'+
+            '<div><label>已检</label><b>'+u.examined+' <span style="font-size:10.5px;color:#8b9caf">人</span></b></div>'+
+            '<div><label>待结算</label><b class="money'+(due?' due':'')+'" style="font-size:12.2px">'+(due?wan(u.pending):'已结清')+'</b></div>'+
+          '</div>'+
+        '</div>'+
+        '<div class="uc-foot">'+
+          '<span>有效合同 '+u.contracts.filter(c=>c.status!=='已结束').length+' 份 / 共 '+u.contracts.length+' 份</span>'+
+          '<span class="spacer"></span>'+
+          '<button class="btn link" data-act="open" data-id="'+u.id+'">打开工作台 →</button>'+
+          '<button class="btn link warn" data-act="settle" data-id="'+u.id+'" data-no="'+(u.contracts.find(c=>c.status!=='已结束')||{}).no+'">结算</button>'+
+        '</div>'+
+      '</article>';
+    }).join('');
+    return;
+  }
+
+  cards.classList.add('hidden'); table.classList.remove('hidden');
+  table.innerHTML =
+    '<table class="tb"><thead><tr><th>单位</th><th>类型 / 地区</th><th>联系人</th><th class="num">在册</th><th style="width:140px">完成率</th><th class="num">有效合同</th><th class="num">待结算</th><th>账龄</th><th style="width:120px">操作</th></tr></thead><tbody>'+
+    list.map(u=>{
+      const p=rate(u);
+      return '<tr data-act="open" data-id="'+u.id+'">'+
+        '<td><div class="cell-unit"><div class="ava">'+u.name.slice(0,1)+'</div><div><b>'+u.name+'</b><span>'+u.code+(u.hidden?' · 已隐藏':'')+'</span></div></div></td>'+
+        '<td class="muted">'+u.type+' · '+u.area+'</td>'+
+        '<td class="muted">'+u.contact+'<br /><span style="font-size:10.8px">'+u.phone+'</span></td>'+
+        '<td class="num">'+u.people+'</td>'+
+        '<td><div style="font-size:11px;color:#6d7f92">'+u.examined+' 人 · '+p+'%</div><div class="mini-bar'+(p<70?' low':'')+'"><i style="width:'+p+'%"></i></div></td>'+
+        '<td class="num">'+u.contracts.filter(c=>c.status!=='已结束').length+'</td>'+
+        '<td class="num '+(u.pending?'strong':'muted')+'">'+(u.pending?money(u.pending):'—')+'</td>'+
+        '<td class="muted">'+(u.aging?u.aging+' 天':'—')+'</td>'+
+        '<td><button class="btn link" data-act="open" data-id="'+u.id+'">工作台</button></td>'+
+      '</tr>';
+    }).join('')+
+    '</tbody></table>'+
+    '<div class="pager"><span>共 '+list.length+' 条</span><span class="spacer"></span><button class="on">1</button><button>2</button><button>›</button></div>';
+}
+
+/* ============================================================
+   单位工作台
+   ============================================================ */
+const SECTIONS = [
+  {k:'info', label:'单位信息', st:'完善', cls:'done'},
+  {k:'contracts', label:'合同管理', st:'', cls:''},
+  {k:'roster', label:'人员名单', st:'', cls:''},
+  {k:'package', label:'套餐配置', st:'', cls:''},
+  {k:'settle', label:'结算对账', st:'', cls:'warn'}
+];
+function renderWorkbench(){
+  const u = unit();
+  if(!u){ location.hash=''; return; }
+  const p = rate(u);
+  const validCnt = u.contracts.filter(c=>c.status!=='已结束').length;
+  const pendingCnt = u.contracts.filter(c=>c.status==='待结算').length;
+
+  const head =
+    '<div class="crumb"><button data-act="back">← 单位登记</button><span class="sep">/</span><span>'+u.name+'</span></div>'+
+    '<div class="wb-head">'+
+      '<div class="wb-top">'+
+        '<div class="ava">'+u.name.slice(0,1)+'</div>'+
+        '<div class="wb-title">'+
+          '<h2>'+u.name+(u.hidden?' <span class="chip gray">已隐藏</span>':'')+'</h2>'+
+          '<div class="meta"><span>编码 <i>'+u.code+'</i></span><span>'+u.type+' · '+u.area+'</span><span>'+u.industry+'</span><span>客户经理 <i>'+u.manager+'</i></span><span>统一社会信用代码 <i>'+u.credit+'</i></span></div>'+
+        '</div>'+
+        '<div class="wb-acts">'+
+          '<button class="btn" data-act="editUnit">编辑资料</button>'+
+          '<button class="btn" data-act="assign">套餐分配</button>'+
+          '<button class="btn" data-act="settleUnit">合同结算</button>'+
+          '<button class="btn pri" data-act="newContract">＋ 新增合同</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="wb-kpis">'+
+        '<div><label>在册人员</label><b>'+u.people+'<small>人</small></b></div>'+
+        '<div><label>已完成体检</label><b>'+u.examined+'<small>人</small></b><span style="font-size:11px;color:#6d7f92;margin-left:6px">'+p+'%</span></div>'+
+        '<div><label>有效合同</label><b>'+validCnt+'<small>份</small></b></div>'+
+        '<div><label>待结算</label><b class="'+(u.pending?'amber':'')+'">'+(u.pending?money(u.pending):'¥0.00')+'</b></div>'+
+      '</div>'+
+    '</div>';
+
+  const nav = '<nav class="wnav">'+
+    SECTIONS.map((s,i)=>{
+      let st = s.st, cls = s.cls;
+      if(s.k==='contracts'){ st = validCnt+' 份'; cls=''; }
+      if(s.k==='roster'){ st = u.people+' 人'; cls=''; }
+      if(s.k==='package'){ st = 'TC500018'; cls=''; }
+      if(s.k==='settle'){ st = pendingCnt? '待结算' : '已结清'; cls = pendingCnt?'warn':'done'; }
+      return '<button class="'+(state.section===s.k?'on':'')+'" data-act="section" data-v="'+s.k+'"><i>0'+(i+1)+'</i>'+s.label+'<span class="st '+cls+'">'+st+'</span></button>';
+    }).join('')+
+    '<div class="div"></div>'+
+    '<button data-act="import">导入人员名单</button>'+
+    '<button data-act="print">导出单位档案</button>'+
+    '<div class="hint">工作台按业务顺序排列：先建合同、再配套餐、导入名单，最后按合同结算。</div>'+
+    '</nav>';
+
+  let body = '';
+  if(state.section==='info') body = secInfo(u);
+  else if(state.section==='contracts') body = secContracts(u);
+  else if(state.section==='roster') body = secRoster(u);
+  else if(state.section==='package') body = secPackage(u);
+  else body = secSettle(u);
+
+  $('#wbView').innerHTML = head + '<div class="wb-body">' + nav + '<div>' + body + '</div></div>';
+}
+
+/* ---- 单位信息 ---- */
+function secInfo(u){
+  const p = rate(u);
+  return '<section class="sec"><div class="sec-h"><h3>主体信息</h3><span class="sub">工商登记口径，用于合同备案与开票</span><div class="right"><button class="btn sm" data-act="editUnit">编辑</button></div></div>'+
+    '<div class="sec-b"><div class="kv">'+
+      kv('单位名称',u.name)+kv('单位编码',u.code)+kv('单位类型',u.type)+
+      kv('统一社会信用代码',u.credit)+kv('法定代表人',u.legal)+kv('所属行业',u.industry)+
+      kv('所属地区',u.area)+kv('单位规模',u.scale)+kv('客户等级',u.level)+
+      kv('单位地址',u.addr,true)+
+    '</div></div></section>'+
+
+    '<div class="two" style="margin-top:12px">'+
+      '<section class="sec" style="margin-top:0"><div class="sec-h"><h3>联系人</h3></div><div class="sec-b"><div class="kv" style="grid-template-columns:1fr 1fr">'+
+        kv('联系人',u.contact)+kv('手机号',u.phone)+kv('客户经理',u.manager)+kv('建档时间',u.created)+
+      '</div><div class="note" style="margin-top:11px"><b>提醒</b><span>到检前 1 天向联系人手机号推送名单确认短信，模板可在基础配置中修改。</span></div></div></section>'+
+      '<section class="sec" style="margin-top:0"><div class="sec-h"><h3>开票信息</h3></div><div class="sec-b"><div class="kv" style="grid-template-columns:1fr 1fr">'+
+        kv('开票名称',u.billing)+kv('纳税人识别号',u.taxNo)+kv('开户银行',u.bank)+kv('银行账号',u.acct)+
+      '</div><div class="note" style="margin-top:11px"><b>结算单抬头</b><span>生成结算单时默认取左侧开票名称与税号，可在结算抽屉内临时修改。</span></div></div></section>'+
+    '</div>'+
+
+    '<section class="sec"><div class="sec-h"><h3>服务概况</h3><span class="sub">本年度进度</span><div class="right"><span class="chip '+(p>=90?'green':'amber')+'">完成率 '+p+'%</span></div></div>'+
+      '<div class="sec-b"><div class="aging" style="grid-template-columns:repeat(4,1fr)">'+
+        '<div><label>在册人数</label><b>'+u.people+'</b></div>'+
+        '<div><label>已完成</label><b class="green">'+u.examined+'</b></div>'+
+        '<div><label>未检 / 在检</label><b>'+(u.people-u.examined)+'</b></div>'+
+        '<div><label>待结算</label><b class="'+(u.pending?'amber':'green')+'">'+(u.pending?money(u.pending):'¥0.00')+'</b></div>'+
+      '</div><div class="note" style="margin-top:12px"><b>业务提示</b><span>该单位共 '+u.contracts.length+' 份合同，其中 '+(u.contracts.filter(c=>c.status!=='已结束').length)+' 份在有效期内；'+(u.pending?'尚有 '+money(u.pending)+' 未收款，账龄 '+u.aging+' 天。':'款项已全部结清。')+'</span></div>'+
+      '</div></section>'+
+
+    '<section class="sec"><div class="sec-h"><h3>档案变更</h3><span class="sub">近 4 条操作留痕</span></div><div class="sec-b"><ul class="tl">'+
+      '<li><b>合同 HT2025-0418 完成第二批次结算</b><time>2025-12-05 10:12 · 戴***康</time></li>'+
+      '<li><b>导入名单 46 人（更新 2 人）</b><time>2025-11-20 15:40 · 王***莉</time></li>'+
+      '<li><b>新增合同「2025 年度职工体检」</b><time>2025-03-02 09:05 · 戴***康</time></li>'+
+      '<li><b>创建单位档案</b><time>'+u.created+' · '+u.manager+'</time></li>'+
+    '</ul></div></section>';
+}
+const kv = (l,v,full)=>'<div'+(full?' style="grid-column:1/-1"':'')+'><label>'+l+'</label><span class="'+(v==='—'?'dim':'')+'">'+(v||'—')+'</span></div>';
+
+/* ---- 合同 ---- */
+function secContracts(u){
+  return '<section class="sec"><div class="sec-h"><h3>合同台账</h3><span class="sub">共 '+u.contracts.length+' 份，'+u.contracts.filter(c=>c.status!=='已结束').length+' 份有效</span>'+
+    '<div class="right"><button class="btn sm" data-act="newContract">＋ 新增合同</button></div></div>'+
+    '<div class="sec-b flush"><table class="tb"><thead><tr><th>合同名称 / 编号</th><th>体检类型</th><th>合同期</th><th class="num">人数</th><th class="num">金额</th><th style="width:130px">收款</th><th>状态</th><th style="width:150px">操作</th></tr></thead><tbody>'+
+    u.contracts.map(c=>{
+      const pct = c.amount? Math.min(100,Math.round(c.settled/c.amount*100)):0;
+      return '<tr>'+
+        '<td><b style="display:block;color:#16222e;font-size:12.5px">'+c.name+'</b><span style="font-size:10.8px;color:#6d7f92">'+c.no+'</span></td>'+
+        '<td class="muted">'+c.type+'</td>'+
+        '<td class="muted" style="font-size:11.8px">'+c.from+'<br />至 '+c.to+'</td>'+
+        '<td class="num">'+c.people+'</td>'+
+        '<td class="num strong">'+money(c.amount)+'</td>'+
+        '<td><div style="font-size:10.8px;color:#6d7f92">'+money(c.settled)+' · '+pct+'%</div><div class="mini-bar'+(pct<100?' low':'')+'"><i style="width:'+pct+'%"></i></div></td>'+
+        '<td>'+tag(c.status)+'</td>'+
+        '<td><button class="btn link" data-act="settle" data-no="'+c.no+'">结算</button>　<button class="btn link" data-act="assign" data-no="'+c.no+'">套餐</button>　<button class="btn link" data-act="editContract" data-no="'+c.no+'">修改</button></td>'+
+      '</tr>';
+    }).join('')+
+    '</tbody></table></div></section>'+
+
+    '<section class="sec"><div class="sec-h"><h3>合同提示</h3><span class="sub">系统按合同期与收款自动计算</span></div><div class="sec-b">'+
+      '<div class="two"><div class="note"><b>即将到期</b><span>'+u.contracts.filter(c=>c.to<'2026-01-01').length+' 份合同将在 2025-12-31 前到期，建议提前 30 天发起续签。</span></div>'+
+      '<div class="note amber"><b>结算提醒</b><span>'+(u.pending?'合同「'+(u.contracts.find(c=>c.status==='待结算')||{}).name+'」等 '+money(u.pending)+' 未收款。':'本期合同款项已结清。')+'</span></div></div>'+
+    '</div></section>';
+}
+
+/* ---- 名单 ---- */
+function secRoster(u){
+  const rows = roster(u);
+  return '<section class="sec"><div class="sec-h"><h3>人员名单</h3><span class="sub">共 '+u.people+' 人 · 本页 20 条</span>'+
+    '<div class="right"><button class="btn sm" data-act="import">导入名单</button><button class="btn sm" data-act="assign">批量分配套餐</button><button class="btn sm" data-act="export">导出</button></div></div>'+
+    '<div class="sec-b" style="padding-bottom:0"><div class="pick-bar">'+
+      '<div class="search" style="width:240px"><span style="color:#96a7b9;font-size:12px">⌕</span><input placeholder="姓名 / 部门 / 手机号" /></div>'+
+      '<select class="sel"><option>体检状态：全部</option><option>待检</option><option>在检</option><option>已检</option></select>'+
+      '<select class="sel"><option>所属合同：全部</option>'+u.contracts.map(c=>'<option>'+c.no+'</option>').join('')+'</select>'+
+      '<span class="tag-n">已选 0 人</span>'+
+    '</div></div>'+
+    '<div class="sec-b flush"><table class="tb"><thead><tr><th style="width:44px" class="num">#</th><th>姓名</th><th>性别 / 年龄</th><th>部门</th><th>体检套餐</th><th>体检状态</th><th>手机号码</th><th>所属合同</th><th style="width:110px">操作</th></tr></thead><tbody>'+
+    rows.map((r,i)=>'<tr><td class="num muted">'+(i+1)+'</td><td class="strong">'+r.name+'</td><td class="muted">'+r.sex+' / '+r.age+'</td><td>'+r.dept+'</td><td>'+r.pkg+'</td><td>'+tag(r.status)+'</td><td class="muted">'+r.phone+'</td><td class="muted">'+r.contract+'</td><td><button class="btn link" data-act="person" data-name="'+r.name+'">档案</button>　<button class="btn link" data-act="assign">改套餐</button></td></tr>').join('')+
+    '</tbody></table></div>'+
+    '<div class="pager"><span>共 '+u.people+' 条，当前 1-20 条</span><span class="spacer"></span><button class="on">1</button><button>2</button><button>3</button><button>›</button></div>'+
+    '</section>';
+}
+
+/* ---- 套餐 ---- */
+function secPackage(u){
+  return '<section class="sec"><div class="sec-h"><h3>单位套餐</h3><span class="sub">编码规则 TC5 + 5 位流水，TC500000 以下为个人套餐保留段</span>'+
+    '<div class="right"><button class="btn sm" data-act="assign">分配套餐</button></div></div>'+
+    '<div class="sec-b"><div class="pkg-grid">'+
+      pkgCard('TC500018','优选套餐B（男）','内科 + 外科 + 检验 8 项 + 心电图 + 胸部 DR',618,u,96)+
+      pkgCard('TC500024','女职工专项','妇科检查 + 乳腺彩超 + TCT + HPV 分型',260,u,42)+
+    '</div>'+
+    '<div class="note" style="margin-top:12px"><b>协议价</b><span>单位套餐单价已按合同折扣下浮，个人自选套餐不参与单位折扣；套餐变更后仅影响未检人员。</span></div>'+
+    '</div></section>'+
+
+    '<section class="sec"><div class="sec-h"><h3>套餐分配记录</h3><div class="right"><span class="sub">共 3 条</span></div></div>'+
+    '<div class="sec-b flush"><table class="tb"><thead><tr><th>分配时间</th><th>套餐</th><th>适用合同</th><th class="num">人数</th><th>操作人</th><th>状态</th></tr></thead><tbody>'+
+      '<tr><td class="muted">2025-11-20 14:32</td><td class="strong">优选套餐B（男）</td><td class="muted">HT2025-0418</td><td class="num">96</td><td class="muted">戴***康</td><td>'+tag('已检')+'</td></tr>'+
+      '<tr><td class="muted">2025-11-20 14:35</td><td class="strong">女职工专项</td><td class="muted">HT2025-0418</td><td class="num">42</td><td class="muted">戴***康</td><td>'+tag('已检')+'</td></tr>'+
+      '<tr><td class="muted">2025-12-16 09:20</td><td class="strong">入职体检套餐</td><td class="muted">HT2025-0418</td><td class="num">8</td><td class="muted">王***莉</td><td>'+tag('待检')+'</td></tr>'+
+    '</tbody></table></div></section>';
+}
+function pkgCard(code,name,desc,price,u,cnt){
+  return '<div class="pkg"><div class="t"><b>'+name+'</b><span class="right chip green">启用</span></div>'+
+    '<p>'+code+' · '+desc+'</p>'+
+    '<div class="row"><div>单价<b>'+money(price)+'</b></div><div>已分配<b>'+cnt+' 人</b></div><div>适用人数<b>'+u.people+' 人</b></div></div></div>';
+}
+
+/* ---- 结算 ---- */
+function secSettle(u){
+  const total = u.contracts.reduce((a,c)=>a+c.amount,0);
+  const paid = u.contracts.reduce((a,c)=>a+c.settled,0);
+  return '<section class="sec"><div class="sec-h"><h3>结算总览</h3><span class="sub">2025 年度 · 含历史合同</span>'+
+    '<div class="right"><button class="btn sm pri" data-act="settleUnit">生成结算单</button><button class="btn sm" data-act="print">导出对账单</button></div></div>'+
+    '<div class="sec-b">'+
+      '<div class="aging" style="grid-template-columns:repeat(4,1fr)">'+
+        '<div><label>合同总额</label><b>'+money(total)+'</b></div>'+
+        '<div><label>已收金额</label><b class="green">'+money(paid)+'</b></div>'+
+        '<div><label>待收金额</label><b class="'+(u.pending?'amber':'green')+'">'+money(total-paid)+'</b></div>'+
+        '<div><label>最长账龄</label><b class="'+(u.aging>45?'red':u.aging>30?'amber':'green')+'">'+(u.aging?u.aging+' 天':'—')+'</b></div>'+
+      '</div>'+
+      '<div class="aging" style="margin-top:11px">'+
+        '<div><label>0-30 天</label><b>'+money(Math.min(u.pending, 40000))+'</b><div class="bar"><i style="width:'+(u.pending?36:0)+'%;background:var(--green)"></i></div></div>'+
+        '<div><label>31-60 天</label><b class="amber">'+money(u.pending>40000?u.pending-40000:0)+'</b><div class="bar"><i style="width:'+(u.pending>40000?48:0)+'%;background:var(--amber)"></i></div></div>'+
+        '<div><label>60 天以上</label><b class="'+((u.aging>60)?'red':'')+'">'+money(0)+'</b><div class="bar"><i style="width:0%;background:var(--red)"></i></div></div>'+
+      '</div>'+
+    '</div></section>'+
+
+    '<section class="sec"><div class="sec-h"><h3>按合同结算</h3><span class="sub">点击「结算」打开明细</span></div>'+
+    '<div class="sec-b"><div class="pkg-grid">'+
+      u.contracts.filter(c=>c.status!=='已结束').map(c=>{
+        const pct = c.amount? Math.round(c.settled/c.amount*100):0;
+        return '<div class="pkg"><div class="t"><b style="font-size:12.2px;line-height:1.45">'+c.name+'</b><span class="right">'+tag(c.status)+'</span></div>'+
+          '<p>'+c.no+'<br />'+c.from+' 至 '+c.to+'</p>'+
+          '<div class="row"><div>合同金额<b>'+money(c.amount)+'</b></div><div>已收<b>'+money(c.settled)+'</b></div><div>待收<b style="color:var(--amber)">'+money(c.amount-c.settled)+'</b></div></div>'+
+          '<div style="margin-top:9px"><button class="btn sm" data-act="settle" data-no="'+c.no+'">打开结算单</button></div></div>';
+      }).join('')+
+    '</div></div></section>'+
+
+    '<section class="sec"><div class="sec-h"><h3>收款记录</h3><span class="sub">对公到账流水</span></div>'+
+    '<div class="sec-b flush"><table class="tb"><thead><tr><th>到账日期</th><th>收款单号</th><th>方式</th><th class="num">金额</th><th>经办人</th><th>备注</th></tr></thead><tbody>'+
+      (u.records.length? u.records.map(r=>'<tr><td class="muted">'+r.date+'</td><td class="strong">'+r.no+'</td><td>'+r.way+'</td><td class="num strong">'+money(r.amount)+'</td><td class="muted">'+r.op+'</td><td class="muted">'+r.note+'</td></tr>').join('') : '<tr><td colspan="6" class="empty">暂无收款记录</td></tr>')+
+    '</tbody></table></div></section>';
+}
+
+/* ============================================================
+   抽屉
+   ============================================================ */
+function f(label,id,type,val,req,tip,full){
+  let input;
+  if(type==='select'){
+    const map = {
+      'f-type':['企业','事业单位','机关','社会团体'],
+      'f-scale':['大型 · 1000 人以上','中型 · 500-999 人','中型 · 300-499 人','小型 · 100-299 人','微型 · 100 人以下'],
+      'f-manager':['戴***康','王***莉','李***峰'],
+      'f-level':['战略客户','重点客户','成长客户','常规客户'],
+      'f-hidden':['否','是'],
+      'c-type':['职业健康体检','健康体检','上岗前体检','离岗体检','入职体检'],
+      'c-status':['执行中','待结算','已结束']
+    }[id]||[];
+    input = '<select id="'+id+'">'+map.map(o=>'<option'+(o===val?' selected':'')+'>'+o+'</option>').join('')+'</select>';
+  } else if(type==='date'){
+    input = '<input id="'+id+'" type="date" value="'+val+'" />';
+  } else {
+    input = '<input id="'+id+'" type="text" value="'+(val||'')+'" placeholder="请输入'+label+'" />';
+  }
+  return '<div class="f'+(full?' full':'')+'"><label>'+label+(req?'<i>*</i>':'')+'</label>'+input+(tip?'<span class="tip">'+tip+'</span>':'')+'</div>';
+}
+
+function openDrawer(kind, ctx){
+  state.drawer = kind;
+  const u = unit() || UNITS[0];
+  let title='', sub='', body='', foot='';
+
+  if(kind==='unit'){
+    const edit = !!(ctx && ctx.edit);
+    title = edit ? '编辑单位资料' : '新增单位';
+    sub = edit ? u.name + ' · ' + u.code : '分两步录入：主体信息 → 联系与开票';
+    body =
+      '<div class="steps"><div class="on"><b>1</b>主体信息</div><div class="on"><b>2</b>联系与开票</div><div><b>3</b>建立合同</div></div>'+
+      '<div class="sect">主体信息</div>'+
+      '<div class="form">'+
+        f('单位名称','f-name','text',edit?u.name:'',true,'填写营业执照完整名称')+
+        f('单位编码','f-code','text',edit?u.code:'',false,'留空由系统生成 DW + 年份 + 流水')+
+        f('单位类型','f-type','select',edit?u.type:'企业',true)+
+        f('所属地区','f-area','text',edit?u.area:'',false)+
+        f('统一社会信用代码','f-credit','text',edit?u.credit:'',false,'18 位，用于开票与备案')+
+        f('法定代表人','f-legal','text',edit?u.legal:'',false)+
+        f('所属行业','f-industry','text',edit?u.industry:'',false)+
+        f('单位规模','f-scale','select',edit?u.scale:'中型 · 500-999 人',false)+
+        f('单位地址','f-addr','text',edit?u.addr:'',false,'省市区 + 详细门牌',true)+
+      '</div>'+
+      '<div class="sect">联系与开票</div>'+
+      '<div class="form">'+
+        f('联系人','f-contact','text',edit?u.contact:'',true)+
+        f('联系人手机号','f-phone','text',edit?u.phone:'',true,'用于到检提醒')+
+        f('开票名称','f-billing','text',edit?u.billing:'',false)+
+        f('纳税人识别号','f-tax','text',edit?u.taxNo:'',false)+
+        f('客户经理','f-manager','select',edit?u.manager:'戴***康',false)+
+        f('客户等级','f-level','select',edit?u.level:'常规客户',false)+
+        f('隐藏标记','f-hidden','select',edit?(u.hidden?'是':'否'):'否',false,'隐藏后默认检索不显示')+
+        f('备注','f-remark','text','',false,'如：体检批次、对接要求','')+
+      '</div>';
+    foot = '<span class="sum">带 <b style="color:#c0392b">*</b> 为必填</span>'+
+      '<button class="btn" data-act="closeDrawer">取消</button>'+
+      '<button class="btn pri" data-act="saveUnit" data-mode="'+(edit?'edit':'create')+'">保存并继续</button>';
+  }
+
+  if(kind==='contract'){
+    title='新增单位合同';
+    sub = u.name + ' · 保存后可继续配套餐与导名单';
+    body =
+      '<div class="note"><b>联动说明</b><span>合同金额与约定人数会同步到结算页；合同编号留空时按 HT + 年份 + 流水自动生成，重复编号会被拦截。</span></div>'+
+      '<div class="sect">合同信息</div>'+
+      '<div class="form">'+
+        f('合同名称','c-name','text',u.name.slice(0,6)+' 2026 年度职工体检',true)+
+        f('合同编号','c-no','text','',false,'留空自动生成')+
+        f('体检类型','c-type','select','职业健康体检',true)+
+        f('合同金额','c-amount','text','128000',true,'含税金额')+
+        f('起始时间','c-from','date','2026-01-01',true)+
+        f('结束时间','c-to','date','2026-12-31',true)+
+        f('约定人数','c-people','text',String(u.people),false)+
+        f('合同状态','c-status','select','执行中',false)+
+        f('联系人','c-contact','text',u.contact,false)+
+        f('联系人手机号','c-phone','text',u.phone,false)+
+        f('备注','c-remark','text','',false,'如：含女职工专项、复检一次免费',true)+
+      '</div>';
+    foot = '<span class="sum">合同金额 <b>¥128,000.00</b></span>'+
+      '<button class="btn" data-act="closeDrawer">取消</button>'+
+      '<button class="btn pri" data-act="saveContract">保存合同</button>';
+  }
+
+  if(kind==='assign'){
+    const rows = roster(u,12);
+    state.picked = new Set();
+    title='单位套餐分配';
+    sub = u.name + (ctx&&ctx.no? ' · '+ctx.no : '') + ' · 勾选人员写回套餐';
+    body =
+      '<div class="pick-bar"><span style="font-size:12px;color:#6d7f92">选择单位套餐</span>'+
+        '<select id="assignPkg">'+
+          '<option data-price="618">TC500018 · 优选套餐B（男） · ¥618.00</option>'+
+          '<option data-price="260">TC500024 · 女职工专项 · ¥260.00</option>'+
+          '<option data-price="892">TC500031 · 精英套餐A（男） · ¥892.00</option>'+
+          '<option data-price="400">TC500036 · 职业专项套餐（噪声岗） · ¥400.00</option>'+
+        '</select><span class="tag-n" id="pickedN">已选 0 人</span></div>'+
+      '<table class="tb"><thead><tr><th style="width:38px"><input type="checkbox" class="chk" data-act="pickAll" /></th><th>姓名</th><th>性别/年龄</th><th>部门</th><th>当前套餐</th><th>状态</th></tr></thead><tbody>'+
+        rows.map(r=>'<tr><td><input type="checkbox" class="chk" data-act="pick" data-id="'+r.id+'" /></td><td class="strong">'+r.name+'</td><td class="muted">'+r.sex+' / '+r.age+'</td><td>'+r.dept+'</td><td>'+r.pkg+'</td><td>'+tag(r.status)+'</td></tr>').join('')+
+      '</tbody></table>'+
+      '<div class="note" style="margin-top:11px"><b>已分配记录</b><span>2025-11-20 优选套餐B（男）96 人；2025-11-20 女职工专项 42 人；2025-12-16 入职体检套餐 8 人。</span></div>';
+    foot = '<span class="sum">已选 <b id="pickSum">0</b> 人 · 预估 <b id="pickMoney">¥0.00</b></span>'+
+      '<button class="btn" data-act="closeDrawer">取消</button>'+
+      '<button class="btn pri" data-act="doAssign">分配并写回名单</button>';
+  }
+
+  if(kind==='import'){
+    title='导入人员名单';
+    sub = u.name + ' · 支持 Excel / CSV，单次最多 2000 行';
+    body =
+      '<div class="steps"><div class="on"><b>1</b>下载模板</div><div class="on"><b>2</b>上传文件</div><div><b>3</b>字段校验</div><div><b>4</b>导入结果</div></div>'+
+      '<div class="drop"><b>拖入文件，或点击选择</b>.xlsx / .xls / .csv，单个不超过 10 MB'+
+        '<div class="row"><button class="btn sm">选择文件</button><button class="btn sm">下载导入模板</button></div></div>'+
+      '<div class="sect">字段映射</div>'+
+      '<table class="tb"><thead><tr><th>模板列</th><th>名单列</th><th>校验规则</th><th>结果</th></tr></thead><tbody>'+
+        '<tr><td>姓名</td><td>姓名</td><td class="muted">必填，2-20 字</td><td>'+tag('已检').replace('已检','已匹配')+'</td></tr>'+
+        '<tr><td>性别</td><td>性别</td><td class="muted">男 / 女</td><td>'+tag('已检').replace('已检','已匹配')+'</td></tr>'+
+        '<tr><td>身份证号</td><td>证件号码</td><td class="muted">18 位，自动推年龄与性别</td><td>'+tag('已检').replace('已检','已匹配')+'</td></tr>'+
+        '<tr><td>部门</td><td>所属部门</td><td class="muted">可空，空值归入「未分组」</td><td>'+tag('已检').replace('已检','已匹配')+'</td></tr>'+
+        '<tr><td>手机号</td><td>联系电话</td><td class="muted">11 位，用于短信通知</td><td>'+tag('待结算').replace('待结算','待确认')+'</td></tr>'+
+        '<tr><td>体检套餐</td><td>—</td><td class="muted">缺省按单位默认套餐写入</td><td>'+tag('待检')+'</td></tr>'+
+      '</tbody></table>'+
+      '<div class="note" style="margin-top:12px"><b>去重策略</b><span>以身份证号为唯一键：已存在则更新部门与套餐，不新建档案；重复行在结果页高亮。</span></div>';
+    foot = '<span class="sum">上次导入 2025-12-15 · 新增 46 人 / 跳过 2 人</span>'+
+      '<button class="btn" data-act="closeDrawer">取消</button>'+
+      '<button class="btn pri" data-act="doImport">开始导入</button>';
+  }
+
+  if(kind==='settle'){
+    const c = u.contracts.find(x=>x.no===(ctx&&ctx.no)) || u.contracts.filter(x=>x.status!=='已结束')[0] || u.contracts[0];
+    if(!c){ state.drawer = null; toast('该单位暂无合同，请先新增合同'); return; }
+    const items = ITEMS.map(it=>({name:it[0],price:it[1],dept:it[2],qty:c.people}));
+    const gross = items.reduce((a,i)=>a+i.price*i.qty,0);
+    state.checked = new Set(items.map((_,i)=>i));
+    state.settleCtx = {u,c,items,gross};
+    title = '合同结算 · ' + c.no;
+    sub = u.name + ' · ' + c.from + ' 至 ' + c.to;
+    body =
+      '<div class="note"><b>'+c.name+'</b><span>约定 '+c.people+' 人，合同金额 '+money(c.amount)+'，已收 '+money(c.settled)+'。勾选项目生成结算单，数量默认按名单人数。</span></div>'+
+      '<div class="aging" style="margin-top:12px;grid-template-columns:repeat(4,1fr)">'+
+        '<div><label>名单人数</label><b>'+c.people+'</b></div>'+
+        '<div><label>项目合计</label><b>'+money(gross)+'</b></div>'+
+        '<div><label>协议折扣</label><b>'+(gross? (c.amount/gross*10).toFixed(2):'—')+' 折</b></div>'+
+        '<div><label>本次应付</label><b class="amber" id="dTotal">'+money(c.amount)+'</b></div>'+
+      '</div>'+
+      '<div class="sect">结算项目明细</div>'+
+      '<table class="tb"><thead><tr><th style="width:38px"><input type="checkbox" class="chk" checked data-act="checkAll" /></th><th>项目</th><th>执行科室</th><th class="num">单价</th><th class="num">数量</th><th class="num">金额</th></tr></thead><tbody>'+
+        items.map((it,i)=>'<tr><td><input type="checkbox" class="chk" checked data-act="check" data-i="'+i+'" /></td><td class="strong">'+it.name+'</td><td class="muted">'+it.dept+'</td><td class="num">'+money(it.price)+'</td><td class="num">'+it.qty+'</td><td class="num">'+money(it.price*it.qty)+'</td></tr>').join('')+
+      '</tbody></table>'+
+      '<div class="sect">人员明细（前 8 人）</div>'+
+      '<table class="tb"><thead><tr><th>姓名</th><th>部门</th><th>套餐</th><th class="num">个人金额</th><th>状态</th></tr></thead><tbody>'+
+        roster(u,8).map(r=>'<tr><td class="strong">'+r.name+'</td><td>'+r.dept+'</td><td>'+r.pkg+'</td><td class="num">'+money(618)+'</td><td>'+tag(r.status)+'</td></tr>').join('')+
+      '</tbody></table>';
+    foot = '<span class="sum">已选 <b id="dCnt">'+items.length+'</b> 项 · 合计 <b id="dSum">'+money(gross)+'</b></span>'+
+      '<button class="btn" data-act="preview">预览结算单</button>'+
+      '<button class="btn" data-act="closeDrawer">取消</button>'+
+      '<button class="btn pri" data-act="doSettle">确认结算</button>';
+  }
+
+  $('#dTitle').textContent = title;
+  $('#dSub').textContent = sub;
+  $('#dBody').innerHTML = body;
+  $('#dFoot').innerHTML = foot;
+  $('#drawer').classList.add('on');
+  $('#mask').classList.add('on');
+  $('#drawer').setAttribute('aria-hidden','false');
+  $('#dBody').scrollTop = 0;
+  if(kind==='assign') syncPick();
+  if(kind==='settle') syncSettle();
+}
+function closeDrawer(){
+  $('#drawer').classList.remove('on');
+  $('#mask').classList.remove('on');
+  $('#drawer').setAttribute('aria-hidden','true');
+  state.drawer = null;
+}
+function syncPick(){
+  const n = state.picked.size;
+  if($('#pickedN')) $('#pickedN').textContent = '已选 '+n+' 人';
+  if($('#pickSum')) $('#pickSum').textContent = n;
+  const sel = $('#assignPkg');
+  const price = sel ? Number(sel.selectedOptions[0].dataset.price||618) : 618;
+  if($('#pickMoney')) $('#pickMoney').textContent = money(n*price);
+}
+function syncSettle(){
+  const ctx = state.settleCtx;
+  if(!ctx) return;
+  const sum = [...state.checked].reduce((a,i)=>a+ctx.items[i].price*ctx.items[i].qty,0);
+  const ratio = ctx.gross? ctx.c.amount/ctx.gross : 1;
+  const payable = sum*ratio;
+  if($('#dCnt')) $('#dCnt').textContent = state.checked.size;
+  if($('#dSum')) $('#dSum').textContent = money(payable);
+  if($('#dTotal')) $('#dTotal').textContent = money(payable);
+}
+
+/* ============================================================
+   视图切换 & 事件
+   ============================================================ */
+function goWorkbench(id){
+  state.unitId = id;
+  state.section = 'info';
+  $('#listView').classList.add('hidden');
+  $('#wbView').classList.remove('hidden');
+  renderWorkbench();
+  window.scrollTo({top:0});
+}
+function backList(){
+  state.unitId = null;
+  $('#wbView').classList.add('hidden');
+  $('#listView').classList.remove('hidden');
+  renderList();
+  window.scrollTo({top:0});
+}
+
+document.addEventListener('click', (e)=>{
+  const el = e.target.closest('[data-act]');
+  if(!el) return;
+  const act = el.dataset.act;
+
+  if(act==='open'){ goWorkbench(el.dataset.id); return; }
+  if(act==='back'){ backList(); return; }
+  if(act==='view'){
+    state.view = el.dataset.v;
+    document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v===state.view));
+    renderList(); return;
+  }
+  if(act==='section'){ state.section = el.dataset.v; renderWorkbench(); return; }
+
+  if(act==='newUnit'){ openDrawer('unit',{edit:false}); return; }
+  if(act==='editUnit'){ openDrawer('unit',{edit:true}); return; }
+  if(act==='newContract'){ openDrawer('contract'); return; }
+  if(act==='assign'){ openDrawer('assign',{no:el.dataset.no}); return; }
+  if(act==='settle'||act==='settleUnit'){
+    const id = el.dataset.id;
+    if(id && id!==state.unitId){ state.unitId = id; }
+    openDrawer('settle',{no:el.dataset.no}); return;
+  }
+  if(act==='import'){ openDrawer('import'); return; }
+  if(act==='closeDrawer'){ closeDrawer(); return; }
+
+  if(act==='person'){ toast('已打开「'+(el.dataset.name||'')+'」健康档案（原型未做二级页）'); return; }
+  if(act==='editContract'){ toast('合同 '+el.dataset.no+' 编辑（原型复用新增合同表单）'); return; }
+  if(act==='print'){ toast('单位档案导出任务已提交（原型演示）'); return; }
+  if(act==='export'){ toast('人员名单导出中（原型演示）'); return; }
+  if(act==='preview'){ toast('结算单预览已生成（原型演示）'); return; }
+
+  if(act==='pick'){
+    const id = el.dataset.id;
+    if(el.checked) state.picked.add(id); else state.picked.delete(id);
+    syncPick(); return;
+  }
+  if(act==='pickAll'){
+    document.querySelectorAll('[data-act="pick"]').forEach(c=>{
+      c.checked = el.checked;
+      if(el.checked) state.picked.add(c.dataset.id); else state.picked.delete(c.dataset.id);
+    });
+    syncPick(); return;
+  }
+  if(act==='doAssign'){
+    if(!state.picked.size){ toast('请先勾选要分配套餐的人员'); return; }
+    toast('套餐已写回 '+state.picked.size+' 名人员');
+    closeDrawer(); renderWorkbench(); return;
+  }
+  if(act==='check'){
+    const i = Number(el.dataset.i);
+    if(el.checked) state.checked.add(i); else state.checked.delete(i);
+    syncSettle(); return;
+  }
+  if(act==='checkAll'){
+    state.checked = new Set();
+    document.querySelectorAll('[data-act="check"]').forEach(c=>{
+      c.checked = el.checked;
+      if(el.checked) state.checked.add(Number(c.dataset.i));
+    });
+    syncSettle(); return;
+  }
+  if(act==='doSettle'){ toast('结算单已生成，等待财务复核'); closeDrawer(); return; }
+
+  if(act==='saveUnit'){
+    const name = ($('#f-name')||{}).value||'';
+    if(!name.trim()){ toast('请填写单位名称'); return; }
+    if(el.dataset.mode==='create'){
+      const id='u'+(UNITS.length+1);
+      UNITS.unshift({ id, name:name.trim(), code:($('#f-code').value||'DW2026'+Math.floor(Math.random()*900+100)),
+        type:$('#f-type').value, area:$('#f-area').value||'—', industry:$('#f-industry').value||'—',
+        scale:$('#f-scale').value, credit:$('#f-credit').value||'—', legal:$('#f-legal').value||'—',
+        contact:$('#f-contact').value||'—', phone:$('#f-phone').value||'—', addr:$('#f-addr').value||'—',
+        created:'2025-12-19', hidden:$('#f-hidden').value==='是'?1:0, manager:$('#f-manager').value, level:$('#f-level').value,
+        billing:$('#f-billing').value||name.trim(), taxNo:$('#f-tax').value||'—', bank:'—', acct:'—',
+        people:0, examined:0, pending:0, aging:0, contracts:[], records:[] });
+      state.unitId = id;
+      toast('单位已创建，下一步可新增合同');
+      closeDrawer(); renderKpi(); renderList(); goWorkbench(id);
+    } else {
+      const u = unit();
+      u.name = name.trim(); u.type=$('#f-type').value; u.area=$('#f-area').value; u.industry=$('#f-industry').value;
+      u.scale=$('#f-scale').value; u.credit=$('#f-credit').value; u.legal=$('#f-legal').value;
+      u.contact=$('#f-contact').value; u.phone=$('#f-phone').value; u.addr=$('#f-addr').value;
+      u.billing=$('#f-billing').value; u.taxNo=$('#f-tax').value; u.manager=$('#f-manager').value;
+      u.level=$('#f-level').value; u.hidden=$('#f-hidden').value==='是'?1:0;
+      toast('单位资料已保存');
+      closeDrawer(); renderKpi(); renderList(); renderWorkbench();
+    }
+    return;
+  }
+
+  if(act==='saveContract'){
+    const u = unit();
+    const nm = ($('#c-name')||{}).value||'';
+    if(!nm.trim()){ toast('请填写合同名称'); return; }
+    u.contracts.unshift({
+      no: ($('#c-no').value && $('#c-no').value!=='') ? $('#c-no').value : 'HT2026-'+String(1000+u.contracts.length),
+      name: nm.trim(), type: $('#c-type').value, from: $('#c-from').value, to: $('#c-to').value,
+      people: Number($('#c-people').value||0),
+      amount: Number(($('#c-amount').value||'0').replace(/[^\d.]/g,'')),
+      settled: 0, pkg:'待分配', status: $('#c-status').value
+    });
+    state.section='contracts';
+    toast('合同已保存，可继续配套餐');
+    closeDrawer(); renderKpi(); renderWorkbench();
+    return;
+  }
+
+  if(act==='doImport'){ toast('已解析 46 行，44 行通过校验，2 行待确认'); return; }
+});
+
+$('#mask').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape' && state.drawer) closeDrawer();
+  if(e.key==='/' && document.activeElement!==$('#q')){ e.preventDefault(); $('#q').focus(); }
+});
+$('#q').addEventListener('input', e=>{ state.q = e.target.value; renderList(); });
+$('#fType').addEventListener('change', e=>{ state.type = e.target.value; renderTypeSel(); renderList(); });
+$('#fSettle').addEventListener('change', e=>{ state.settle = e.target.value; renderList(); });
+document.addEventListener('change', e=>{
+  if(e.target.id==='assignPkg') syncPick();
+});
+
+/* 启动 */
+(function boot(){
+  const d = new Date();
+  const w = '日一二三四五六'[d.getDay()];
+  $('#today').textContent = d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+' 周'+w;
+  renderKpi(); renderTypeSel(); renderList();
+})();
+</script>
+</body>
+</html>

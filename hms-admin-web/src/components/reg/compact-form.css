@@ -1,0 +1,58 @@
+/**
+ * 现场登记抽屉/弹窗【统一紧凑表单规范】
+ * 全局规范（对应需求第四章）：
+ *   - label 放在输入框【内部右上角】，浅灰小字；必填追加红色 *；
+ *   - 输入框内部使用 placeholder（文本：请输入xxx；下拉：请选择xxx）；
+ *   - 两列紧凑栅格，控件 28px，行列间距收紧；
+ *   - 主色 #0f9b8e（深青绿）/ #1a73e8（蓝），正文 #1f2329。
+ * 说明：本文件为全局类（cf- 前缀），作为普通 CSS 引入后可穿透 Element Plus 内部 DOM。
+ */
+
+/* ===== 两列紧凑栅格 ===== */
+.cf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.cf-grid.cf-one-col { grid-template-columns: minmax(0, 1fr); }
+.cf-span-2 { grid-column: 1 / -1; }
+.cf-field { min-width: 0; position: relative; }
+.cf-field.cf-err .el-input__wrapper,
+.cf-field.cf-err .el-select__wrapper,
+.cf-field.cf-err .el-date-editor { box-shadow: 0 0 0 1px #e5484d inset !important; }
+
+/* ===== 内部右上角标签：浅灰字段名 + 必填红 * ===== */
+.cf-ctl { position: relative; }
+.cf-inner-tag { position: absolute; top: 1px; right: 24px; height: 14px; line-height: 14px;
+  font-size: 10px; color: #9aa7b6; pointer-events: none; z-index: 3; white-space: nowrap;
+  max-width: calc(100% - 52px); overflow: hidden; text-overflow: ellipsis; }
+.cf-inner-tag.cf-only-star { right: 8px; }
+.cf-star { color: #e5484d; font-style: normal; font-weight: 700; margin-right: 2px; }
+.cf-ctl.no-arrow > .cf-inner-tag:not(.cf-only-star) { right: 8px; }
+.cf-ctl.has-append > .cf-inner-tag:not(.cf-only-star) { right: 8px; }
+
+/* ===== 分区标题 ===== */
+.cf-section-title { display: flex; align-items: center; gap: 6px; margin: 14px 0 6px;
+  font-size: 12px; font-weight: 600; color: #5b6b7c; }
+.cf-section-title::before { content: ''; width: 3px; height: 12px; border-radius: 2px; background: #0f9b8e; }
+.cf-section-title:first-child { margin-top: 2px; }
+.cf-divider { height: 1px; background: #eef1f5; margin: 10px 0 2px; }
+
+/* ===== Element Plus 28px 紧凑化 ===== */
+.cf-form .el-input__wrapper,
+.cf-form .el-select__wrapper,
+.cf-form .el-date-editor .el-input__wrapper { min-height: 28px !important; padding-top: 0; padding-bottom: 0; box-shadow: 0 0 0 1px #dfe6ee inset; }
+.cf-form .el-input__inner,
+.cf-form .el-select__selected-item,
+.cf-form .el-date-editor .el-input__inner { height: 26px; line-height: 26px; font-size: 12px; }
+.cf-form .el-input { height: 28px; }
+.cf-form .el-select { width: 100%; }
+.cf-form .el-date-editor { width: 100%; }
+.cf-form .el-textarea__inner { min-height: 28px !important; line-height: 22px; font-size: 12px; padding: 4px 8px; }
+.cf-form .el-radio { margin-right: 8px; height: 26px; }
+.cf-form .el-radio__label { font-size: 12px; }
+.cf-form .el-checkbox__label { font-size: 12px; }
+.cf-form .el-form-item { margin-bottom: 0; }
+
+/* ===== 错误提示 ===== */
+.cf-err-tip { position: absolute; left: 0; bottom: -12px; font-size: 10px; color: #e5484d; z-index: 4; white-space: nowrap; }
+
+/* ===== 快捷按钮紧贴输入框右侧 ===== */
+.cf-append-btn { margin: 0 !important; height: 100% !important; padding: 0 8px !important; font-size: 11px !important; }
+.cf-form .el-input-group__append { padding: 0 !important; background: #f4f7fa; }

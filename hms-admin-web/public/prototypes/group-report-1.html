@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>健康团体报告1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#F7F4ED; --card:#fff; --ink:#16211E; --ink2:#3C4A46; --ink3:#77837E; --ink4:#A9B2AD;
+  --line:#E4DED1; --line2:#EFEAE0;
+  --main:#0D7C85; --main-d:#075E66; --main-l:#E7F2F2;
+  --amber:#A2621C; --amber-l:#FBF1E2;
+  --green:#2F6A55; --green-l:#E9F3EE;
+  --red:#A93B2C;
+  --sans:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --serif:"Songti SC","Noto Serif SC",Georgia,serif;
+  --mono:"SF Mono",Consolas,monospace;
+}
+body{background:var(--paper);color:var(--ink);font:13.5px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+button,select,input,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+.mono{font-family:var(--mono);font-size:12px}
+
+/* ===== 顶栏 ===== */
+.top{position:sticky;top:0;z-index:40;height:56px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 22px;min-width:0}
+.logo{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.logo .m{width:26px;height:26px;border-radius:7px;background:var(--main);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-size:13px}
+.logo b{font-family:var(--serif);font-size:14.5px;letter-spacing:.4px}
+.logo small{display:block;font-size:8.5px;color:var(--ink4);letter-spacing:1.8px;margin-top:-2px}
+.vsep{width:1px;height:22px;background:var(--line)}
+.fld{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink3);min-width:0;flex-shrink:1;overflow:hidden}
+.fld>span{white-space:nowrap;flex-shrink:0}
+.fld select{height:30px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 8px;font-size:12px;color:var(--ink);width:262px;max-width:100%;min-width:0;text-overflow:ellipsis;outline:0}
+#selBase{width:104px}
+.fld select:focus{border-color:var(--main);box-shadow:0 0 0 3px rgba(13,124,133,.12)}
+.pill{font-size:11px;padding:3px 9px;border-radius:11px;background:var(--green-l);color:var(--green);border:1px solid #D6E8DF;display:inline-flex;align-items:center;gap:5px}
+.pill:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--green)}
+.pill.w{background:var(--amber-l);color:var(--amber);border-color:#EEDFC6}
+.pill.w:before{background:var(--amber)}
+.top .r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.btn{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:12px;color:var(--ink2)}
+.btn:hover{border-color:var(--main);color:var(--main)}
+.btn.pri{background:var(--main);border-color:var(--main);color:#fff}
+.btn.pri:hover{background:var(--main-d);color:#fff}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* ===== 步骤条 ===== */
+.stepper{position:sticky;top:var(--topH,56px);z-index:35;background:rgba(247,244,237,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:11px 22px 9px}
+.steps{display:flex;align-items:center;gap:0;max-width:1240px;margin:0 auto;justify-content:space-between;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.steps::-webkit-scrollbar{display:none}
+.step{display:flex;align-items:center;gap:6px;flex-shrink:0;cursor:pointer;padding:0 2px}
+.step .dot{width:21px;height:21px;border-radius:50%;border:1.5px solid var(--ink4);color:var(--ink3);display:grid;place-items:center;font-size:10px;font-weight:600;background:#fff;transition:.18s;flex-shrink:0}
+.step .lb{font-size:11px;color:var(--ink3);white-space:nowrap;transition:.18s}
+.step .ln{width:16px;height:1.5px;background:var(--line);margin:0 3px;flex-shrink:0}
+.step:hover .dot{border-color:var(--main);color:var(--main)}
+.step.done .dot{background:var(--main-l);border-color:var(--main);color:var(--main)}
+.step.on .dot{background:var(--main);border-color:var(--main);color:#fff;box-shadow:0 0 0 4px rgba(13,124,133,.16)}
+.step.on .lb{color:var(--main-d);font-weight:600}
+.step.done .lb{color:var(--ink2)}
+
+/* ===== 布局 ===== */
+.layout{max-width:1240px;margin:0 auto;padding:20px 22px 88px;display:grid;grid-template-columns:1fr 214px;gap:22px;align-items:start}
+.doc{min-width:0}
+
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px 24px;margin-bottom:16px;scroll-margin-top:calc(var(--topH,56px) + 84px)}
+.sec-hd{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+.sec-hd .num{font-family:var(--serif);font-size:26px;line-height:1;color:var(--ink4);letter-spacing:-1px;min-width:34px}
+.sec-hd .t{flex:1;min-width:0}
+.sec-hd h2{font-family:var(--serif);font-size:19px;letter-spacing:.3px;line-height:1.35}
+.sec-hd p{font-size:11.5px;color:var(--ink3);margin-top:3px}
+.sec-hd .act{flex-shrink:0;display:flex;gap:6px;align-items:center}
+.mini{height:26px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:11.5px;color:var(--ink2)}
+.mini:hover{border-color:var(--main);color:var(--main)}
+.mini.pri{background:var(--main-l);border-color:#C7E0E1;color:var(--main-d);font-weight:600}
+.mini[disabled]{opacity:.45;cursor:not-allowed}
+
+/* 榜单切换 */
+.rtabs{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#FAF8F3}
+.rtabs button{height:26px;padding:0 11px;font-size:11.5px;color:var(--ink2);border-right:1px solid var(--line)}
+.rtabs button:last-child{border-right:0}
+.rtabs button.on{background:var(--main);color:#fff}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kpi{background:#fff;padding:12px 14px}
+.kpi .k{font-size:10.5px;color:var(--ink3);letter-spacing:.3px}
+.kpi .v{font-family:var(--serif);font-size:23px;letter-spacing:-.6px;margin-top:2px;line-height:1.15}
+.kpi .v small{font-family:var(--sans);font-size:10.5px;color:var(--ink4);margin-left:2px;letter-spacing:0}
+.kpi .bar{height:4px;border-radius:2px;background:var(--line2);margin-top:7px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#5FB3B8,var(--main))}
+
+/* 信息表 */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-weight:600;font-size:11px;color:var(--ink3);background:#FAF8F3;padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 9px;border-bottom:1px solid var(--line2);color:var(--ink2);vertical-align:middle}
+tbody tr:hover td{background:#FCFAF5}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.pos{color:var(--amber)}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+.kv{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kv .r{display:flex;border-bottom:1px solid var(--line2)}
+.kv .r:last-child{border-bottom:0}
+.kv .r .k{width:92px;flex-shrink:0;padding:8px 10px;background:#FAF8F3;color:var(--ink3);font-size:11.5px;border-right:1px solid var(--line2)}
+.kv .r .v{flex:1;padding:8px 11px;font-size:12.5px;word-break:break-all}
+.quote{border-left:3px solid var(--main);background:#F7FBFB;border-radius:0 10px 10px 0;padding:12px 14px;font-size:12.5px;line-height:1.95;color:var(--ink2);margin-top:0}
+.quote b{display:block;font-size:11px;color:var(--main-d);letter-spacing:.6px;margin-bottom:4px;font-weight:600}
+
+/* 诊断排行 */
+.rank{display:flex;align-items:center;gap:9px}
+.rank .no{width:20px;height:20px;border-radius:5px;background:#F1EEE6;color:var(--ink3);display:grid;place-items:center;font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums;flex-shrink:0}
+.rank .no.top{background:var(--main);color:#fff}
+.rank .no.top2{background:#4E9EA5;color:#fff}
+.rank .no.top3{background:#8FBDC0;color:#fff}
+.dname{font-weight:600;color:var(--ink)}
+.dproj{font-size:10.5px;color:var(--ink4);margin-top:1px}
+.pbar{display:inline-block;vertical-align:middle;width:86px;height:5px;border-radius:3px;background:var(--line2);overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#8AC6C9,var(--main))}
+.del{font-size:11px;color:var(--red);opacity:.72;padding:2px 6px;border-radius:5px}
+.del:hover{opacity:1;background:#FBEDEA}
+.removed{font-size:11.5px;color:var(--ink3)}
+.removed a{color:var(--main);cursor:pointer;margin-left:6px}
+.dbar2{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.dbar2 .t{font-size:11.5px;color:var(--ink3)}
+.dbar2 .t b{color:var(--ink);font-weight:600}
+
+/* 建议 */
+.sugg{display:flex;gap:11px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.sugg:last-of-type{border-bottom:0}
+.sugg .i{width:20px;height:20px;border-radius:50%;background:var(--main-l);color:var(--main-d);display:grid;place-items:center;font-size:10.5px;font-weight:700;flex-shrink:0;margin-top:1px}
+.sugg .c{flex:1;min-width:0}
+.sugg .txt{font-size:12.5px;line-height:1.9;color:var(--ink2);outline:0;padding:2px 4px;border-radius:5px;border:1px solid transparent;transition:.15s}
+.sugg .txt.on{background:#FFFDF7;border-color:#DCD2BE;box-shadow:0 0 0 3px rgba(13,124,133,.08)}
+.sugg .meta{font-size:10px;color:var(--ink4);margin-top:2px;display:flex;gap:8px}
+.sugg .ops{display:flex;gap:2px;flex-shrink:0}
+.sugg .ops button{font-size:11px;color:var(--ink3);padding:2px 7px;border-radius:5px}
+.sugg .ops button:hover{background:var(--main-l);color:var(--main-d)}
+.addsugg{margin-top:10px;font-size:12px;color:var(--main);padding:6px 2px}
+.addsugg:hover{text-decoration:underline}
+
+/* 对比 */
+.cmpbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.cmpbar .lb{font-size:11.5px;color:var(--ink3)}
+.chg{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-variant-numeric:tabular-nums}
+.chg.up{color:var(--amber)}
+.chg.down{color:var(--green)}
+.chg.flat{color:var(--ink4)}
+.chg.good{color:var(--green)}
+.chg.bad{color:var(--amber)}
+.cmpnote{font-size:11px;color:var(--ink3);margin-top:9px;line-height:1.8}
+.dualbar{display:flex;align-items:flex-end;gap:3px;height:34px}
+.dualbar i{width:7px;border-radius:2px 2px 0 0;background:#D9D2C2}
+.dualbar i.c{background:var(--main)}
+
+/* 签署 */
+.sign{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px}
+.sign .s{border:1px dashed var(--line);border-radius:10px;padding:12px 13px;font-size:11.5px;color:var(--ink3)}
+.sign .s b{display:block;color:var(--ink2);font-size:11px;margin-bottom:16px}
+.sign .s .ln{border-bottom:1px solid var(--ink4);height:14px}
+.sign .s .d{font-size:10.5px;margin-top:6px}
+.gen{display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px 14px;background:#FAF8F3;border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--ink2)}
+.gen .r{margin-left:auto;display:flex;gap:8px}
+
+/* 侧栏 */
+.side{position:sticky;top:calc(var(--topH,56px) + 76px);display:flex;flex-direction:column;gap:14px}
+.sbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+.sbox .h{font-size:10.5px;color:var(--ink4);letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.sbox .h .c{margin-left:auto;font-size:10px;color:var(--ink4)}
+.toc a{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:6px;font-size:12px;color:var(--ink2);text-decoration:none;cursor:pointer}
+.toc a:hover{background:#FAF8F3}
+.toc a.on{background:var(--main-l);color:var(--main-d);font-weight:600}
+.toc a .n{font-size:9.5px;color:var(--ink4);font-variant-numeric:tabular-nums}
+.toc a.on .n{color:var(--main)}
+.hist{border:1px solid var(--line2);border-radius:9px;padding:8px 9px;margin-bottom:7px;cursor:pointer;transition:.15s;background:#fff}
+.hist:hover{border-color:#CFDCD8;background:#FBFCFB}
+.hist.on{border-color:var(--main);background:var(--main-l)}
+.hist .t1{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600}
+.hist .t1 .y{font-size:9.5px;background:#EFEAE0;color:var(--ink3);border-radius:8px;padding:0 5px;line-height:14px;font-weight:400}
+.hist.on .t1 .y{background:#fff;color:var(--main)}
+.hist .t2{font-size:10px;color:var(--ink4);margin-top:2px;display:flex;gap:6px}
+.hist .t2 .r{margin-left:auto;color:var(--ink3)}
+.empty{font-size:11.5px;color:var(--ink3);padding:8px 2px;line-height:1.8}
+.emptybox{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:36px 26px;text-align:center;color:var(--ink3);font-size:13px;line-height:2}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);background:#16211E;color:#F6F2E9;padding:9px 15px;border-radius:22px;font-size:12.5px;display:flex;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:.2s;z-index:80;box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{color:#8FD3D8;font-size:12.5px;font-weight:600}
+@media (max-width:1180px){
+  .layout{grid-template-columns:1fr;padding:16px 16px 48px}
+  .side{position:static;order:2;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .two{grid-template-columns:1fr}
+  .top{height:auto;min-height:56px;flex-wrap:wrap;padding:8px 14px;gap:8px}
+  .top .r{margin-left:0;flex-wrap:wrap}
+  .fld select{width:210px}
+  #selBase{width:96px}
+  .steps{justify-content:space-between;overflow:visible;padding:0}
+  .step{gap:5px;padding:0}
+  .step .dot{width:19px;height:19px;font-size:9.5px}
+  .step .lb{font-size:10px}
+  .step .ln{width:7px;margin:0 2px}
+  .sec{padding:18px 18px 20px}
+}
+@media (max-width:860px){
+  .logo small{display:none}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .fld select{width:150px}
+  .side{grid-template-columns:1fr}
+  .top .r .btn{height:28px;padding:0 9px;font-size:11.5px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo"><div class="m">检</div><div><b>团体报告中心</b><small>GROUP REPORT</small></div></div>
+  <div class="vsep"></div>
+  <div class="fld"><span>报告</span><select id="selRep"></select></div>
+  <div class="fld"><span>对比基准</span><select id="selBase"></select></div>
+  <span class="pill" id="stPill">—</span>
+  <div class="r">
+    <button class="btn" id="bNew">＋ 新建报告</button>
+    <button class="btn" id="bPrint">打印报告</button>
+    <button class="btn pri" id="bGenTop">生成报告</button>
+  </div>
+</header>
+
+<nav class="stepper"><div class="steps" id="steps"></div></nav>
+
+<div class="layout">
+  <main class="doc" id="doc">
+    <div class="emptybox" id="emptyBox" style="display:none">暂无单位档案数据<br><span style="font-size:11.5px">请先在「单位登记1」建立受检单位并导入人员名单</span></div>
+
+    <!-- 01 -->
+    <section class="sec" id="s1">
+      <div class="sec-hd"><div class="num">01</div><div class="t"><h2>单位与参检概况</h2><p id="s1sub"></p></div>
+        <div class="act"><button class="mini" id="bEditBase">查看单位档案</button></div></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="two" style="margin-top:16px">
+        <div class="kv" id="kvUnit"></div>
+        <div class="quote" id="quoteConcl"></div>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section class="sec" id="s2">
+      <div class="sec-hd"><div class="num">02</div><div class="t"><h2>参检人员</h2><p>已检人员在前、未检人员在后，可按名单补检</p></div>
+        <div class="act"><span class="pill" id="p2"></span><button class="mini" id="bExpPersons">导出名单</button></div></div>
+      <table><thead><tr><th style="width:42px">#</th><th>体检号</th><th>姓名</th><th>性别</th><th class="num">年龄</th><th>状态</th><th>电话</th><th>阳性结果摘要</th></tr></thead>
+        <tbody id="persons"></tbody></table>
+      <div class="dbar2"><span class="t" id="p2foot"></span><span style="margin-left:auto"><button class="mini" id="bMore">查看全部人员</button></span></div>
+    </section>
+
+    <!-- 03 -->
+    <section class="sec" id="s3">
+      <div class="sec-hd"><div class="num">03</div><div class="t"><h2>主要诊断排行</h2><p>按检出例数排序，占比 = 例数 ÷ 实检人数；可切总榜 / 男榜 / 女榜</p></div>
+        <div class="act">
+          <div class="rtabs" id="rtabs">
+            <button data-mode="all" class="on">总前十</button><button data-mode="male">男前十</button><button data-mode="female">女前十</button>
+          </div>
+          <span class="removed" id="delInfo"></span>
+          <button class="mini pri" id="bToggleRank">展开前 20</button>
+        </div></div>
+      <table><thead><tr><th style="width:52px">排名</th><th>诊断结果 / 所属科室</th><th class="num" style="width:66px">例数</th><th class="num" style="width:66px">占比</th><th style="width:96px">占比条</th><th style="width:86px">男女</th><th style="width:60px"></th></tr></thead>
+        <tbody id="ranks"></tbody></table>
+      <div class="dbar2"><span class="t" id="rankFoot"></span>
+        <span style="margin-left:auto;display:flex;gap:6px"><button class="mini" id="bExpRank">导出诊断表</button></span></div>
+    </section>
+
+    <!-- 04 -->
+    <section class="sec" id="s4">
+      <div class="sec-hd"><div class="num">04</div><div class="t"><h2>疾病分类</h2><p>按诊断所属科室归集，一人一类计 1 例</p></div></div>
+      <table><thead><tr><th style="width:42px">#</th><th>疾病分类</th><th>专家说明</th><th>专家提示</th><th class="num">总检出</th><th class="num">总占比</th><th class="num">男</th><th class="num">女</th></tr></thead>
+        <tbody id="classes"></tbody></table>
+    </section>
+
+    <!-- 05 -->
+    <section class="sec" id="s5">
+      <div class="sec-hd"><div class="num">05</div><div class="t"><h2>健康建议</h2><p>逐条编辑，保存后随报告一起输出；可增删条目</p></div>
+        <div class="act"><span class="removed" id="suggState"></span><button class="mini" id="bSaveSugg">保存修改</button></div></div>
+      <div id="suggs"></div>
+      <button class="addsugg" id="bAddSugg">＋ 添加一条建议</button>
+    </section>
+
+    <!-- 06 -->
+    <section class="sec" id="s6">
+      <div class="sec-hd"><div class="num">06</div><div class="t"><h2>与往期对比</h2><p>按所选基准年度同单位体检数据逐项对照</p></div>
+        <div class="act"><button class="mini" id="bSwitchBase">切换基准</button></div></div>
+      <div class="cmpbar"><span class="lb">基准</span><b id="baseName" style="font-size:12.5px">—</b>
+        <span class="lb" style="margin-left:12px">口径</span><span style="font-size:11.5px;color:var(--ink2)">完成率按人数计，诊断按检出例数计</span></div>
+      <table><thead><tr><th style="width:160px">指标</th><th class="num">往期</th><th class="num">本期</th><th class="num">变化</th><th style="width:120px">趋势</th></tr></thead>
+        <tbody id="cmps"></tbody></table>
+      <div class="cmpnote" id="cmpNote"></div>
+    </section>
+
+    <!-- 07 -->
+    <section class="sec" id="s7">
+      <div class="sec-hd"><div class="num">07</div><div class="t"><h2>生成与签署</h2><p>确认后生成团体报告，可打印或另存 PDF</p></div></div>
+      <div class="gen"><span>是否生成总检诊断</span><b style="color:var(--main-d)">是</b>
+        <span style="color:var(--ink4)">|</span><span id="tplText">报告模板 健康团体报告 A · 7 节</span>
+        <div class="r"><button class="mini" id="bPrint2">打印 / 导出 PDF</button><button class="mini pri" id="bGen">生成报告</button></div></div>
+      <div class="sign">
+        <div class="s"><b>报告医师（签名）</b><div class="ln"></div><div class="d" id="signDoctor">—</div></div>
+        <div class="s"><b>审核医师（签名）</b><div class="ln"></div><div class="d" id="signAuditor">—</div></div>
+        <div class="s"><b>体检中心（盖章）</b><div class="ln"></div><div class="d" id="signStamp">—</div></div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="side">
+    <div class="sbox">
+      <div class="h">本章目录<span class="c">7 节</span></div>
+      <div class="toc" id="toc"></div>
+    </div>
+    <div class="sbox">
+      <div class="h">报告列表<span class="c" id="histCnt">—</span></div>
+      <div id="histList"></div>
+    </div>
+    <div class="sbox">
+      <div class="h">字段来源</div>
+      <div class="empty">单位与合同来自单位档案 / 团体合同；人员与项目来自人员信息 / 体检人员项目；报告号来自人员报告；诊断与分类来自人员诊断（总检诊断）。</div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"><span id="toastTxt"></span><button id="toastAct" style="display:none">撤销</button></div>
+
+<script>
+/* ============================================================
+   健康团体报告1 · 真实取数版
+   接口：/admin/v2/group-report/{list,detail,advice/save,rank/exclude,generate,export.csv,print}
+   数据源：organization_archives / grp_contract / pe_person /
+          pe_exam_order + pe_order_item / exam_report / general_check_diagnosis
+   ============================================================ */
+const API = '/admin/v2/group-report';
+
+const S = {
+  list: [], listTotal: 0, ri: 0,
+  baseYear: 0, detail: null,
+  rankMode: 'all', rank20: false,
+  showAllPersons: false,
+  advices: [], editing: -1, dirty: 0,
+  section: 0, busy: false
+};
+
+const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = v => (v == null || v === '' || isNaN(Number(v))) ? 0 : Number(v);
+const pct = (a, b) => b ? (a / b * 100).toFixed(2) + '%' : '0.00%';
+
+function token() {
+  return localStorage.getItem('hms_token') || localStorage.getItem('token') || '';
+}
+
+async function api(path, opts) {
+  const o = Object.assign({}, opts || {});
+  o.headers = Object.assign({ 'Content-Type': 'application/json' }, (opts && opts.headers) || {});
+  const t = token();
+  if (t) o.headers.Authorization = 'Bearer ' + t;
+  const r = await fetch(API + path, o);
+  const text = await r.text();
+  let j;
+  try { j = JSON.parse(text); } catch (e) { throw new Error('接口返回异常（HTTP ' + r.status + '）'); }
+  if (j.code !== '0') throw new Error(j.message || ('接口失败（' + j.code + '）'));
+  return j.data;
+}
+
+let toastTimer = null;
+function toast(msg, action) {
+  const t = document.getElementById('toast'), a = document.getElementById('toastAct');
+  document.getElementById('toastTxt').textContent = msg;
+  if (action) { a.style.display = ''; a.textContent = action.label; a.onclick = () => { action.fn(); hideToast(); }; }
+  else a.style.display = 'none';
+  t.classList.add('on'); clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 4200);
+}
+function hideToast() { document.getElementById('toast').classList.remove('on'); }
+
+const cur = () => S.list[S.ri] || {};
+const d = () => S.detail || {};
+const ov = () => d().overview || {};
+const kp = () => d().kpis || {};
+const ranks = () => d().ranks || { all: [], male: [], female: [] };
+
+/* =================== 载入 =================== */
+async function loadList() {
+  const data = await api('/list?current=1&size=200');
+  S.list = data.records || [];
+  S.listTotal = data.total || 0;
+  const keepUnit = cur().unitId;
+  if (S.list.length) {
+    let idx = 0;
+    if (keepUnit) {
+      const k = S.list.findIndex(x => x.unitId === keepUnit);
+      if (k >= 0) idx = k;
+    }
+    S.ri = idx;
+  }
+  renderRepSelect();
+  renderHist();
+}
+
+async function loadDetail() {
+  const row = cur();
+  if (!row.unitId) { renderEmpty(true); return; }
+  const q = '/detail?unitId=' + row.unitId + '&contractId=' + (row.contractId || 0) + '&baseYear=' + (S.baseYear || 0);
+  S.detail = await api(q);
+  S.advices = (S.detail.advices || []).map(a => ({ content: a.content, source: a.source || '系统' }));
+  S.dirty = 0; S.editing = -1; S.rank20 = false; S.showAllPersons = false;
+  S.baseYear = num(S.detail.baseYear);
+  renderAll();
+}
+
+/* =================== 渲染 =================== */
+function renderEmpty(empty) {
+  document.getElementById('emptyBox').style.display = empty ? '' : 'none';
+  ['s1', 's2', 's3', 's4', 's5', 's6', 's7'].forEach(id => {
+    document.getElementById(id).style.display = empty ? 'none' : '';
+  });
+  const pill = document.getElementById('stPill');
+  if (empty) { pill.className = 'pill w'; pill.textContent = '暂无数据'; }
+}
+
+function renderRepSelect() {
+  const sel = document.getElementById('selRep');
+  if (!S.list.length) { sel.innerHTML = '<option>暂无单位档案</option>'; return; }
+  sel.innerHTML = S.list.map((x, i) =>
+    '<option value="' + i + '"' + (i === S.ri ? ' selected' : '') + '>' + esc(x.unitName) + (x.contractName ? ' · ' + esc(x.contractName) : '') + '</option>').join('');
+  sel.title = (cur().unitName || '') + (cur().contractName ? ' · ' + cur().contractName : '');
+}
+
+function renderTop() {
+  const o = ov();
+  const pill = document.getElementById('stPill');
+  const generated = !!o.reportNo;
+  const uncheck = num(kp().uncheck);
+  pill.className = 'pill' + (uncheck ? ' w' : '');
+  pill.textContent = generated
+    ? ('已生成 ' + o.reportNo + (uncheck ? ' · ' + uncheck + ' 人未检' : ' · 全员完成'))
+    : ('未生成 · 已检 ' + num(kp().actual) + ' 人');
+  document.getElementById('s1sub').textContent =
+    (o.code ? o.code + ' · ' : '') + (o.periodStart || '—') + ' ~ ' + (o.periodEnd || '—') + ' · 共 ' + num(kp().items) + ' 项检查项目（明细去重）';
+  const tpl = document.getElementById('tplText');
+  if (tpl) tpl.textContent = '报告模板 ' + ((d().sign && d().sign.template) || '健康团体报告 A · 7 节');
+}
+
+function renderSteps() {
+  const names = ['概况', '人员', '诊断排行', '疾病分类', '健康建议', '往期对比', '生成签署'];
+  document.getElementById('steps').innerHTML = names.map((n, i) => {
+    const done = i < S.section, on = i === S.section;
+    return '<div class="step ' + (done ? 'done' : '') + ' ' + (on ? 'on' : '') + '" data-go="' + i + '">' +
+      '<span class="dot">' + (done ? '✓' : (i + 1)) + '</span><span class="lb">' + n + '</span>' +
+      (i < names.length - 1 ? '<span class="ln"></span>' : '') + '</div>';
+  }).join('');
+}
+
+function renderToc() {
+  const names = ['单位与参检概况', '参检人员', '主要诊断排行', '疾病分类', '健康建议', '与往期对比', '生成与签署'];
+  document.getElementById('toc').innerHTML = names.map((n, i) =>
+    '<a data-go="' + i + '" class="' + (i === S.section ? 'on' : '') + '"><span class="n">0' + (i + 1) + '</span><span>' + n + '</span></a>').join('');
+}
+
+function renderKpi() {
+  const k = kp(), o = ov();
+  const total = num(k.total), actual = num(k.actual), rate = num(k.rate), uncheck = num(k.uncheck);
+  const male = num(k.male), female = num(k.female);
+  document.getElementById('kpis').innerHTML =
+    '<div class="kpi"><div class="k">体检总人数</div><div class="v">' + total + '<small>人</small></div><div class="bar"><i style="width:100%"></i></div></div>' +
+    '<div class="kpi"><div class="k">实际体检</div><div class="v">' + actual + '<small>人</small></div><div class="bar"><i style="width:' + (total ? actual / total * 100 : 0) + '%"></i></div></div>' +
+    '<div class="kpi"><div class="k">实际参检率</div><div class="v" style="color:' + (rate < 90 ? 'var(--amber)' : 'var(--main-d)') + '">' + rate.toFixed(2) + '<small>%</small></div><div class="bar"><i style="width:' + Math.min(100, rate) + '%"></i></div></div>' +
+    '<div class="kpi"><div class="k">未检人数</div><div class="v" style="color:' + (uncheck ? 'var(--amber)' : 'var(--ink3)') + '">' + uncheck + '<small>人</small></div><div class="bar"><i style="width:' + (total ? uncheck / total * 100 : 0) + '%;background:#E0B072"></i></div></div>' +
+    '<div class="kpi"><div class="k">男性参检</div><div class="v">' + male + '<small>人</small></div><div class="bar"><i style="width:' + (actual ? male / actual * 100 : 0) + '%"></i></div></div>' +
+    '<div class="kpi"><div class="k">女性参检</div><div class="v">' + female + '<small>人</small></div><div class="bar"><i style="width:' + (actual ? female / actual * 100 : 0) + '%;background:#8FBDC0"></i></div></div>';
+  document.getElementById('quoteConcl').innerHTML = '<b>单位体检结论</b>' + esc(o.conclusion || '—');
+}
+
+function renderUnit() {
+  const o = ov();
+  const rows = [
+    ['单位名称', esc(o.unitName)],
+    ['单位编码', esc(o.code || '—')],
+    ['单位合同', esc(o.contractName || '未关联合同')],
+    ['合同编号', esc(o.contractNo || '—')],
+    ['负责人 / 电话', esc((o.contactName || '—') + ' · ' + (o.contactPhone || '—'))],
+    ['单位地址', esc(o.address || '—')],
+    ['地区 / 行业', esc((o.area || '—') + ' · ' + (o.industry || '—'))],
+    ['体检套餐', esc(o.packages || '—')],
+    ['报告生成', esc((o.creator || '—') + (o.generatedAt ? ' · ' + o.generatedAt : ' · 未生成'))]
+  ];
+  document.getElementById('kvUnit').innerHTML = rows.map(function (r) {
+    return '<div class="r"><div class="k">' + r[0] + '</div><div class="v">' + r[1] + '</div></div>';
+  }).join('');
+}
+
+function renderPersons() {
+  const k = kp(), p = d().persons || { rows: [] };
+  const rows = p.rows || [];
+  const pill = document.getElementById('p2');
+  pill.className = 'pill' + (num(k.uncheck) ? ' w' : '');
+  pill.textContent = '已检 ' + num(k.actual) + ' 人' + (num(k.uncheck) ? ' · 未检 ' + num(k.uncheck) + ' 人' : '');
+  const list = S.showAllPersons ? rows : rows.slice(0, 10);
+  document.getElementById('persons').innerHTML = list.map(function (x, i) {
+    const st = x.status || '未检';
+    const cls = st === '总检完成' ? 'pill' : 'pill w';
+    return '<tr>' +
+      '<td style="color:var(--ink4)">' + (i + 1) + '</td><td class="mono">' + esc(x.no) + '</td>' +
+      '<td><b>' + esc(x.name) + '</b></td><td>' + esc(x.sex) + '</td>' +
+      '<td class="num">' + esc(x.age) + '</td>' +
+      '<td><span class="' + cls + '" style="font-size:10px;padding:1px 6px">' + esc(st) + '</span></td>' +
+      '<td class="mono" style="color:var(--ink3)">' + esc(x.phone || '—') + '</td>' +
+      '<td class="' + (x.positive ? 'pos' : '') + '">' + esc(x.summary || '—') + '</td></tr>';
+  }).join('') || '<tr><td colspan="8" style="padding:18px;text-align:center;color:var(--ink3)">该单位暂无人员记录</td></tr>';
+  document.getElementById('p2foot').innerHTML =
+    '共 <b>' + rows.length + '</b> 人，其中已检 <b>' + num(k.actual) + '</b> 人、未检 <b>' + num(k.uncheck) + '</b> 人；当前展示 <b>' + list.length + '</b> 条';
+  document.getElementById('bMore').textContent = S.showAllPersons ? '收起名单' : '查看全部人员';
+}
+
+function renderRanks() {
+  const r = ranks(), k = kp();
+  const isMale = S.rankMode === 'male', isFemale = S.rankMode === 'female';
+  const actual = num(k.actual);
+  const denom = isMale ? num(k.male) : (isFemale ? num(k.female) : actual);
+  const val = function (x) { return isMale ? num(x.male) : (isFemale ? num(x.female) : num(x.cnt)); };
+  const src = isMale ? (r.male || []) : (isFemale ? (r.female || []) : (r.all || []));
+  const show = (!isMale && !isFemale && S.rank20) ? num(r.topExpand || 20) : Math.min(src.length, num(r.topDefault || 10));
+  const list = src.slice(0, show);
+  const maxCnt = Math.max.apply(null, list.map(val).concat([1]));
+  document.getElementById('ranks').innerHTML = list.map(function (x, i) {
+    const cls = i === 0 ? 'top' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+    return '<tr data-name="' + esc(x.name) + '">' +
+      '<td><span class="rank"><span class="no ' + cls + '">' + (i + 1) + '</span></span></td>' +
+      '<td><div class="dname">' + esc(x.name) + '</div><div class="dproj">' + esc(x.dept || '—') + '</div></td>' +
+      '<td class="num">' + num(val(x)) + '</td><td class="num">' + pct(num(val(x)), denom) + '</td>' +
+      '<td><span class="pbar"><i style="width:' + (num(val(x)) / maxCnt * 100) + '%"></i></span></td>' +
+      '<td style="font-size:11px;color:var(--ink3)">男 ' + num(x.male) + ' / 女 ' + num(x.female) + '</td>' +
+      '<td><button class="del" data-del="' + esc(x.name) + '">移除</button></td></tr>';
+  }).join('') || '<tr><td colspan="7" style="padding:18px;text-align:center;color:var(--ink3)">本期无该口径的诊断记录</td></tr>';
+
+  const modeName = isMale ? '男榜（按男性例数排序）' : (isFemale ? '女榜（按女性例数排序）' : '总榜（按总例数排序）');
+  document.getElementById('rankFoot').innerHTML = modeName + ' · 诊断 <b>' + num(r.diagKinds) + '</b> 项 · 当前显示 <b>' + list.length +
+    '</b> 项 · ' + (isMale ? '男性实检 <b>' + denom + '</b> 人，占比 = 男性例数 ÷ 男性实检人数'
+      : isFemale ? '女性实检 <b>' + denom + '</b> 人，占比 = 女性例数 ÷ 女性实检人数'
+        : '实检 <b>' + actual + '</b> 人，占比 = 例数 ÷ 实检人数');
+  document.getElementById('delInfo').innerHTML = num(r.excludedCount)
+    ? '已移除 ' + num(r.excludedCount) + ' 项 <a id="bUndel">全部恢复</a>' : '';
+  const tg = document.getElementById('bToggleRank');
+  tg.textContent = S.rank20 ? '收起至前 10' : '展开前 20';
+  tg.disabled = S.rankMode !== 'all' || (r.all || []).length <= num(r.topDefault || 10);
+  Array.prototype.forEach.call(document.querySelectorAll('#rtabs button'), function (b) {
+    b.classList.toggle('on', b.dataset.mode === S.rankMode);
+  });
+  const u = document.getElementById('bUndel');
+  if (u) u.onclick = restoreAll;
+}
+
+function renderClasses() {
+  const list = d().classes || [];
+  const actual = num(kp().actual);
+  document.getElementById('classes').innerHTML = list.map(function (c, i) {
+    return '<tr><td style="color:var(--ink4)">' + (i + 1) + '</td><td><b>' + esc(c.name) + '</b></td>' +
+      '<td style="color:var(--ink3);font-size:11.5px">' + esc(c.desc || '—') + '</td>' +
+      '<td style="color:var(--ink3);font-size:11.5px">' + esc(c.tip || '—') + '</td>' +
+      '<td class="num">' + num(c.total) + '</td><td class="num">' + pct(num(c.total), actual) + '</td>' +
+      '<td class="num">' + num(c.male) + '</td><td class="num">' + num(c.female) + '</td></tr>';
+  }).join('') || '<tr><td colspan="8" style="padding:18px;text-align:center;color:var(--ink3)">本期无可归集的诊断分类</td></tr>';
+}
+
+function renderSugg() {
+  document.getElementById('suggs').innerHTML = S.advices.map(function (a, i) {
+    const editing = S.editing === i;
+    return '<div class="sugg" data-i="' + i + '">' +
+      '<div class="i">' + (i + 1) + '</div>' +
+      '<div class="c"><div class="txt ' + (editing ? 'on' : '') + '" data-txt="' + i + '" contenteditable="' + editing + '">' + esc(a.content) + '</div>' +
+      '<div class="meta"><span>' + (editing ? '编辑中，完成后点「完成」' : (a.source === '人工' ? '人工编写' : '系统自动起草')) + '</span></div></div>' +
+      '<div class="ops">' + (editing
+        ? '<button data-ok="' + i + '">完成</button><button data-rm="' + i + '" style="color:var(--red)">删除</button>'
+        : '<button data-ed="' + i + '">编辑</button>') + '</div></div>';
+  }).join('') || '<div class="empty">暂无建议，点下方「添加一条建议」开始编写</div>';
+  document.getElementById('suggState').textContent = S.dirty ? '有 ' + S.dirty + ' 处修改未保存' : '';
+  document.getElementById('bSaveSugg').className = 'mini' + (S.dirty ? ' pri' : '');
+}
+
+function renderCmp() {
+  const cmp = d().compare || { rows: [] };
+  document.getElementById('baseName').textContent = (cmp.baseYear || '—') + ' 年度';
+  const rows = cmp.rows || [];
+  let maxOf = 1;
+  rows.forEach(function (r) { maxOf = Math.max(maxOf, Math.abs(num(r.prevVal)), Math.abs(num(r.curVal))); });
+  document.getElementById('cmps').innerHTML = rows.map(function (row) {
+    const dir = row.dir || 'flat';
+    const arrow = dir === 'up' ? '↑' : (dir === 'down' ? '↓' : '→');
+    const cls = row.good || dir;
+    const pv = Math.abs(num(row.prevVal)), cv = Math.abs(num(row.curVal));
+    return '<tr><td>' + esc(row.k) + '</td>' +
+      '<td class="num">' + esc(row.prev) + '</td><td class="num"><b>' + esc(row.cur) + '</b></td>' +
+      '<td class="num"><span class="chg ' + cls + '">' + arrow + ' ' + esc(row.diff) + '</span></td>' +
+      '<td><span class="dualbar"><i style="height:' + (pv / maxOf * 100) + '%"></i><i class="c" style="height:' + (cv / maxOf * 100) + '%"></i></span></td></tr>';
+  }).join('') || '<tr><td colspan="5" style="padding:18px;text-align:center;color:var(--ink3)">暂无对比数据</td></tr>';
+  document.getElementById('cmpNote').innerHTML = esc(cmp.note || '');
+}
+
+function renderSign() {
+  const sg = d().sign || {};
+  document.getElementById('signDoctor').textContent = (sg.doctor || '—') + (sg.date ? ' · ' + sg.date : '');
+  document.getElementById('signAuditor').textContent = sg.auditor || '待审核';
+  document.getElementById('signStamp').textContent = sg.stamp || '—';
+}
+
+function renderHist() {
+  document.getElementById('histCnt').textContent = num(S.listTotal) + ' 个单位';
+  document.getElementById('histList').innerHTML = S.list.map(function (x, i) {
+    const rate = num(x.rate);
+    const nm = (x.unitName || '').length > 11 ? x.unitName.slice(0, 11) + '…' : (x.unitName || '');
+    const yr = (x.periodStart || x.generatedAt || '').slice(0, 4) || '—';
+    return '<div class="hist ' + (i === S.ri ? 'on' : '') + '" data-rep="' + i + '">' +
+      '<div class="t1"><span>' + esc(nm) + '</span><span class="y">' + esc(yr) + '</span></div>' +
+      '<div class="t2"><span class="mono">' + esc(x.reportNo || x.code || '未生成') + '</span><span>' + num(x.actual) + '/' + num(x.total) + ' 人</span>' +
+      '<span class="r">' + rate.toFixed(2) + '%</span></div></div>';
+  }).join('') || '<div class="empty">暂无单位档案</div>';
+}
+
+function renderBaseSelect() {
+  const y = new Date().getFullYear();
+  const cur2 = S.baseYear || (y - 1);
+  const opts = [cur2, y - 1, y - 2, y - 3].filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return b - a; });
+  document.getElementById('selBase').innerHTML = opts.map(function (v) {
+    return '<option value="' + v + '"' + (v === cur2 ? ' selected' : '') + '>' + v + ' 年度</option>';
+  }).join('');
+}
+
+function syncTopH() {
+  const h = document.querySelector('.top').offsetHeight || 56;
+  document.documentElement.style.setProperty('--topH', h + 'px');
+}
+
+function renderAll() {
+  renderEmpty(!S.list.length);
+  renderTop(); renderSteps(); renderToc(); renderBaseSelect();
+  renderKpi(); renderUnit(); renderPersons(); renderRanks(); renderClasses();
+  renderSugg(); renderCmp(); renderSign(); renderHist(); syncTopH();
+}
+window.addEventListener('resize', syncTopH);
+
+/* =================== 交互 =================== */
+async function switchRep(i) {
+  if (S.busy || i === S.ri) return;
+  S.busy = true;
+  try {
+    S.ri = i; S.baseYear = 0;
+    renderRepSelect(); renderHist();
+    await loadDetail();
+    toast('已载入：' + (cur().unitName || ''));
+  } catch (e) { toast('载入失败：' + e.message); }
+  finally { S.busy = false; }
+}
+
+document.getElementById('selRep').onchange = function (e) { switchRep(+e.target.value); };
+document.getElementById('histList').addEventListener('click', function (e) {
+  const h = e.target.closest('[data-rep]');
+  if (h) switchRep(+h.dataset.rep);
+});
+document.getElementById('selBase').onchange = async function (e) {
+  S.baseYear = +e.target.value;
+  try { await loadDetail(); toast('对比基准：' + S.baseYear + ' 年度'); }
+  catch (err) { toast('切换基准失败：' + err.message); }
+};
+document.getElementById('bSwitchBase').onclick = function () {
+  const y = new Date().getFullYear();
+  const all = [S.baseYear, y - 1, y - 2, y - 3].filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+  const idx = all.indexOf(S.baseYear);
+  S.baseYear = all[(idx + 1) % all.length];
+  document.getElementById('selBase').value = S.baseYear;
+  document.getElementById('selBase').onchange({ target: { value: S.baseYear } });
+};
+
+/* 榜单 */
+document.getElementById('rtabs').addEventListener('click', function (e) {
+  const b = e.target.closest('[data-mode]');
+  if (!b) return;
+  S.rankMode = b.dataset.mode;
+  if (S.rankMode !== 'all') S.rank20 = false;
+  renderRanks();
+});
+document.getElementById('ranks').addEventListener('click', async function (e) {
+  const b = e.target.closest('[data-del]');
+  if (!b) return;
+  const name = b.dataset.del;
+  try {
+    await api('/rank/exclude', { method: 'POST', body: JSON.stringify({ unitId: cur().unitId, contractId: cur().contractId || 0, diagName: name, excluded: true }) });
+    await loadDetail();
+    toast('已移除诊断项：' + name, {
+      label: '撤销',
+      fn: async function () {
+        try {
+          await api('/rank/exclude', { method: 'POST', body: JSON.stringify({ unitId: cur().unitId, contractId: cur().contractId || 0, diagName: name, excluded: false }) });
+          await loadDetail();
+        } catch (err) { toast('撤销失败：' + err.message); }
+      }
+    });
+  } catch (err) { toast('移除失败：' + err.message); }
+});
+async function restoreAll() {
+  const pool = (d().ranks && d().ranks.excludedNames) || [];
+  try {
+    for (let i = 0; i < pool.length; i++) {
+      await api('/rank/exclude', { method: 'POST', body: JSON.stringify({ unitId: cur().unitId, contractId: cur().contractId || 0, diagName: pool[i], excluded: false }) });
+    }
+    await loadDetail();
+    toast('已恢复 ' + pool.length + ' 项诊断');
+  } catch (err) { toast('恢复失败：' + err.message); }
+}
+document.getElementById('bToggleRank').onclick = function () {
+  S.rank20 = !S.rank20;
+  renderRanks();
+  if (S.rank20) document.getElementById('s3').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+/* 建议编辑 */
+document.getElementById('suggs').addEventListener('click', function (e) {
+  const ed = e.target.closest('[data-ed]'), ok = e.target.closest('[data-ok]'), rm = e.target.closest('[data-rm]');
+  if (ed) {
+    S.editing = +ed.dataset.ed; renderSugg();
+    const t = document.querySelector('.txt[data-txt="' + S.editing + '"]');
+    if (t) {
+      t.focus();
+      const rg = document.createRange(); rg.selectNodeContents(t);
+      const sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg);
+    }
+    return;
+  }
+  if (ok) {
+    const i = +ok.dataset.ok, t = document.querySelector('.txt[data-txt="' + i + '"]');
+    if (t) {
+      const v = t.innerText.replace(/\s+/g, ' ').trim();
+      if (v && v !== S.advices[i].content) { S.advices[i].content = v; S.advices[i].source = '人工'; S.dirty++; }
+    }
+    S.editing = -1; renderSugg(); toast('该条已更新，记得点「保存修改」落库'); return;
+  }
+  if (rm) { S.advices.splice(+rm.dataset.rm, 1); S.editing = -1; S.dirty++; renderSugg(); toast('已删除该条建议'); return; }
+});
+document.getElementById('suggs').addEventListener('blur', function (e) {
+  const t = e.target.closest('[data-txt]');
+  if (!t) return;
+  const i = +t.dataset.txt, v = t.innerText.replace(/\s+/g, ' ').trim();
+  if (v && S.advices[i] && v !== S.advices[i].content) {
+    S.advices[i].content = v; S.advices[i].source = '人工'; S.dirty++;
+    renderSugg();
+  }
+}, true);
+document.getElementById('bAddSugg').onclick = function () {
+  S.advices.push({ content: '新增建议：请填写干预措施与随访要求。', source: '人工' });
+  S.editing = S.advices.length - 1; S.dirty++; renderSugg();
+  const t = document.querySelector('.txt[data-txt="' + S.editing + '"]'); if (t) t.focus();
+};
+document.getElementById('bSaveSugg').onclick = async function () {
+  if (!S.dirty) { toast('没有待保存的修改'); return; }
+  try {
+    await api('/advice/save', {
+      method: 'POST',
+      body: JSON.stringify({ unitId: cur().unitId, contractId: cur().contractId || 0, advices: S.advices })
+    });
+    S.dirty = 0; renderSugg(); toast('建议已保存，将随报告一起输出');
+  } catch (err) { toast('保存失败：' + err.message); }
+};
+
+/* 章节跳转 + scrollspy */
+function goSection(i) {
+  const el = document.getElementById('s' + (i + 1));
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+document.getElementById('steps').addEventListener('click', function (e) {
+  const s = e.target.closest('[data-go]'); if (s) goSection(+s.dataset.go);
+});
+document.getElementById('toc').addEventListener('click', function (e) {
+  const s = e.target.closest('[data-go]'); if (s) goSection(+s.dataset.go);
+});
+function onScroll() {
+  let active = 0;
+  for (let n = 1; n <= 7; n++) {
+    const el = document.getElementById('s' + n);
+    if (el && el.style.display !== 'none' && el.getBoundingClientRect().top <= 170) active = n - 1;
+  }
+  if (active !== S.section) { S.section = active; renderSteps(); renderToc(); }
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+
+/* 动作按钮 */
+function printUrl() {
+  return API + '/print?unitId=' + cur().unitId + '&contractId=' + (cur().contractId || 0) + '&baseYear=' + (S.baseYear || 0);
+}
+function exportUrl(type) {
+  return API + '/export.csv?unitId=' + cur().unitId + '&contractId=' + (cur().contractId || 0) + '&type=' + type;
+}
+function openPrint() {
+  if (!cur().unitId) { toast('请先选择单位'); return; }
+  window.open(printUrl(), '_blank');
+  toast('已打开打印模板' + (cur().reportNo ? '：' + cur().reportNo : '（未生成报告号，打印后请先生成）'));
+}
+document.getElementById('bPrint').onclick = openPrint;
+document.getElementById('bPrint2').onclick = openPrint;
+document.getElementById('bExpPersons').onclick = function () { window.open(exportUrl('persons'), '_blank'); };
+document.getElementById('bExpRank').onclick = function () { window.open(exportUrl('diag'), '_blank'); };
+document.getElementById('bMore').onclick = function () { S.showAllPersons = !S.showAllPersons; renderPersons(); };
+document.getElementById('bEditBase').onclick = function () { toast('单位与合同在「单位登记1」维护，本页按其档案数据出报告'); };
+
+async function generate() {
+  if (!cur().unitId) { toast('请先选择单位'); return; }
+  try {
+    const res = await api('/generate', {
+      method: 'POST',
+      body: JSON.stringify({
+        unitId: cur().unitId,
+        contractId: cur().contractId || 0,
+        baseYear: S.baseYear || 0,
+        conclusion: ov().conclusion || '',
+        advices: S.advices
+      })
+    });
+    S.dirty = 0;
+    await loadList();
+    await loadDetail();
+    toast('报告已生成：' + res.reportNo);
+  } catch (err) { toast('生成失败：' + err.message); }
+}
+document.getElementById('bGenTop').onclick = generate;
+document.getElementById('bGen').onclick = generate;
+document.getElementById('bNew').onclick = function () { toast('新建报告：先在「单位登记1」建立合同与名单，再来本页生成'); };
+
+/* =================== 初始化 =================== */
+(function init() {
+  renderSteps(); renderToc();
+  loadList().then(function () {
+    if (!S.list.length) { renderEmpty(true); return; }
+    return loadDetail().then(onScroll);
+  }).catch(function (e) {
+    const box = document.getElementById('emptyBox');
+    renderEmpty(true);
+    box.innerHTML = '数据加载失败：' + esc(e.message) + '<br><span style="font-size:11.5px">请确认后台服务与数据库可用</span>';
+    toast('团体报告数据加载失败：' + e.message);
+  });
+})();
+</script>
+</body>
+</html>

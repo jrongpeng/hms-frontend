@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>科室体检1 · 原型（20 版可选）</title>
+<style>
+  :root{--primary:#0D7C85;--primary-dk:#0A646C;--line:#E3EAED;--ink:#12262D;--ink2:#3D5A65;--faint:#8AA0A8;--bg:#F4F7FB}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
+  .wrap{height:100%;display:flex;flex-direction:column}
+  .bar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:9px 14px 6px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .bar>b{font-size:14px}
+  .bar .sub{font-size:11.5px;color:var(--faint)}
+  .bar .sp{flex:1}
+  .bar a{font-size:12px;color:var(--primary);text-decoration:none}
+  .bar a:hover{text-decoration:underline}
+  .g{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:5px 14px;background:#fff;flex-wrap:wrap}
+  .g:last-of-type{padding-bottom:9px;border-bottom:1px solid var(--line)}
+  .g>span.gl{flex:0 0 auto;font-size:11px;color:#93A7AE;letter-spacing:.4px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{height:28px;padding:0 11px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12.5px;color:var(--ink2);cursor:pointer;transition:.12s}
+  .tab:hover{border-color:#BFD5D9;background:#F7FCFC}
+  .tab.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600;box-shadow:0 2px 6px rgba(13,124,133,.25)}
+  .tab i{font-style:normal;opacity:.72;margin-right:5px;font-size:11px}
+  .desc{flex:0 0 auto;padding:7px 14px;background:#FBFDFD;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink2)}
+  .desc b{color:var(--primary-dk)}
+  .desc em{font-style:normal;color:#93A7AE}
+  iframe{flex:1;width:100%;border:0;display:block;background:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <b>科室体检1 · 原型</b>
+    <span class="sub">20 版可选 · 功能完全一致，只换排版与视觉（← → 键切换）</span>
+    <span class="sp"></span>
+    <a id="open" href="dept-exam-v1.html" target="_blank">新标签打开当前版 ↗</a>
+  </div>
+  <div class="g"><span class="gl">第一批</span><div class="tabs" id="tabs1"></div></div>
+  <div class="g"><span class="gl">第二批</span><div class="tabs" id="tabs2"></div></div>
+  <div class="g"><span class="gl">第三批</span><div class="tabs" id="tabs3"></div></div>
+  <div class="desc" id="desc"></div>
+  <iframe id="fr" src="dept-exam-v2.html"></iframe>
+</div>
+<script>
+var V=[
+  {f:'dept-exam-v1.html',t:'指挥台三栏',g:1,d:'<b>指挥台三栏</b>：顶部受检人横条（体检号查询 / 状态 / 单位日期 / 进度）+ 左组合卡列表 + 右录入围栏 + 底部建议区，右侧保留竖排快捷操作栏。适合岗位固定、习惯三栏布局的场景。'},
+  {f:'dept-exam-v2.html',t:'表格式录入',g:1,d:'<b>表格式</b>：一张大表把全部组合项目平铺，组合做吸顶组头（组内已录 x/y + 提交/修改/弃检），明细行直接录入，Tab / Enter 逐格走。信息密度最高。'},
+  {f:'dept-exam-v3.html',t:'卡片流',g:1,d:'<b>卡片流</b>：一个组合一张卡片，网格自适应铺开，卡内录入、卡头提交，点卡切换。留白多、软圆角，适合平板 / 竖屏触控。'},
+  {f:'dept-exam-v4.html',t:'分屏诊断列',g:1,d:'<b>分屏诊断列</b>：左受检人与组合窄列 + 中录入 + 右诊断建议常驻，诊断、建议、小结不再挤在底部。'},
+  {f:'dept-exam-v5.html',t:'深色紧凑终端',g:1,d:'<b>深色终端</b>：深底高对比、紧凑行距、等宽数值、状态点，键盘优先（F8 提交），适合低光与长时间连续录入。'},
+  {f:'dept-exam-v6.html',t:'镜像双栏',g:2,d:'<b>镜像双栏</b>：写入在左、组合卡列表挪到右侧 340px，右侧栏整列独立滚动。适合右手主导、习惯「右边点组合、左边敲数」的操作。'},
+  {f:'dept-exam-v7.html',t:'单组合全屏',g:2,d:'<b>单组合全屏</b>：顶部一排组合卡（带完成进度条）切换，下面一张全宽大表只处理当前组合，视野最干净、误点最少。'},
+  {f:'dept-exam-v8.html',t:'检查步骤条',g:2,d:'<b>检查步骤条</b>：左侧编号圆点 + 竖线 stepper，按检查顺序一格格往下走，未检待办一眼可见。适合按科室路线顺序推进的岗位。'},
+  {f:'dept-exam-v9.html',t:'HIS 蓝白',g:2,d:'<b>HIS 蓝白</b>：左侧蓝头组合列表 + 深蓝表头，视觉贴近医院 HIS / EMR 老系统，老用户迁移阻力最小。'},
+  {f:'dept-exam-v10.html',t:'纸质检查单',g:2,d:'<b>纸质检查单</b>：居中 1080px 纸张、字段下划线录入、按组合分节，屏幕与打印件同版式，适合床旁 / 纸质核对习惯。'},
+  {f:'dept-exam-v11.html',t:'极简专注',g:2,d:'<b>极简专注</b>：顶部圆点 chips 切组合 + 单张大表 13px 大字号，去掉一切多余装饰与边框，长时间录入不累眼。'},
+  {f:'dept-exam-v12.html',t:'指挥大屏',g:2,d:'<b>指挥大屏</b>：4 个 KPI 卡（项目总数 / 已录完成度 / 已检组合 / 异常提示）+ 组合进度矩阵 + 录入区 + 右诊断列，护士长巡台、带教看整体进度用。'},
+  {f:'dept-exam-v13.html',t:'单列手机版',g:2,d:'<b>单列手机版</b>：一列到底、max-width 720，卡片流 + 粘底操作条，手机 / 平板 / 小屏笔记本直接可用。'},
+  {f:'dept-exam-v14.html',t:'检查时间轴',g:2,d:'<b>检查时间轴</b>：左侧时间轴记每个组合的检查时间并标出「下一站」，右侧录当前组合，适合按时间回看流转轨迹。'},
+  {f:'dept-exam-v15.html',t:'Excel 高密度',g:2,d:'<b>Excel 高密度</b>：绿色工具条 + 全部组合一张表（组行分隔 + 斑马纹 + 冻结表头），像 Excel 一样一路下拉录完，行内直接提交 / 弃检。'},
+  {f:'dept-exam-v16.html',t:'逐项卡片',g:3,d:'<b>逐项卡片</b>：一次只放大一项——项目名大字、结果框 56px 高、参考值/上次/上上次四宫格，↑↓ 上下走、回车下一项；左侧竖排项目圆点标已录。适合逐项快速过、也适合触屏点。'},
+  {f:'dept-exam-v17.html',t:'三列对照',g:3,d:'<b>三列对照</b>：左边上次、中间本次、右边参考值与提示，异常行整行标黄并在项目名左侧加橙条。复查 / 趋势对照时最直观。'},
+  {f:'dept-exam-v18.html',t:'看板三列',g:3,d:'<b>看板三列</b>：组合按「待录 / 录入中 / 已检·弃检」摆成看板，点任意卡片右侧即切成该组合录入，底部通栏建议区。多组合调度一眼看清进度。'},
+  {f:'dept-exam-v19.html',t:'大纲文档',g:3,d:'<b>大纲文档</b>：左目录列出全部组合与已录数，右侧连续文档流逐组合往下滚，组合标题吸顶 + 行内提交/修改/弃检。像写文档一样顺序录完。'},
+  {f:'dept-exam-v20.html',t:'触屏大控件',g:3,d:'<b>触屏大控件</b>：深色受检人条 + 46px 组合大按钮 + 44px 大输入框 + 底部固定大操作条，平板横屏、护士站触屏直接点。'}
+];
+var cur=0,fr=document.getElementById('fr'),desc=document.getElementById('desc'),boxes=[document.getElementById('tabs1'),document.getElementById('tabs2'),document.getElementById('tabs3')];
+V.forEach(function(v,i){
+  var b=document.createElement('button');
+  b.className='tab'+(i===1?' on':'');
+  b.innerHTML='<i>'+(i+1)+'</i>'+v.t;
+  b.title=v.t;
+  b.onclick=function(){pick(i)};
+  boxes[v.g-1].appendChild(b);
+});
+function pick(i){
+  cur=i;
+  var k=0;
+  boxes.forEach(function(box){[].forEach.call(box.children,function(b){b.className='tab'+(k===i?' on':'');k++;});});
+  fr.src=V[i].f;
+  desc.innerHTML='<em>第 '+(i+1)+' 版 / 20 · '+V[i].t+'</em> &nbsp;'+V[i].d;
+  document.getElementById('open').href=V[i].f;
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'){pick((cur+1)%V.length);e.preventDefault();}
+  if(e.key==='ArrowLeft'){pick((cur-1+V.length)%V.length);e.preventDefault();}
+});
+pick(1);
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+[20972:9064:1211/130744.738:INFO:components\enterprise\browser\controller\chrome_browser_cloud_management_controller.cc:247] No machine level policy manager exists.
+[20972:9064:1211/130745.803:INFO:CONSOLE:789] "[vite] connecting...", source: http://127.0.0.1:5173/@vite/client (789)
+[20972:9064:1211/130745.854:INFO:CONSOLE:912] "[vite] connected.", source: http://127.0.0.1:5173/@vite/client (912)
+[20972:9064:1211/130747.228:INFO:CONSOLE:0] "[.WebGL-0x52ac00448400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:5173/body3d-harness.html (0)
+[20972:9064:1211/130747.300:INFO:CONSOLE:0] "[.WebGL-0x52ac00448400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:5173/body3d-harness.html (0)
+[20972:9064:1211/130747.374:INFO:CONSOLE:0] "[.WebGL-0x52ac00448400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels", source: http://127.0.0.1:5173/body3d-harness.html (0)
+[20972:9064:1211/130747.439:INFO:CONSOLE:0] "[.WebGL-0x52ac00448400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)", source: http://127.0.0.1:5173/body3d-harness.html (0)

@@ -1,0 +1,125 @@
+/**
+ * 统一 API 层：所有后端接口集中定义，页面只调用语义化方法。
+ * 约定：列表数据一律来自后端接口，接口失败或被拦截时返回空列表，
+ * 页面显示空态并在控制台留下请求告警，不再回落到任何本地演示数据。
+ */
+import { ElMessage } from 'element-plus'
+import request from '@/utils/request'
+
+export const authApi = {
+  login: (data) => request.post('/admin/auth/login', data),
+  me: () => request.get('/admin/auth/me'),
+  logout: () => request.post('/admin/auth/logout', null, { silent: true })
+}
+
+/** 真实接口：统一产出 { list, total }；接口失败或返回空时给空列表，由页面显示空态。 */
+export async function fetchList(url, params = {}, _unusedRows = []) {
+  try {
+    const data = await request.get(url, { params, silent: true })
+    if (Array.isArray(data)) return { list: data, total: data.length }
+    if (data && (data.list || data.records)) {
+      const list = data.list || data.records
+      return { list, total: Number(data.total) || list.length }
+    }
+    return { list: [], total: 0 }
+  } catch (e) {
+    console.warn('[fetchList] 接口不可用，返回空列表：', url, e?.message || e)
+    return { list: [], total: 0 }
+  }
+}
+
+/** 可选写接口：失败时提示错误并返回 null，不制造“成功”假象。 */
+export async function safeCall(promise, fallback = null) {
+  try {
+    return await promise
+  } catch (e) {
+    ElMessage.error(e?.message || '操作失败：后端接口未响应')
+    return fallback
+  }
+}
+
+/** 后端统一返回体错误码中的字段级错误，绑定到表单对应输入框。 */
+export function bindFieldErrors(err, formRef) {
+  const map = err?.fieldErrors
+  if (!map || !formRef?.value) return false
+  Object.keys(map).forEach((k) => {
+    const field = formRef.value.fields?.find((f) => f.prop === k)
+    if (field) { field.validateState = 'error'; field.validateMessage = map[k] }
+  })
+  return true
+}
+
+export const registerApi = {
+  list: (params) => fetchList('/admin/register/list', params, []),
+  checkin: (data) => request.post('/admin/register/checkin', data, { silent: true }),
+  detail: (id) => request.get(`/admin/register/${id}`, { silent: true })
+}
+
+export const resultApi = {
+  save: (data) => request.post('/admin/result/save', data, { silent: true }),
+  batch: (list) => request.post('/admin/result/batch', list, { silent: true }),
+  failList: (params) => request.get('/admin/result/fail-list', { params, silent: true })
+}
+
+export const chiefApi = {
+  pre: (visitId) => request.post(`/admin/chief/pre/${visitId}`, null, { silent: true }),
+  status: (visitId, data) => request.post(`/admin/chief/status/${visitId}`, data, { silent: true })
+}
+
+/** 体检主干流程：列表读 pe_exam_order，状态流转与报告生成发放。 */
+export const flowApi = {
+  visitList: (params) => request.get('/admin/flow/visit-list', { params, silent: true }),
+  chiefList: (stage, keyword) => request.get('/admin/flow/chief-list', { params: { stage, keyword }, silent: true }),
+  transition: (data) => request.post('/admin/flow/transition', data, { silent: true }),
+  reportList: (params) => request.get('/admin/flow/report-list', { params, silent: true }),
+  reportGenerate: (data) => request.post('/admin/flow/report/generate', data, { silent: true }),
+  reportPublish: (data) => request.post('/admin/flow/report/publish', data, { silent: true }),
+  reportDetail: (visitNo) => request.get('/admin/flow/report/detail', { params: { visitNo }, silent: true })
+}
+
+export const messageApi = {
+  retry: (id, operatorId) => request.post(`/admin/message/retry/${id}`, null, { params: { operatorId }, silent: true }),
+  retryBatch: (ids, operatorId) => request.post('/admin/message/retry/batch', ids, { params: { operatorId }, silent: true }),
+  retryConfig: (data) => request.post('/admin/message/retry-config', data, { silent: true })
+}
+
+export const openApi = {
+  items: () => request.get('/open/item/list', { silent: true }),
+  patients: (params) => request.get('/open/patient/query', { params, silent: true })
+}
+
+/** 各页面统一的列表入口（真实接口路径；第二个参数仅为兼容旧调用保留，不再使用）。 */
+export const listApi = (path, _unusedRows) => (params) => fetchList(path, params)
+
+export const configApi = {
+  get: (key) => request.get('/admin/config/get', { params: { key }, silent: true }),
+  save: (data) => request.post('/admin/config/save', data, { silent: true })
+}
+
+export const exportApi = {
+  create: (data) => request.post('/admin/export/create', data, { silent: true }),
+  failLog: (data) => request.post('/admin/export/fail-log', data, { silent: true })
+}
+
+/**
+ * 总检三角色工作台（预备总检1 / 总检工作台1 / 审核工作台1）。
+ * 全部走 /admin/v7/chief 真实接口，不再回落演示数据：联调时能立刻发现后端异常。
+ */
+export const chiefDeskApi = {
+  stats: (role) => request.get('/admin/v7/chief/stats', { params: { role } }),
+  queue: (params) => request.get('/admin/v7/chief/queue', { params }),
+  person: (visitNo) => request.get('/admin/v7/chief/person', { params: { visitNo } }),
+  issues: (visitNo) => request.get('/admin/v7/chief/issues', { params: { visitNo } }),
+  auditCheck: (visitNo) => request.get('/admin/v7/chief/auditCheck', { params: { visitNo } }),
+  history: (visitNo) => request.get('/admin/v7/chief/history', { params: { visitNo } }),
+  results: (visitNo, abnormalOnly = false) => request.get('/admin/v7/chief/results', { params: { visitNo, abnormalOnly } }),
+  positive: (visitNo) => request.get('/admin/v7/chief/positive', { params: { visitNo } }),
+  positiveUpdate: (data) => request.post('/admin/v7/chief/positive/update', data),
+  diagnosisSearch: (keyword) => request.get('/admin/v7/chief/diagnosis/search', { params: { keyword } }),
+  diagnosisList: (visitNo) => request.get('/admin/v7/chief/diagnosis', { params: { visitNo } }),
+  diagnosisAdd: (data) => request.post('/admin/v7/chief/diagnosis/add', data),
+  diagnosisRemove: (data) => request.post('/admin/v7/chief/diagnosis/remove', data),
+  report: (visitNo) => request.get('/admin/v7/chief/report', { params: { visitNo } }),
+  reportSave: (data) => request.post('/admin/v7/chief/report/save', data),
+  action: (data) => request.post('/admin/v7/chief/action', data)
+}
