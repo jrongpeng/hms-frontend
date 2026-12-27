@@ -44,6 +44,8 @@ const routes = [
       { path: 'dept-exam-versions', name: 'DeptExamVersions', component: () => import('@/views/register/DeptExamVersions.vue'), meta: { title: '科室体检1原型', perms: ['exam:register:list'] } },
       // 科室体检1（表格式）：选定版二排版单独成页，功能与科室体检1一致
       { path: 'dept-exam-tabular', name: 'DeptExamTabular', component: () => import('@/views/register/DeptExamTabular.vue'), meta: { title: '科室体检1（表格式）', perms: ['exam:register:list'] } },
+      // 电测听：纯音听阈（气导/骨导）详情原型（iframe 内嵌 /prototypes/audiometry.html）
+      { path: 'audiometry', name: 'Audiometry', component: () => import('@/views/register/Audiometry.vue'), meta: { title: '电测听', perms: ['exam:register:list'] } },
       // V2.0 新增：登记结算与折扣审批
       { path: 'settlement', name: 'Settlement', component: () => import('@/views/register/Settlement.vue'), meta: { title: '登记结算', perms: ['exam:register:list'] } },
       // 总检链路
@@ -82,6 +84,7 @@ const routes = [
       { path: 'md/operator', name: 'MdOperator', component: () => import('@/views/md/OperatorMaster.vue'), meta: { title: '主数据·操作人员', perms: ['kb:conclusion'] } },
       // 主数据·检查单（检查单主子表：名称/编号/试管颜色/试管价格 + 组合项目明细）
       { path: 'md/check-sheet', name: 'MdCheckSheet', component: () => import('@/views/md/CheckSheet.vue'), meta: { title: '主数据·检查单', perms: ['kb:conclusion'] } },
+      { path: 'md/occ-factor', name: 'MdOccFactor', component: () => import('@/views/md/OccFactor.vue'), meta: { title: '职业病危害因素配置', perms: ['kb:conclusion'] } },
       // 单位登记（受检单位主数据 v1.0）：24 字段两段式页面，供现场登记「选择单位」调用；归属登记管理二级菜单
           // 单位登记1：按「单位登记 v5」原型复刻（九列主表 + 展开子表 + 右侧操作坞 + 四口径结算 + 套餐增删改查）
       { path: 'unit-register-1', name: 'UnitRegister1', component: () => import('@/views/unit/UnitRegister1.vue'), meta: { title: '单位登记1', perms: ['exam:register:list', 'kb:conclusion'] } },

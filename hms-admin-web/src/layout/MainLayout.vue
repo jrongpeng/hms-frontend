@@ -188,7 +188,7 @@ import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from
 import { useRoute, useRouter } from 'vue-router'
 import {
   Document, EditPen, Money, DataAnalysis, Tickets, Collection,
-  Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell
+  Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset
 } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import request from '@/utils/request'
@@ -359,6 +359,7 @@ const allMenus = [
     { path: '/inspect', title: '在检管理', icon: Document },
     { path: '/inspect-1', title: '在检管理1', icon: Document },
     { path: '/inspect-2', title: '在检管理2', icon: Document },
+    { path: '/audiometry', title: '电测听', icon: Headset },
     { path: '/dept-result', title: '科室录结果', icon: FirstAidKit },
     { path: '/dept-exam', title: '科室体检', icon: FirstAidKit },
     { path: '/dept-exam-1', title: '科室体检1', icon: FirstAidKit },
@@ -390,6 +391,7 @@ const allMenus = [
     { path: '/md/package', title: '主数据·体检套餐', icon: Box },
     { path: '/md/operator', title: '主数据·操作人员', icon: User },
     { path: '/md/check-sheet', title: '主数据·检查单', icon: Tickets },
+    { path: '/md/occ-factor', title: '职业病危害因素配置', icon: FirstAidKit },
     { path: '/kb/diagnosis', title: '主数据·诊断管理', icon: FirstAidKit }
   ] },
   { title: '团体客户', icon: User, perms: ['ent:employee:export'], children: [
