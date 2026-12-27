@@ -1833,10 +1833,18 @@ function entryToCombo(c){
   };
 }
 /* 同一轮次内「同科室 + 同组合编码」只保留一张卡：历史上出现过同一组合渲染成两张（在检 + 未检空卡） */
-/* 全站统一：科室升序 → 组合项目名称升序（ASCII 开头优先，汉字按拼音） */
+/* 全站统一：科室排序号升序 → 科室名称 → 组合项目排序号 → 组合项目名称（ASCII 开头优先，汉字按拼音） */
 var _ASCII_HEAD=/^[A-Za-z0-9]/;
 function cmpTextCN(a,b){var x=String(a==null?"":a),y=String(b==null?"":b);var ax=_ASCII_HEAD.test(x),ay=_ASCII_HEAD.test(y);if(ax!==ay)return ax?-1:1;return x.localeCompare(y,"zh-Hans-CN");}
-function sortByDeptCombo(list){return (list||[]).slice().sort(function(a,b){var d=cmpTextCN(a&&a.dept,b&&b.dept);if(d)return d;var n=cmpTextCN(a&&(a.name||a.comboName),b&&(b.name||b.comboName));if(n)return n;return String((a&&(a.code||a.comboCode))||"").localeCompare(String((b&&(b.code||b.comboCode))||""));});}
+function _numOr(v,dft){if(v===null||v===undefined||v==="")return dft;var n=Number(v);return isFinite(n)?n:dft;}
+function sortByDeptCombo(list){return (list||[]).slice().sort(function(a,b){
+  var ds=_numOr(a&&a.deptSortNo,9999)-_numOr(b&&b.deptSortNo,9999);
+  if(ds)return ds;
+  var d=cmpTextCN(a&&a.dept,b&&b.dept);if(d)return d;
+  var ss=_numOr(a&&a.sortNo,9999)-_numOr(b&&b.sortNo,9999);if(ss)return ss;
+  var n=cmpTextCN(a&&(a.name||a.comboName),b&&(b.name||b.comboName));if(n)return n;
+  return String((a&&(a.code||a.comboCode))||"").localeCompare(String((b&&(b.code||b.comboCode))||""));
+});}
 function dedupeCombos(list){
   var seen={},out=[];
   (list||[]).forEach(function(c){

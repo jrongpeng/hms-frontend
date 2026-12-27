@@ -284,7 +284,7 @@ import { useRoute } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
 import { v2Api, v2Try, logAction, currentUser, loadParams } from '@/utils/v2'
 import { enqueue, onChange as onQueueChange, flushNow, retryFailed, startAutoFlush } from '@/utils/offlineQueue'
-import { sortCombos, sortTexts } from '@/utils/sortText'
+import { sortCombos, sortDeptNames } from '@/utils/sortText'
 
 const route = useRoute()
 const orgName = ref('')
@@ -398,7 +398,7 @@ const deptChoices = computed(() => {
   for (const d of deptOptions.value) if (d) set.add(d)
   for (const c of combos.value) if (c.dept) set.add(c.dept)
   for (const d of baseDepts) set.add(d)
-  return sortTexts([...set])
+  return sortDeptNames([...set], combos.value)
 })
 const filteredCombos = computed(() => deptCombos.value.filter(c => comboFilter.value === 'all' || c.status === comboFilter.value))
 // 只在本科室组合里回落；本室没有组合时保持 null，右栏显示空态，不能串到别的科室的组合

@@ -59,7 +59,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { mdApi, money } from '@/utils/md'
-import { sortCombos, sortTexts } from '@/utils/sortText'
+import { sortCombos, deptOptions as deptOptRows } from '@/utils/sortText'
 
 const props = defineProps({
   visible: Boolean,
@@ -87,7 +87,7 @@ const treeData = computed(() => {
     if (!groups.has(k)) groups.set(k, [])
     groups.get(k).push(r)
   }
-  const kids = sortTexts([...groups.keys()]).map((name) => {
+  const kids = deptOptRows(candidates.value).map((name) => {
     const children = [] // 仅用于计数
     return { name: `${name}（${groups.get(name).length}）`, code: groups.get(name)[0]?.deptId || '', children }
   })

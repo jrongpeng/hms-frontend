@@ -893,7 +893,7 @@ import { inspectApi, tryApi } from '@/utils/page1'
 import { resolveGuideEngine, guideEngineMeta, buildGuidePreview, hideJimuToolbar, dispatchPrint, loadPrintSettings } from '@/utils/printEngine'
 import { buildPreviewHtml, buildPreviewPdfBlob } from '@/utils/slipPreview'
 import { pdfUrl } from '@/utils/pdfTemplate'
-import { sortCombos, sortTexts } from '@/utils/sortText'
+import { sortCombos, sortTexts, deptOptions } from '@/utils/sortText'
 import OnsiteRegDrawer from '@/components/reg/OnsiteRegDrawer.vue'
 import InquiryDialog from '@/components/reg/InquiryDialog.vue'
 const router = useRouter()
@@ -1908,18 +1908,18 @@ async function openItems(r, mode) {
   }
 const curView = computed(() => {
   const k = qCur.value.trim().toLowerCase()
-  if (!k) return editItems.value
-  return editItems.value.filter((x) => (x.name || '').toLowerCase().includes(k) || (x.dept || '').toLowerCase().includes(k))
+  if (!k) return sortCombos(editItems.value)
+  return sortCombos(editItems.value.filter((x) => (x.name || '').toLowerCase().includes(k) || (x.dept || '').toLowerCase().includes(k)))
 })
-const deptOpts = computed(() => sortTexts([...new Set(optList.value.map((x) => x.dept))]))
+const deptOpts = computed(() => deptOptions(optList.value))
 const optView = computed(() => {
   const k = qOpt.value.trim().toLowerCase()
-  return optList.value.filter((x) => {
+  return sortCombos(optList.value.filter((x) => {
     if (qCat.value && x.dept !== qCat.value) return false
     if (!k) return true
     return (x.name || '').toLowerCase().includes(k) || (x.dept || '').toLowerCase().includes(k)
       || (x.code || '').toLowerCase().includes(k) || (x.pinyin || '').toLowerCase().includes(k)
-  })
+  }))
 })
 const removeCount = computed(() => editItems.value.filter((x) => x.marked).length)
 const keepCount = computed(() => editItems.value.length - removeCount.value)
@@ -1953,6 +1953,7 @@ function addPicked() {
     x.used = true
     x.pick = false
   })
+  addedList.value = sortCombos(addedList.value)
   toast(`已加入 ${picked.length} 个项目`, 'ok')
 }
 function clearAdded() {
@@ -2094,7 +2095,8 @@ table.grid thead th.on .caret { opacity: .9; color: var(--pri); }
 .mbtn.solid { background: var(--pri); border-color: var(--pri); color: #fff; }
 .mbtn.solid:hover { background: #1765d0; }
 .mbtn.gray { border-color: var(--bd); background: #fff; color: var(--txt2); }
-.mini-scroll { max-height: 161px; overflow: auto; }
+/* 不设最大高度：有几行就多高，不出纵向滚动条；仅横向内容过宽时才横向滚动 */
+.mini-scroll { overflow-x: auto; overflow-y: hidden; }
 /* 表格按内容自适应：除序号固定窄列外不写死列宽，名称列吃掉剩余宽度并按需换行 */
 .mini table { width: 100%; border-collapse: collapse; font-size: 11.5px; table-layout: auto; }
 .mini th, .mini td { padding: 0 8px; border-bottom: 1px solid #f6f8fb; text-align: left; white-space: nowrap; height: 27px; }
