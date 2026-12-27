@@ -24,7 +24,7 @@
     <!-- ================= 顶部 ================= -->
     <header v-if="!pickerVisible" class="hd">
       <div class="brand">
-        <span class="logo">登</span>
+        <span class="logo"><img src="/logo-mark.png" alt="智能体检" /></span>
         <div class="brand-txt">
           <h1>现场登记<i>（{{ headerUnitName }}）</i></h1>
           <div class="hd-meta">{{ headerMeta }}</div>
@@ -2687,8 +2687,9 @@ onBeforeUnmount(() => {
 /* 顶部 */
 .hd { display: flex; align-items: center; gap: 12px; padding: 9px 16px; background: #fff; border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.logo { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-weight: 700;
-  font-size: 14px; background: linear-gradient(160deg, #14867c, #0f766e); box-shadow: 0 4px 10px rgba(15,118,110,.25); }
+.logo { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+  box-shadow: 0 2px 6px rgba(15,58,112,.16); overflow: hidden; background: #fff; }
+.logo img { width: 26px; height: 26px; display: block; }
 .brand-txt h1 { margin: 0; font-size: 14.5px; font-weight: 600; }
 .brand-txt h1 i { font-style: normal; font-size: 11.5px; color: var(--muted); font-weight: 400; margin-left: 3px; }
 .hd-meta { font-size: 10.5px; color: var(--muted); margin-top: 1px; }

@@ -4,13 +4,11 @@
     <aside class="side">
       <div class="brand">
         <span class="logo">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z" fill="currentColor" />
-          </svg>
+          <img src="/logo-mark.png" alt="智能体检" />
         </span>
         <div class="bt">
-          <div class="t">体检健康管理系统</div>
-          <div class="s">HEALTH EXAM SYSTEM</div>
+          <div class="t">智能体检管理系统</div>
+          <div class="s">SMART HEALTH CHECK</div>
         </div>
       </div>
 
@@ -553,9 +551,9 @@ async function onUserCommand(cmd) {
 .side::before { content:""; position:absolute; left:0; right:0; top:0; height:3px; z-index:2;
   background:linear-gradient(90deg,var(--green),#39b98d,#8fd6b6); }
 .brand { display:flex; align-items:center; gap:9px; padding:15px 13px 11px; flex:0 0 auto; }
-.brand .logo { width:31px; height:31px; flex:0 0 31px; border-radius:7px; display:grid; place-items:center;
-  background:var(--green); color:#fff; box-shadow:0 3px 8px -3px rgba(14,143,110,.7); overflow:hidden; }
-.brand .logo svg { width:17px; height:17px; }
+.brand .logo { width:31px; height:31px; flex:0 0 31px; border-radius:8px; display:grid; place-items:center;
+  background:#fff; overflow:hidden; }
+.brand .logo img { width:29px; height:29px; display:block; }
 .brand .bt { min-width:0; }
 .brand .t { font-size:13px; font-weight:600; white-space:nowrap; }
 .brand .s { font-size:9px; color:var(--muted); letter-spacing:1.1px; margin-top:2px; white-space:nowrap; }

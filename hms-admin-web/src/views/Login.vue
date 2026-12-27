@@ -1,7 +1,10 @@
 <template>
   <div class="login-page">
     <div class="login-left">
-      <div class="logo">HMS</div>
+      <div class="logo-row">
+        <img src="/logo-mark-white.png" alt="智能体检" />
+        <span class="name">智能体检管理系统</span>
+      </div>
       <h1>多院区体检健康管理平台</h1>
       <p>登记 · 在检 · 总检 · 报告 · 随访 全流程数字化</p>
       <ul>
@@ -67,7 +70,9 @@ async function submit() {
 <style scoped lang="scss">
 .login-page { display: flex; height: 100vh; min-height: 600px; }
 .login-left { flex: 1; background: linear-gradient(135deg,#0b3d91,#1668dc); color:#fff; padding: 12vh 8%; }
-.login-left .logo { display:inline-block; border:2px solid #fff; padding:6px 12px; border-radius:8px; font-weight:800; letter-spacing:2px; }
+.login-left .logo-row { display:flex; align-items:center; gap:12px; }
+.login-left .logo-row img { width:48px; height:48px; display:block; }
+.login-left .logo-row .name { font-size:20px; font-weight:800; letter-spacing:1.2px; }
 .login-left h1 { font-size:36px; margin:32px 0 10px; }
 .login-left p { opacity:.85; font-size:16px; }
 .login-left ul { list-style:none; padding:0; margin-top:40px; line-height:2.4; opacity:.9; }
