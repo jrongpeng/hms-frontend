@@ -267,7 +267,7 @@ function resetCols() {
 
 /** V2.0 列头筛选状态 */
 const columnFilters = reactive({})
-const disabledColumns = ref(['selection', 'index', 'actions', 'operation'])
+const disabledColumns = ref(['selection', 'index', 'seqNo', 'actions', 'operation'])
 const remember = ref(true)
 /** 列值域缓存：值域数量 ≤ SMALL_DOMAIN_MAX 时，列头筛选改用下拉选择。 */
 const SMALL_DOMAIN_MAX = 5
@@ -588,7 +588,10 @@ async function load() {
     // 防御：el-table 把 children 视为树形子节点；后端若返回字符串 children 会触发 WeakMap 异常
     rows.value = visibleRaw.map((r, i) => {
       const base = (r && typeof r === 'object') ? r : {}
-      const withKey = base.__key !== undefined ? base : { ...base, __key: '__row_' + i }
+      // 序号列（seqNo）：后端按排序给出的编号优先，缺省按当前页位置补，保证序号列不空
+      const seqNo = base.seqNo ?? ((query.pageNum - 1) * props.pageSize + i + 1)
+      const withKey = base.__key !== undefined && base.seqNo !== undefined ? base
+        : { ...base, ...(base.__key !== undefined ? {} : { __key: '__row_' + i }), seqNo }
       if (base && typeof base === 'object' && 'children' in base && !Array.isArray(base.children)) {
         const { children, ...rest } = withKey
         return { ...rest, includeCodes: children ?? base.includeCodes ?? '' }

@@ -108,6 +108,8 @@ export const MODULES = {
       { prop: 'statusFlag', label: '启停用', type: 'select', options: 'statusFlag' }
     ],
     columns: [
+      // 序号：由后端按「科室 → 组合名称拼音简写」排序后连续编号（跨页接续），前端不参与排序
+      col('seqNo', '序号', 56, null, false),
       col('comboCode', '组合编码', 120, 'code', true), col('comboName', '组合名称', 160),
       col('shortCode', '简码', 90), col('pinyinCode', '拼音码', 100),
       { ...col('execDeptName', '执行科室', 110), filterOptionsFrom: 'dept' }, col('itemCount', '包含项目数', 110, 'count', true),
