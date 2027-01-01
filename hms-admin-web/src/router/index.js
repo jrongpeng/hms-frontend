@@ -54,6 +54,8 @@ const routes = [
       { path: 'shift', name: 'CashierShift', component: () => import('@/views/cashier/Shift.vue'), meta: { title: '班结对账', perms: ['exam:register:list'] } },
       // V2.0 预约与排期：号源排期看板 + 预约单（预约/改约/取消/爽约/到检核销）+ 可约日历
       { path: 'appointment', name: 'Appointment', component: () => import('@/views/appointment/Appointment.vue'), meta: { title: '预约与排期', perms: ['exam:register:list'] } },
+      // V2.0 排队叫号：分诊取号 / 科室队列 / 检查室呼号 / 大屏 / 候检统计
+      { path: 'queue', name: 'Queue', component: () => import('@/views/queue/Queue.vue'), meta: { title: '排队叫号', perms: ['exam:register:list'] } },
       // V2.0 消息中心：通道配置 / 模板（变量校验）/ 发送与出站记录 / 失败重试 / 黑名单与频次
       { path: 'report-delivery', name: 'ReportDelivery', component: () => import('@/views/report-delivery/ReportDelivery.vue'), meta: { title: '报告交付', perms: ['report:export'] } },
       { path: 'message', name: 'MessageCenter', component: () => import('@/views/message/Message.vue'), meta: { title: '消息中心', perms: ['sys:config:message'] } },
@@ -140,6 +142,8 @@ const routes = [
       { path: 'body3d', name: 'Body3D', component: () => import('@/views/Body3DDemo.vue'), meta: { title: '人体3D结构图' } }
     ]
   },
+  // 叫号大屏：不套主框架（检查室电视/平板直接打开就是全屏队列），权限与「排队叫号」一致
+  { path: '/queue-screen', name: 'QueueScreen', component: () => import('@/views/queue/QueueScreen.vue'), meta: { title: '叫号大屏', perms: ['exam:register:list'] } },
   { path: '/:pathMatch(.*)*', redirect: '/' }
 ]
 

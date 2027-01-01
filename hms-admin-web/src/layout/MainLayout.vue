@@ -474,6 +474,7 @@ const allMenus = [
     { path: '/inspect', title: '在检管理', icon: Document },
     { path: '/inspect-1', title: '在检管理1', icon: Document },
     { path: '/inspect-2', title: '在检管理2', icon: Document },
+    { path: '/queue', title: '排队叫号', icon: Tickets },
     { path: '/audiometry', title: '电测听', icon: Headset },
     { path: '/dept-result', title: '科室录结果', icon: FirstAidKit },
     { path: '/dept-exam', title: '科室体检', icon: FirstAidKit },

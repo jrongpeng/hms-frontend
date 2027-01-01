@@ -141,6 +141,30 @@ export const exportApi = {
 }
 
 /**
+ * P1-3 排队叫号与导检：分诊取号 / 科室队列 / 检查室呼号 / 大屏快照（SSE）/ 候检统计。
+ */
+export const queueApi = {
+  summary: (params) => request.get('/admin/v2/queue/summary', { params, silent: true }),
+  board: (params) => request.get('/admin/v2/queue/board', { params, silent: true }),
+  list: (params) => request.get('/admin/v2/queue/list', { params, silent: true }),
+  logs: (params) => request.get('/admin/v2/queue/logs', { params, silent: true }),
+  persons: (params) => request.get('/admin/v2/queue/persons', { params, silent: true }),
+  issue: (data) => request.post('/admin/v2/queue/issue', data),
+  issueBatch: (data) => request.post('/admin/v2/queue/issue/batch', data),
+  next: (data) => request.post('/admin/v2/queue/next', data),
+  call: (data) => request.post('/admin/v2/queue/call', data),
+  start: (data) => request.post('/admin/v2/queue/start', data),
+  finish: (data) => request.post('/admin/v2/queue/finish', data),
+  skip: (data) => request.post('/admin/v2/queue/skip', data),
+  cancel: (data) => request.post('/admin/v2/queue/cancel', data),
+  screen: (params) => request.get('/admin/v2/queue/screen', { params, silent: true }),
+  streamUrl: (params) => '/admin/v2/queue/screen/stream?' + new URLSearchParams(params || {}).toString(),
+  rooms: (params) => request.get('/admin/v2/queue/rooms', { params, silent: true }),
+  saveRoom: (data) => request.post('/admin/v2/queue/rooms/save', data),
+  stats: (params) => request.get('/admin/v2/queue/stats', { params, silent: true })
+}
+
+/**
  * 总检三角色工作台（预备总检1 / 总检工作台1 / 审核工作台1）。
  * 全部走 /admin/v7/chief 真实接口，不再回落演示数据：联调时能立刻发现后端异常。
  */
