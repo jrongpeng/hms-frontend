@@ -5,8 +5,9 @@
         <div class="page-card">
           <div class="card-title">体检类型字典
             <el-button type="primary" size="small" @click="openEdit()">新增类型</el-button>
+            <el-button size="small" :icon="Download" @click="exportMain">导出</el-button>
           </div>
-          <el-table :data="types" border highlight-current-row @current-change="selectType" size="small">
+          <el-table class="exp-main" :data="types" border highlight-current-row @current-change="selectType" size="small">
             <el-table-column prop="itemCode" label="编码" width="130" />
             <el-table-column prop="itemName" label="名称" min-width="140" />
             <el-table-column prop="itemValue" label="数字编码" width="100" />
@@ -65,6 +66,14 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { Download } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
+/* 顶部「导出」：按 DOM 导出当前页表格 */
+function exportMain () {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '体检类型字典_当前页' })
+  if (r.ok) ElMessage.success(`已导出当前页 ${r.rows} 行`)
+  else ElMessage.warning(r.msg || '导出失败')
+}
 import { v2Api, v2Try, logAction } from '@/utils/v2'
 
 const PAGE = 'exam-type'

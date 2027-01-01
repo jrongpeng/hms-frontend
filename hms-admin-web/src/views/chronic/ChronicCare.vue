@@ -85,12 +85,13 @@
           <el-button type="primary" :icon="DataAnalysis" :loading="assessing"
             title="按总检诊断回溯识别慢病风险并建档" @click="doAssess">体检评估</el-button>
           <el-button :icon="Refresh" @click="reloadAll">刷新</el-button>
+        <el-button :icon="Download" @click="exportMain">导出</el-button>
         </div>
       </div>
 
       <!-- 健康档案 -->
       <div v-show="tab === 'archive'" class="list-table">
-        <el-table :data="archives" v-loading="loading" height="100%" size="small" border>
+        <el-table class="exp-main" :data="archives" v-loading="loading" height="100%" size="small" border>
           <el-table-column label="档案号" width="128">
             <template #default="{ row }"><span class="code">{{ row.archiveNo }}</span></template>
           </el-table-column>
@@ -129,7 +130,7 @@
 
       <!-- 慢病风险 -->
       <div v-show="tab === 'risk'" class="list-table">
-        <el-table :data="risks" v-loading="loading" height="100%" size="small" border>
+        <el-table class="exp-main" :data="risks" v-loading="loading" height="100%" size="small" border>
           <el-table-column label="姓名" width="82">
             <template #default="{ row }">
               <el-button link type="primary" size="small" @click="openArchiveById(row.archiveId, row.personName)">
@@ -169,7 +170,7 @@
 
       <!-- 干预计划 -->
       <div v-show="tab === 'plan'" class="list-table">
-        <el-table :data="plans" v-loading="loading" height="100%" size="small" border
+        <el-table class="exp-main" :data="plans" v-loading="loading" height="100%" size="small" border
           @selection-change="(v) => (planSel = v)">
           <el-table-column type="selection" width="38" />
           <el-table-column label="计划号" width="84">
@@ -226,7 +227,7 @@
 
       <!-- 随访记录 -->
       <div v-show="tab === 'follow'" class="list-table">
-        <el-table :data="follows" v-loading="loading" height="100%" size="small" border>
+        <el-table class="exp-main" :data="follows" v-loading="loading" height="100%" size="small" border>
           <el-table-column label="随访日期" width="92" align="center">
             <template #default="{ row }">{{ row.followDate }}</template>
           </el-table-column>
@@ -488,7 +489,14 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Bell, Calendar, DataAnalysis, Plus, Refresh } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
+/* 顶部「导出」：按 DOM 导出当前页签表格（导出什么 = 看到什么） */
+function exportMain () {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '慢病管理_当前页' })
+  if (r.ok) ElMessage.success(`已导出当前页 ${r.rows} 行`)
+  else ElMessage.warning(r.msg || '导出失败')
+}
+import { Bell, Calendar, DataAnalysis, Plus, Refresh, Download } from '@element-plus/icons-vue'
 import { chronicApi, FOLLOW_RESULTS, FOLLOW_TYPES } from '@/utils/chronic'
 
 const ov = ref({})

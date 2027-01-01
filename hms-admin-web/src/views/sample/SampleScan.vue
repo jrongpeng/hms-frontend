@@ -26,6 +26,7 @@
       </el-input>
       <el-button type="primary" size="large" :icon="Search" :loading="scanning" @click="doScan">查询</el-button>
       <el-button size="large" :icon="Refresh" @click="reloadAll">刷新</el-button>
+        <el-button size="large" :icon="Download" @click="exportMain">导出</el-button>
       <span class="today">
         今日：采集 {{ today.collect }} · 送检 {{ today.send }} · 上机 {{ today.upload }} · 回传 {{ today.report }} · 作废 {{ today.void }}
       </span>
@@ -67,7 +68,7 @@
           采样项目
           <span class="muted">{{ items.length }} 项</span>
         </div>
-        <el-table :data="items" border size="small" max-height="220" empty-text="该样本未关联项目">
+        <el-table class="exp-main" :data="items" border size="small" max-height="220" empty-text="该样本未关联项目">
           <el-table-column prop="examinationItemCode" label="项目编码" width="110" />
           <el-table-column prop="examinationItemName" label="项目名称" min-width="180" show-overflow-tooltip />
           <el-table-column prop="hospitalDepartmentName" label="科室" width="120" />
@@ -155,7 +156,14 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Aim, Search, Refresh, Printer } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
+/* 顶部「导出」：按 DOM 导出当前页表格 */
+function exportMain () {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '样本明细_当前页' })
+  if (r.ok) ElMessage.success(`已导出当前页 ${r.rows} 行`)
+  else ElMessage.warning(r.msg || '导出失败')
+}
+import { Aim, Search, Refresh, Printer, Download } from '@element-plus/icons-vue'
 import { sfApi } from '@/utils/medicare'
 import { code39Svg } from '@/utils/code39'
 

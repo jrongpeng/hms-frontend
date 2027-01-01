@@ -37,6 +37,7 @@
         </el-select>
         <el-button :icon="Search" @click="search">查询</el-button>
         <el-button :icon="Refresh" @click="reset">重置</el-button>
+        <el-button :icon="Download" @click="exportMain">导出</el-button>
         <div class="bar-right">
           <el-button type="success" plain :icon="Bell" @click="$router.push('/md/asset-alert')">
             临期提醒台账
@@ -47,7 +48,7 @@
       </div>
 
       <div class="list-table">
-        <el-table :data="rows" v-loading="loading" height="100%" size="small" border highlight-current-row
+        <el-table class="exp-main" :data="rows" v-loading="loading" height="100%" size="small" border highlight-current-row
           @row-dblclick="(r) => openDetail(r)">
           <el-table-column prop="deviceCode" label="设备编号" width="90">
             <template #default="{ row }"><span class="code">{{ row.deviceCode }}</span></template>
@@ -294,7 +295,14 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Bell, Plus, Refresh, RefreshRight, Search } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
+/* 顶部「导出」：按 DOM 导出当前页表格（导出什么 = 看到什么） */
+function exportMain () {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '设备台账_当前页' })
+  if (r.ok) ElMessage.success(`已导出当前页 ${r.rows} 行`)
+  else ElMessage.warning(r.msg || '导出失败')
+}
+import { Bell, Plus, Refresh, RefreshRight, Search, Download } from '@element-plus/icons-vue'
 import { assetApi } from '@/utils/asset'
 
 const types = ['检验', '影像', '超声', '心电', '其他']

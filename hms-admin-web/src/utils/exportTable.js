@@ -35,12 +35,17 @@ function cellText (td) {
  * @returns {{ok:boolean, rows?:number, cols?:number, msg?:string}}
  */
 export function exportElTableCsv (opt) {
-  const el = typeof opt.selector === 'string'
-    ? document.querySelector(opt.selector)
-    : opt.selector
-  if (!el) return { ok: false, msg: '找不到表格' }
+  let el = null
+  if (typeof opt.selector === 'string') {
+    // 多页签页面里同一个选择器可能命中多张表（隐藏页签的表也在 DOM 里），优先取可见的那张
+    const list = Array.from(document.querySelectorAll(opt.selector))
+    el = list.find((x) => x.getClientRects().length > 0) || list[0] || null
+  } else {
+    el = opt.selector
+  }
+  if (!el) return { ok: false, msg: '当前没有可导出的表格' }
   const table = el.classList && el.classList.contains('el-table') ? el : el.querySelector('.el-table')
-  if (!table) return { ok: false, msg: '找不到表格' }
+  if (!table) return { ok: false, msg: '当前没有可导出的表格' }
 
   const headCells = Array.from(table.querySelectorAll('.el-table__header-wrapper thead th'))
   const skipHead = SKIP_HEAD.concat(opt.skipHead || [])

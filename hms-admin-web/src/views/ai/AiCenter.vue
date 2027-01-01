@@ -86,6 +86,7 @@
           <el-button v-if="tab === 'plan'" type="primary" :icon="MagicStick" :loading="planGenerating" @click="doPlan">生成建议</el-button>
           <el-button v-if="tab === 'plan'" :disabled="!draftCnt" @click="doApply">采纳建议</el-button>
           <el-button :icon="Refresh" @click="reloadAll">刷新</el-button>
+        <el-button :icon="Download" @click="exportMain">导出</el-button>
         </div>
       </div>
 
@@ -97,7 +98,7 @@
             <span class="side-sub">仅列已有总检结论者</span>
           </div>
           <div class="side-tbl">
-            <el-table :data="candidates" v-loading="loadingCand" height="100%" size="small" border
+            <el-table class="exp-main" :data="candidates" v-loading="loadingCand" height="100%" size="small" border
               highlight-current-row @current-change="pick">
               <el-table-column prop="name" label="姓名" width="72" show-overflow-tooltip />
               <el-table-column prop="peNo" label="体检号" width="116" show-overflow-tooltip>
@@ -217,7 +218,7 @@
       <!-- 二、解读记录 -->
       <div v-show="tab === 'log'" class="list-table">
         <div class="tbl">
-          <el-table :data="logs" v-loading="loadingLog" height="100%" size="small" border @row-dblclick="openLog">
+          <el-table class="exp-main" :data="logs" v-loading="loadingLog" height="100%" size="small" border @row-dblclick="openLog">
             <el-table-column prop="taskNo" label="解读编号" width="116">
               <template #default="{ row }"><el-button link type="primary" size="small" @click="openLog(row)"><span class="code">{{ row.taskNo }}</span></el-button></template>
             </el-table-column>
@@ -258,7 +259,7 @@
       <!-- 三、解读规则 -->
       <div v-show="tab === 'rule'" class="list-table">
         <div class="tbl">
-          <el-table :data="rules" v-loading="loadingRule" height="100%" size="small" border>
+          <el-table class="exp-main" :data="rules" v-loading="loadingRule" height="100%" size="small" border>
             <el-table-column prop="keyword" label="关键词" width="128" show-overflow-tooltip />
             <el-table-column prop="category" label="归类" width="82" align="center" />
             <el-table-column prop="title" label="通俗标题" min-width="130" show-overflow-tooltip />
@@ -342,7 +343,7 @@
         </div>
         <div class="ocr-right">
           <div class="tbl">
-            <el-table :data="ocrItems" size="small" border height="100%" empty-text="左侧粘贴报告文字后点「解析」，或点「填入样例」看效果">
+            <el-table class="exp-main" :data="ocrItems" size="small" border height="100%" empty-text="左侧粘贴报告文字后点「解析」，或点「填入样例」看效果">
               <el-table-column prop="seqNo" label="#" width="38" align="center" />
               <el-table-column label="项目" width="156">
                 <template #default="{ row }"><el-input v-model="row.itemName" size="small" /></template>
@@ -567,7 +568,14 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Refresh, Plus, MagicStick, Printer, Tickets } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
+/* 顶部「导出」：按 DOM 导出当前页签表格 */
+function exportMain () {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: 'AI能力中心_当前页' })
+  if (r.ok) ElMessage.success(`已导出当前页 ${r.rows} 行`)
+  else ElMessage.warning(r.msg || '导出失败')
+}
+import { Refresh, Plus, MagicStick, Printer, Tickets, Download } from '@element-plus/icons-vue'
 import { aiApi, RISK_NAME, RISK_TAG, KIND_NAME } from '@/utils/ai'
 import request from '@/utils/request'
 

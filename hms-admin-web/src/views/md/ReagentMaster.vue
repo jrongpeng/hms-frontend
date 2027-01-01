@@ -45,6 +45,7 @@
           <el-option label="报废" value="SCRAP" />
         </el-select>
         <el-button :icon="Search" @click="refresh">查询</el-button>
+        <el-button :icon="Download" @click="exportMain">导出</el-button>
         <div class="bar-right">
           <el-radio-group v-model="tab" size="small" @change="onTab">
             <el-radio-button label="reagent">试剂档案</el-radio-button>
@@ -57,7 +58,7 @@
 
       <!-- 试剂档案 -->
       <div v-if="tab === 'reagent'" class="list-table">
-        <el-table ref="reagentTableRef" :data="rows" v-loading="loading" height="100%" size="small" border @row-dblclick="(r) => openDetail(r)">
+        <el-table class="exp-main" ref="reagentTableRef" :data="rows" v-loading="loading" height="100%" size="small" border @row-dblclick="(r) => openDetail(r)">
           <el-table-column prop="reagentCode" label="编码" width="80">
             <template #default="{ row }"><span class="code">{{ row.reagentCode }}</span></template>
           </el-table-column>
@@ -352,7 +353,14 @@
 <script setup>
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, RefreshRight, Search } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
+/* 顶部「导出」：按 DOM 导出当前页表格 */
+function exportMain () {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '试剂台账_当前页' })
+  if (r.ok) ElMessage.success(`已导出当前页 ${r.rows} 行`)
+  else ElMessage.warning(r.msg || '导出失败')
+}
+import { Plus, RefreshRight, Search, Download } from '@element-plus/icons-vue'
 import { assetApi } from '@/utils/asset'
 
 

@@ -33,6 +33,7 @@
           <el-option label="试剂库存不足" value="REAGENT_STOCK" />
         </el-select>
         <el-button :icon="Refresh" @click="load">刷新</el-button>
+        <el-button :icon="Download" @click="exportMain">导出</el-button>
         <div class="bar-right">
           <el-button :disabled="!selected.length" @click="handle(1)">标记已处理</el-button>
           <el-button :disabled="!selected.length" @click="handle(2)">忽略</el-button>
@@ -42,7 +43,7 @@
       </div>
 
       <div class="list-table">
-        <el-table :data="pageRows" v-loading="loading" height="100%" size="small" border
+        <el-table class="exp-main" :data="pageRows" v-loading="loading" height="100%" size="small" border
           @selection-change="(v) => (selected = v)">
           <el-table-column type="selection" width="38" />
           <el-table-column label="提醒类型" width="104">
@@ -108,7 +109,14 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Refresh, RefreshRight } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
+/* 顶部「导出」：按 DOM 导出当前页表格 */
+function exportMain () {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '资产到期提醒_当前页' })
+  if (r.ok) ElMessage.success(`已导出当前页 ${r.rows} 行`)
+  else ElMessage.warning(r.msg || '导出失败')
+}
+import { Refresh, RefreshRight, Download } from '@element-plus/icons-vue'
 import { assetApi } from '@/utils/asset'
 
 const ov = ref({})
