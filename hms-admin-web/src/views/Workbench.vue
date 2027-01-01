@@ -80,7 +80,7 @@
             <span class="go" @click="handleRemind(r)">{{ r.done ? '已处理' : r.action }}</span>
           </div>
         </div>
-        <div class="rem-foot"><span class="lnk" @click="$router.push('/system/message')">查看全部提醒 ›</span></div>
+        <div class="rem-foot"><span class="lnk" @click="$router.push('/message')">查看全部提醒 ›</span></div>
       </section>
 
       <!-- 任务 -->

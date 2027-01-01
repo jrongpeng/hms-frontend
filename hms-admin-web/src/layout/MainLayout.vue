@@ -543,7 +543,7 @@ const allMenus = [
     { path: '/system/slip-design', title: '单据设计', icon: Tickets },
     { path: '/system/jimu-report', title: '积木报表', icon: DataAnalysis },
     { path: '/system/jimu-drag', title: '积木大屏', icon: Monitor },
-    { path: '/system/message', title: '消息管理', icon: Bell, perms: ['sys:config:message'] },
+    { path: '/message', title: '消息中心', icon: Bell, perms: ['sys:config:message'] },
     { path: '/system/kiosk', title: '自助机配置', icon: Monitor }
   ] }
 ]

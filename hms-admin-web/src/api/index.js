@@ -83,6 +83,31 @@ export const messageApi = {
   retryConfig: (data) => request.post('/admin/message/retry-config', data, { silent: true })
 }
 
+/**
+ * 消息中心（P1-1）：通道配置 / 模板 / 发送 / 出站记录 / 重试 / 黑名单。
+ * 全部走 /admin/v2/message，provider 未接入时后端如实返回失败，前端不做假成功。
+ */
+export const messageCenterApi = {
+  summary: () => request.get('/admin/v2/message/summary', { silent: true }),
+  logList: (params) => request.get('/admin/v2/message/log/list', { params, silent: true }),
+  logDetail: (id) => request.get(`/admin/v2/message/log/${id}`, { silent: true }),
+  retryOne: (id, sendBy) => request.post(`/admin/v2/message/log/retry/${id}`, null, { params: { sendBy } }),
+  retryBatch: (ids, sendBy) => request.post('/admin/v2/message/log/retry/batch', { ids, sendBy }),
+  send: (data) => request.post('/admin/v2/message/send', data),
+  templateList: (params) => request.get('/admin/v2/message/template/list', { params, silent: true }),
+  templateSave: (data) => request.post('/admin/v2/message/template/save', data),
+  templateToggle: (id) => request.post(`/admin/v2/message/template/toggle/${id}`),
+  templateDelete: (id) => request.delete(`/admin/v2/message/template/${id}`),
+  templatePreview: (data) => request.post('/admin/v2/message/template/preview', data, { silent: true }),
+  providerOptions: () => request.get('/admin/v2/message/provider/options', { silent: true }),
+  channelList: () => request.get('/admin/v2/message/channel/list', { silent: true }),
+  channelSave: (data) => request.post('/admin/v2/message/channel/save', data),
+  channelTest: (data) => request.post('/admin/v2/message/channel/test', data),
+  blacklist: (params) => request.get('/admin/v2/message/blacklist/list', { params, silent: true }),
+  blacklistSave: (data) => request.post('/admin/v2/message/blacklist/save', data),
+  blacklistRemove: (id) => request.post(`/admin/v2/message/blacklist/remove/${id}`)
+}
+
 export const openApi = {
   items: () => request.get('/open/item/list', { silent: true }),
   patients: (params) => request.get('/open/patient/query', { params, silent: true })

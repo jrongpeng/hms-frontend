@@ -54,6 +54,8 @@ const routes = [
       { path: 'shift', name: 'CashierShift', component: () => import('@/views/cashier/Shift.vue'), meta: { title: '班结对账', perms: ['exam:register:list'] } },
       // V2.0 预约与排期：号源排期看板 + 预约单（预约/改约/取消/爽约/到检核销）+ 可约日历
       { path: 'appointment', name: 'Appointment', component: () => import('@/views/appointment/Appointment.vue'), meta: { title: '预约与排期', perms: ['exam:register:list'] } },
+      // V2.0 消息中心：通道配置 / 模板（变量校验）/ 发送与出站记录 / 失败重试 / 黑名单与频次
+      { path: 'message', name: 'MessageCenter', component: () => import('@/views/message/Message.vue'), meta: { title: '消息中心', perms: ['sys:config:message'] } },
       // 总检链路
       { path: 'pre-chief', name: 'PreChief', component: () => import('@/views/chief/PreChief.vue'), meta: { title: '预总检', perms: ['exam:chief:pre'] } },
       { path: 'chief', name: 'Chief', component: () => import('@/views/chief/Chief.vue'), meta: { title: '总检', perms: ['exam:chief'] } },
