@@ -239,3 +239,31 @@ export const chiefDeskApi = {
   reportSave: (data) => request.post('/admin/v7/chief/report/save', data),
   action: (data) => request.post('/admin/v7/chief/action', data)
 }
+
+/**
+ * LIS / PACS 接口对接（P1-6）。
+ * 对外回传入口 /open/** 走 AppKey + SHA-256 签名（X-App-Key / X-Timestamp / X-Nonce / X-Sign）；
+ * 本模块是管理台配置：编码映射、报文日志、失败补偿、接入密钥、链路自检。
+ */
+export const lisApi = {
+  overview: () => request.get('/admin/v2/lis/overview', { silent: true }),
+  // 编码映射
+  mapPage: (params) => request.get('/admin/v2/lis/map/page', { params, silent: true }),
+  mapSave: (data) => request.post('/admin/v2/lis/map/save', data),
+  mapDelete: (id) => request.delete(`/admin/v2/lis/map/${id}`),
+  autoMatch: (systemCode) => request.post('/admin/v2/lis/map/auto-match', {}, { params: { systemCode } }),
+  itemCandidates: (keyword, size = 20) => request.get('/admin/v2/lis/map/item-candidates', { params: { keyword, size }, silent: true }),
+  // 报文日志
+  logPage: (params) => request.get('/admin/v2/lis/log/page', { params, silent: true }),
+  logDetail: (id) => request.get(`/admin/v2/lis/log/${id}`),
+  // 失败补偿
+  retryPage: (params) => request.get('/admin/v2/lis/retry/page', { params, silent: true }),
+  retry: (id) => request.post(`/admin/v2/lis/retry/${id}`, {}),
+  retryIgnore: (id) => request.post(`/admin/v2/lis/retry/${id}/ignore`, {}),
+  // 接入密钥
+  appKeys: () => request.get('/admin/v2/lis/appkey/list'),
+  appKeySave: (data) => request.post('/admin/v2/lis/appkey/save', data),
+  appKeyToggle: (id, status) => request.post(`/admin/v2/lis/appkey/${id}/toggle`, {}, { params: { status } }),
+  // 链路自检
+  selftest: (data) => request.post('/admin/v2/lis/selftest', data || {})
+}

@@ -194,7 +194,8 @@ import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from
 import { useRoute, useRouter } from 'vue-router'
 import {
   Document, EditPen, Money, DataAnalysis, Tickets, Collection,
-  Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer, Warning, Calendar, Files, Timer
+  Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer, Warning, Calendar, Files, Timer,
+  Connection
 } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import request from '@/utils/request'
@@ -540,6 +541,7 @@ const allMenus = [
   { title: '系统设置', icon: Setting, perms: ['sys:config'], children: [
     { path: '/system', title: '系统参数', icon: Setting },
     { path: '/system/user-center', title: '用户与权限', icon: User },
+    { path: '/integration/lis', title: '接口对接', icon: Connection },
     { path: '/system/exam-type', title: '体检类型', icon: Collection },
     { path: '/system/oper-log', title: '操作日志', icon: List },
     { path: '/system/slip-design', title: '单据设计', icon: Tickets },

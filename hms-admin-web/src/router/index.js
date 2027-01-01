@@ -136,6 +136,8 @@ const routes = [
       { path: 'system/jimu-drag', name: 'JimuDrag', component: () => import('@/views/system/JimuReport.vue'), props: { mode: 'drag' }, meta: { title: '积木大屏', perms: ['sys:config'] } },
       { path: 'system/message', name: 'Message', component: () => import('@/views/system/Message.vue'), meta: { title: '消息管理', perms: ['sys:config:message'] } },
       { path: 'system/kiosk', name: 'KioskConfig', component: () => import('@/views/system/KioskConfig.vue'), meta: { title: '自助机配置', perms: ['sys:config'] } },
+      // P1-6 LIS / PACS 接口对接：项目映射、报文日志、失败补偿、接入密钥
+      { path: 'integration/lis', name: 'LisIntegration', component: () => import('@/views/integration/LisIntegration.vue'), meta: { title: '接口对接', perms: ['sys:config'] } },
       // 体检扩展业务：打印 / 样本 / 单位名单套餐结算（/api/medicare）
       { path: 'medicare/print', name: 'MedicarePrint', component: () => import('@/views/medicare/PrintWorkbench.vue'), meta: { title: '打印工作台', perms: ['exam:register:list'] } },
       { path: 'medicare/sample-collect', name: 'MedicareSampleCollect', component: () => import('@/views/medicare/SampleCollect.vue'), meta: { title: '样本采集', perms: ['exam:register:list'] } },
