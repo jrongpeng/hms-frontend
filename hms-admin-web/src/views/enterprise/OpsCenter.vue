@@ -233,11 +233,9 @@
           <el-table-column label="复查逾期" width="88" align="center">
             <template #default="{ row }">{{ row.reviewOverdue }}</template>
           </el-table-column>
-          <el-table-column label="风险" width="70" align="center">
+          <el-table-column label="风险" width="74" align="center">
             <template #default="{ row }">
-              <el-tag size="small" effect="plain" :type="row.riskLevel >= 3 ? 'danger' : (row.riskLevel === 2 ? 'warning' : 'info')">
-                {{ RISK_LEVEL_NAME[row.riskLevel] }}
-              </el-tag>
+              <span class="risk-txt" :class="'r' + (row.riskLevel || 0)">{{ RISK_LEVEL_NAME[row.riskLevel] || '无' }}</span>
             </template>
           </el-table-column>
           <template #empty><div class="empty">该年度没有职业健康监护人员</div></template>
@@ -668,6 +666,7 @@ function renderChart() {
   if (!chart) chart = echarts.init(trendRef.value)
   const months = trend.months || []
   chart.setOption({
+    animation: false,
     grid: { left: 44, right: 46, top: 30, bottom: 30 },
     tooltip: { trigger: 'axis' },
     legend: { right: 64, top: 0, itemWidth: 12, itemHeight: 8, textStyle: { fontSize: 11 } },
@@ -907,6 +906,10 @@ onBeforeUnmount(() => {
 .num-danger { color: #dd4a3a; font-weight: 600; }
 .num-warn { color: #d97706; font-weight: 600; }
 .num-good { color: #0f766e; font-weight: 600; }
+.risk-txt { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11.5px; line-height: 18px; }
+.risk-txt.r0, .risk-txt.r1 { color: #475569; background: #eef2f7; }
+.risk-txt.r2 { color: #d97706; background: #fdf3e3; }
+.risk-txt.r3 { color: #dd4a3a; background: #fdecea; }
 
 .trend-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .trend-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
