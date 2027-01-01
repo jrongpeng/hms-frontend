@@ -43,6 +43,7 @@
           </el-select>
           <el-button type="primary" :icon="Plus" @click="openUser()">新建用户</el-button>
           <el-button :icon="Refresh" @click="refreshAll">刷新</el-button>
+        <el-button :icon="Download" @click="exportTab('user')">导出</el-button>
         </div>
 
         <ProTable ref="uTable" :columns="uColumns" :fetch="fetchUser" actions :action-width="150"
@@ -148,6 +149,7 @@
             <el-option label="已过期" :value="1" />
           </el-select>
           <el-button :icon="Refresh" @click="reloadScope">刷新</el-button>
+        <el-button :icon="Download" @click="exportTab('scope')">导出</el-button>
           <span class="bar-hint">数据级别：完整查看 / 仅项目结果 / 不可查看；范围：全院 / 指定院区 / 指定科室</span>
         </div>
         <ProTable ref="sTable" :columns="sColumns" :fetch="fetchScope" actions :action-width="80"
@@ -349,7 +351,7 @@
 <script setup>
 import { onMounted, ref, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Refresh, MoreFilled } from '@element-plus/icons-vue'
+import { Plus, Refresh, MoreFilled, Download } from '@element-plus/icons-vue'
 import ProTable from '@/components/ProTable.vue'
 import { systemApi } from '@/api'
 
@@ -363,6 +365,12 @@ const deptList = ref([])
 
 // ---------- 用户 ----------
 const uTable = ref()
+/* 顶部「导出」：用户管理 / 数据权限各一个，只导当前页 */
+function exportTab (which) {
+  const t = which === 'scope' ? sTable.value : uTable.value
+  if (t && t.doExport) t.doExport()
+  else ElMessage.warning('表格还没准备好')
+}
 const uKeyword = ref('')
 const uStatus = ref('')
 const uRoleId = ref('')

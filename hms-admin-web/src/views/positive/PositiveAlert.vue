@@ -3,7 +3,7 @@
     <div class="page-card switch-bar">
       <div><strong>告警总开关</strong> <span class="text-muted">A/B 级推送站内 + 短信 + 小程序（医生、管理员、健康管理师、客户）；C/D 级仅站内提醒</span></div>
       <el-switch v-model="alertEnabled" active-text="开启" inactive-text="关闭" @change="saveSwitch" />
-      <ExportButton :rows="selected.length ? selected : []" :columns="columns" file-name="阳性告警清单" :operator="user.username" :real-name="user.username" />
+      <ExportButton :rows="selected.length ? selected : (tableRef ? tableRef.rows : [])" :columns="columns" file-name="阳性告警清单" :operator="user.username" :real-name="user.username" />
     </div>
     <ProTable ref="tableRef" :columns="columns" :fetch="fetch" selectable actions action-width="220" storage-key="hms-cols-positive" hide-export @selection-change="onSelect">
       <template #toolbar>

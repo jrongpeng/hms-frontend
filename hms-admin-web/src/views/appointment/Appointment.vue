@@ -47,6 +47,7 @@
       </div>
       <div class="apm-acts">
         <el-button :icon="Refresh" @click="refreshAll">刷新</el-button>
+        <el-button :icon="Download" @click="exportTab">导出</el-button>
         <el-button :icon="Calendar" @click="openCalendar">可约日历</el-button>
         <el-button type="primary" :icon="Grid" @click="openBatch">批量排期</el-button>
       </div>
@@ -374,7 +375,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { ArrowLeft, ArrowRight, Refresh, Calendar, Grid, Plus, CircleCheck } from '@element-plus/icons-vue'
+import { ArrowLeft, ArrowRight, Refresh, Calendar, Grid, Plus, CircleCheck, Download } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import ProTable from '@/components/ProTable.vue'
 import { fetchList, safeCall } from '@/api'
@@ -385,6 +386,11 @@ const store = useUserStore()
 const operator = computed(() => store.userInfo?.realName || store.userInfo?.username || '前台')
 
 const tableRef = ref()
+/* 顶部「导出」：导出预约单列表当前页 */
+function exportTab () {
+  if (tableRef.value && tableRef.value.doExport) tableRef.value.doExport()
+  else ElMessage.warning('表格还没准备好')
+}
 const boardDate = ref(today())
 const kpi = reactive({
   date: today(), booked: 0, checked: 0, noshow: 0, cancel: 0,

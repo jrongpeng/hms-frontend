@@ -14,7 +14,7 @@
     <div class="toolbar" v-if="!compact">
       <div class="toolbar-left">
         <slot name="toolbar" />
-        <el-button v-if="!mdExportHost && !hideExport" :icon="Download" @click="$emit('export')">导出</el-button>
+        <el-button v-if="!mdExportHost && !hideExport" :icon="Download" @click="doExport">导出</el-button>
       </div>
       <div class="toolbar-right">
         <!-- 页面自定义工具按钮（如打印/预览） -->
@@ -172,9 +172,11 @@
   </div>
 </template>
 <script setup>
-import { computed, reactive, ref, onMounted, onBeforeUnmount, inject } from 'vue'
+import { computed, reactive, ref, onMounted, onBeforeUnmount, inject, useAttrs } from 'vue'
 import { useRoute } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { Setting, Download, Filter, Sort } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
 import { v2Api, v2Try, logAction, currentUser } from '@/utils/v2'
 import { colorOfRow } from '@/utils/personStatus'
 
@@ -206,11 +208,29 @@ const emit = defineEmits(['selection-change', 'sort-change', 'export', 'expand-c
 const mdExportHost = inject('mdExportHost', null)
 if (mdExportHost) {
   mdExportHost.has = true
-  mdExportHost.run = () => emit('export')
+  mdExportHost.run = () => doExport()
 }
 onBeforeUnmount(() => {
   if (mdExportHost && mdExportHost.run) { mdExportHost.has = false; mdExportHost.run = null }
 })
+
+/* 「导出」不是死按钮：页面自己写了 @export 就走页面实现（自定义列 / 后端导出任务），
+   没写就按当前页表格 DOM 兜底导 CSV —— 全站 50 多个 ProTable 页面共用这一条逻辑。 */
+const attrs = useAttrs()
+function exportFileName () {
+  const d = new Date()
+  const ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0')
+  const key = (props.pageCode || route.path).replace(/^\/+|\/+$/g, '').replace(/[^\w\u4e00-\u9fa5-]/g, '-')
+  return `${key || '列表'}_${ymd}`
+}
+function doExport () {
+  if (typeof attrs.onExport === 'function') { emit('export'); return }
+  const el = tableRef.value && (tableRef.value.$el || tableRef.value.el)
+  if (!el) { ElMessage.warning('表格还没准备好'); return }
+  const r = exportElTableCsv({ selector: el, fileName: exportFileName() })
+  if (!r.ok) ElMessage.warning(r.msg || '导出失败')
+  else ElMessage.success(`已导出当前页 ${r.rows} 行`)
+}
 const route = useRoute()
 const pageKey = computed(() => props.pageCode || route.path.replace(/[^\w-]/g, '-') || 'page')
 
@@ -738,7 +758,7 @@ function onExpandChange(row, expandedRows) {
   expandedRowKeys.value = [...set]
   emit('expand-change', row, expanded)
 }
-defineExpose({ load, rows, query, selected, columnFilters, clearAllFilters, toggleExpand })
+defineExpose({ load, rows, query, selected, columnFilters, clearAllFilters, toggleExpand, doExport })
 </script>
 <style scoped lang="scss">
 .toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:#fff; padding:0 16px 12px; border-radius:8px; margin-bottom:12px; }

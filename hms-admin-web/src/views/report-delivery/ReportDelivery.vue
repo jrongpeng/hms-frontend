@@ -185,6 +185,9 @@
       <div v-show="tab === 'log'" class="rd-pane">
         <ProTable ref="logTable" :columns="logColumns" :fetch="fetchLogs" storage-key="hms-cols-report-delivery-log"
           page-code="/report-delivery-log" hide-export>
+          <template #toolbar>
+            <el-button :icon="Download" @click="exportLog">导出</el-button>
+          </template>
           <template #col-action="{ row }">
             <el-tag size="small" :type="actionTag(row.action)">{{ actionText(row.action) }}</el-tag>
           </template>
@@ -314,6 +317,11 @@ const kpi = ref({})
 const query = reactive({ keyword: '', status: '', range: null })
 const tableRef = ref(null)
 const logTable = ref(null)
+/* 交付日志页签的导出：只导当前页 */
+function exportLog () {
+  if (logTable.value && logTable.value.doExport) logTable.value.doExport()
+  else ElMessage.warning('表格还没准备好')
+}
 const lastRows = ref([])
 
 const columns = [
@@ -425,7 +433,7 @@ function refreshAll() {
 
 function exportCsv() {
   const rows = lastRows.value || []
-  if (!rows.length) logout('当前没有可导出的数据')
+  if (!rows.length) return logout('当前没有可导出的数据')
   const head = ['体检号', '姓名', '手机号', '单位', '交付方式', '状态', '有效期至', '下载次数', '上限',
     '验真次数', '推送', '水印', '签发人', '签发时间', '批次号']
   const lines = [head.join(',')]

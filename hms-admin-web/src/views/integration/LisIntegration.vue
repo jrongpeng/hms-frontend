@@ -32,6 +32,7 @@
       <span class="li-title">接口对接</span>
       <el-button type="primary" :icon="Connection" :loading="selftestBusy" @click="doSelftest">链路自检</el-button>
       <el-button :icon="Refresh" @click="refreshAll">刷新</el-button>
+        <el-button :icon="Download" @click="exportTab">导出</el-button>
       <span class="muted">回传入口 /open/** 需带 X-App-Key / X-Timestamp / X-Nonce / X-Sign 四个签名头</span>
     </div>
 
@@ -293,7 +294,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Refresh, Connection, MagicStick } from '@element-plus/icons-vue'
+import { Plus, Refresh, Connection, MagicStick, Download } from '@element-plus/icons-vue'
 import ProTable from '@/components/ProTable.vue'
 import { lisApi } from '@/api'
 
@@ -302,6 +303,12 @@ const kpi = ref({})
 
 // ---------- 映射 ----------
 const mapTable = ref()
+/* 顶部「导出」：按当前页签（映射/日志/重试）导出对应表格当前页 */
+function exportTab () {
+  const t = tab.value === 'log' ? logTable.value : tab.value === 'retry' ? retryTable.value : mapTable.value
+  if (t && t.doExport) t.doExport()
+  else ElMessage.warning('当前页签没有可导出的表格')
+}
 const mSystem = ref('')
 const mKeyword = ref('')
 const matching = ref(false)

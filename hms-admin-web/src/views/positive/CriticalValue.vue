@@ -47,6 +47,7 @@
         <el-date-picker v-model="dateRange" type="daterange" value-format="YYYY-MM-DD"
           start-placeholder="发现起" end-placeholder="发现止" style="width:250px" @change="reload" />
         <el-checkbox v-model="overdueOnly" @change="reload">仅看超时</el-checkbox>
+        <el-button :icon="Download" @click="exportTab">导出</el-button>
       </div>
     </div>
 
@@ -213,7 +214,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { Plus, Refresh } from '@element-plus/icons-vue'
+import { Plus, Refresh, Download } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import ProTable from '@/components/ProTable.vue'
 import { fetchList, safeCall } from '@/api'
@@ -271,6 +272,12 @@ function fetch(params) {
 }
 
 function reload() { tableRef.value?.load() }
+/* 顶部「导出」：导出危急值列表当前页 */
+function exportTab () {
+  if (tableRef.value && tableRef.value.doExport) tableRef.value.doExport()
+  else ElMessage.warning('表格还没准备好')
+}
+
 function onLoadError(e) { ElMessage.error('危急值列表加载失败：' + e) }
 
 async function loadSummary() {

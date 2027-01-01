@@ -6,6 +6,7 @@
         start-placeholder="开始日期" end-placeholder="结束日期" style="width:250px" :clearable="false"
         @change="refreshAll" />
       <el-button :icon="Refresh" @click="refreshAll">刷新</el-button>
+        <el-button :icon="Download" @click="exportTab">导出</el-button>
       <el-button :icon="Download" @click="exportOverview">导出总览</el-button>
       <span class="bar-hint">
         统计区间 {{ range?.[0] }} ~ {{ range?.[1] }}
@@ -390,6 +391,11 @@ const smKeyword = ref('')
 const smStats = ref({})
 const smBusy = ref(false)
 const smTable = ref(null)
+/* 顶部「导出」：标本状态只导当前页 */
+function exportTab () {
+  if (smTable.value && smTable.value.doExport) smTable.value.doExport()
+  else ElMessage.warning('表格还没准备好')
+}
 
 const cfgRows = ref([])
 const cfgBusy = ref(false)

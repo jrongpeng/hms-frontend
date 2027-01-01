@@ -46,6 +46,7 @@
             <el-radio-button value="all">全部</el-radio-button>
           </el-radio-group>
           <el-button :icon="Refresh" @click="refreshAll">刷新</el-button>
+        <el-button :icon="Download" @click="exportTab">导出</el-button>
           <el-button type="primary" :icon="Promotion" @click="openSend()">发送消息</el-button>
         </div>
       </div>
@@ -407,7 +408,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { Refresh, RefreshRight, Promotion, Plus, Search, Iphone } from '@element-plus/icons-vue'
+import { Refresh, RefreshRight, Promotion, Plus, Search, Iphone, Download } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import ProTable from '@/components/ProTable.vue'
 import { messageCenterApi } from '@/api'
@@ -461,6 +462,11 @@ async function loadSummary() {
 
 // ---------- 发送记录 ----------
 const logTable = ref()
+/* 顶部「导出」：发送记录只导当前页（ProTable 兜底 CSV） */
+function exportTab () {
+  if (logTable.value && logTable.value.doExport) logTable.value.doExport()
+  else ElMessage.warning('表格还没准备好')
+}
 const selected = ref([])
 const logColumns = [
   { prop: 'id', label: '记录号', width: 84, defaultHidden: true },

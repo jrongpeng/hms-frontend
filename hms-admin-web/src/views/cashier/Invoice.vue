@@ -29,6 +29,7 @@
             <el-input v-model="pendingKeyword" placeholder="体检号 / 姓名" style="width:210px"
               @keyup.enter="reloadPending" @clear="reloadPending" />
             <el-button :icon="Refresh" @click="refreshAll">刷新</el-button>
+            <el-button :icon="Download" @click="exportTab('pending')">导出</el-button>
           </div>
         </div>
         <ProTable ref="pendingRef" :columns="pendingColumns" :fetch="fetchPending" actions :action-width="150"
@@ -61,6 +62,7 @@
             <el-date-picker v-model="ledgerRange" type="daterange" value-format="YYYY-MM-DD"
               start-placeholder="开票起" end-placeholder="开票止" style="width:250px" @change="reloadLedger" />
             <el-button :icon="Refresh" @click="reloadLedger">刷新</el-button>
+            <el-button :icon="Download" @click="exportTab('ledger')">导出</el-button>
           </div>
         </div>
         <ProTable ref="ledgerRef" :columns="ledgerColumns" :fetch="fetchLedger" actions :action-width="170"
@@ -190,7 +192,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { Plus, Refresh } from '@element-plus/icons-vue'
+import { Plus, Refresh, Download } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import ProTable from '@/components/ProTable.vue'
 import { fetchList, safeCall } from '@/api'
@@ -252,6 +254,13 @@ const ledgerColumns = [
 ]
 
 function money(v) { return Number(v || 0).toFixed(2) }
+/* 顶部「导出」：待开票 / 发票台账各一个，导出当前页签表格 */
+function exportTab (which) {
+  const t = which === 'ledger' ? ledgerRef.value : pendingRef.value
+  if (t && t.doExport) t.doExport()
+  else ElMessage.warning('表格还没准备好')
+}
+
 function onLoadError(e) { ElMessage.error('加载失败：' + (e?.message || e)) }
 
 function fetchPending(params) {

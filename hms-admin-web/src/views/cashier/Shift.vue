@@ -34,6 +34,7 @@
       <div class="sft-filters">
         <el-input v-model="cashier" placeholder="收银员" style="width:170px" @keyup.enter="reload" @clear="reload" />
         <el-button :icon="Refresh" @click="refreshAll">刷新</el-button>
+        <el-button :icon="Download" @click="exportTab">导出</el-button>
         <el-button type="primary" :icon="Plus" :disabled="!!current.id" @click="openStart">开班</el-button>
         <el-button type="warning" :disabled="!current.id" @click="openClose(current)">关班对账</el-button>
       </div>
@@ -160,7 +161,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { Plus, Refresh } from '@element-plus/icons-vue'
+import { Plus, Refresh, Download } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import ProTable from '@/components/ProTable.vue'
 import { fetchList, safeCall } from '@/api'
@@ -204,6 +205,12 @@ const columns = [
 ]
 
 function money(v) { return Number(v || 0).toFixed(2) }
+/* 顶部「导出」：导出班次列表当前页 */
+function exportTab () {
+  if (tableRef.value && tableRef.value.doExport) tableRef.value.doExport()
+  else ElMessage.warning('表格还没准备好')
+}
+
 function onLoadError(e) { ElMessage.error('加载失败：' + (e?.message || e)) }
 const diffHot = computed(() => (Math.abs(Number(daily.cashDiff || 0)) > 0.009 ? 'hot' : ''))
 const closeDiff = computed(() => Number(closeForm.cashActual || 0) - Number(closeRow.value.cashShould || 0))

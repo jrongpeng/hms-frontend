@@ -44,6 +44,7 @@
         <el-option v-for="d in depts" :key="d.deptCode" :label="d.deptName + '（' + (d.waiting || 0) + ' 等在检）'" :value="d.deptCode" />
       </el-select>
       <el-button :icon="Refresh" @click="refreshAll">刷新</el-button>
+        <el-button :icon="Download" @click="exportTab">导出</el-button>
       <el-button :icon="Promotion" type="primary" :disabled="!deptCode" @click="callNext">叫下一位</el-button>
       <el-button :icon="Tickets" :disabled="!deptCode" @click="openIssueDialog">取号</el-button>
       <el-button :icon="FullScreen" @click="openScreenWindow">大屏新窗口</el-button>
@@ -366,7 +367,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
-import { Refresh, Plus, Promotion, Tickets, FullScreen, View } from '@element-plus/icons-vue'
+import { Refresh, Plus, Promotion, Tickets, FullScreen, View, Download } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import ProTable from '@/components/ProTable.vue'
 import ScreenBoard from '@/components/queue/ScreenBoard.vue'
@@ -402,6 +403,11 @@ const logDrawer = ref(false)
 const logRows = ref([])
 const logTotal = ref(0)
 const tableRef = ref(null)
+/* 顶部「导出」：候诊队列只导当前页 */
+function exportTab () {
+  if (tableRef.value && tableRef.value.doExport) tableRef.value.doExport()
+  else ElMessage.warning('表格还没准备好')
+}
 const screenHost = ref(null)
 
 const issueForm = reactive({ peNo: '', personName: '', priority: false, priorityReason: '' })

@@ -44,6 +44,7 @@
             <el-date-picker v-model="dateRange" type="daterange" value-format="YYYY-MM-DD"
               start-placeholder="登记起" end-placeholder="登记止" style="width:250px" @change="reloadPay" />
             <el-button :icon="Refresh" @click="refreshAll">刷新</el-button>
+            <el-button :icon="Download" @click="exportTab('pay')">导出</el-button>
           </div>
         </div>
 
@@ -81,6 +82,7 @@
             <el-input v-model="rfKeyword" placeholder="退费单号 / 体检号 / 姓名" style="width:230px"
               @keyup.enter="reloadRefund" @clear="reloadRefund" />
             <el-button :icon="Refresh" @click="reloadRefund">刷新</el-button>
+            <el-button :icon="Download" @click="exportTab('rf')">导出</el-button>
           </div>
         </div>
 
@@ -295,7 +297,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { Plus, Refresh } from '@element-plus/icons-vue'
+import { Plus, Refresh, Download } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import ProTable from '@/components/ProTable.vue'
 import { fetchList, safeCall } from '@/api'
@@ -387,6 +389,13 @@ function payTagType(s) {
 function rfTagType(s) {
   return ({ APPLY: 'warning', APPROVED: 'primary', DONE: 'success', REJECTED: 'danger' })[s] || 'info'
 }
+/* 顶部「导出」：页面用了 hide-export，导出按钮放这里，导出当前页签表格 */
+function exportTab (which) {
+  const t = which === 'rf' ? rfTableRef.value : payTableRef.value
+  if (t && t.doExport) t.doExport()
+  else ElMessage.warning('表格还没准备好')
+}
+
 function onLoadError(e) { ElMessage.error('加载失败：' + (e?.message || e)) }
 
 function fetchPay(params) {
