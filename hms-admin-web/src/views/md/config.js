@@ -85,6 +85,7 @@ export const MODULES = {
           f('refRange', '参考范围', 'textarea', { span: 24, maxlength: 200, rows: 2, showWhen: (fm) => String(fm.resultType) === '1' }),
           f('defaultResult', '默认结果', 'input', { maxlength: 50, showWhen: (fm) => ['2', '4'].includes(String(fm.resultType)) }),
           f('specimenType', '标本类型', 'select', { options: 'specimenType', showWhen: (fm) => String(fm.categoryFlag) === '1' }),
+          f('containerName', '采样容器', 'input', { maxlength: 20, hint: '如 紫管 / 尿杯 / 便盒；留空则不提示', placeholder: '紫管 / 尿杯 / 便盒', showWhen: (fm) => String(fm.categoryFlag) === '1' }),
           f('clinicalSign', '临床意义', 'textarea', { span: 24, maxlength: 500, rows: 3, hint: 'R4 置于组底部整行' })
         ]),
         group('C 收费与执行', [
