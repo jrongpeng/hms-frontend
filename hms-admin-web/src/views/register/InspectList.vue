@@ -6,45 +6,18 @@
  * 说明：在检人员行数据来自后端 /admin/v2/inspect/page 真实接口。
 -->
 <template>
-  <div class="ins-page">
+  <div class="ins-page" :style="[railPadStyle, pageH ? { height: pageH + 'px' } : {}]">
     <!-- ===== 左侧：列表 ===== -->
     <div class="list-panel">
       <div class="fbar">
-        <span v-if="!activeFilters.length" class="f-hint">点击列头筛选，值域不超过 5 项的下拉选择，其余输入关键字</span>
-        <span v-else class="chips">
+        <span v-if="activeFilters.length" class="chips">
           <span v-for="f in activeFilters" :key="f.key" class="chip-on">
             <b>{{ f.title }}</b>：{{ f.text }}<i title="移除该筛选" @click="removeFilter(f.key)">×</i>
           </span>
           <button class="chip" @click="clearAll">全部清除</button>
         </span>
         <span class="f-right">
-          <span>点击列头筛选 · 结果 <b>{{ filteredRows.length }}</b> 人</span>
-          <i class="sep"></i>
-          <el-popover placement="bottom-end" :width="272" trigger="click" popper-class="ins-colset-pop">
-            <template #reference>
-              <button class="chip">列设置</button>
-            </template>
-            <div class="colset">
-              <div class="colset-head">
-                <span class="colset-tip">勾选显示 · 按住 ⋮⋮ 拖动调顺序</span>
-                <button class="colset-reset" @click="resetCols">恢复默认</button>
-              </div>
-              <div class="colset-list">
-                <div v-for="(c, i) in allCols" :key="c.k" class="colset-row"
-                  :class="{ 'colset-dragging': dragColIndex === i }"
-                  draggable="true"
-                  @dragstart="onColDragStart(i, $event)"
-                  @dragover.prevent
-                  @drop.prevent="onColDrop(i)"
-                  @dragend="onColDragEnd">
-                  <span class="colset-grip" title="拖动排序">⋮⋮</span>
-                  <el-checkbox v-model="colVisible[c.k]" @change="persistCols">{{ c.t }}</el-checkbox>
-                </div>
-              </div>
-            </div>
-          </el-popover>
-          <i class="sep"></i>
-          <button class="chip" @click="clearAll">清除全部筛选</button>
+          <span>结果 <b>{{ filteredRows.length }}</b> 人</span>
         </span>
       </div>
 
@@ -59,6 +32,35 @@
             <tr>
               <th class="c-idx">
                 <div class="th-in">
+                  <el-popover placement="bottom-start" :width="272" trigger="click" popper-class="ins-colset-pop">
+                    <template #reference>
+                      <button class="idx-gear" title="列设置"><el-icon><Setting /></el-icon></button>
+                    </template>
+                    <div class="colset">
+                      <div class="colset-head">
+                        <span class="colset-tip">勾选显示 · 按住 ⋮⋮ 拖动调顺序</span>
+                        <button class="colset-reset" @click="resetCols">恢复默认</button>
+                      </div>
+                      <!-- 列设置按当前操作人员存库：换人登录各看各的，换机器也照样带回来 -->
+                      <div class="colset-owner" v-if="operatorName" title="列设置按当前登录的操作人员保存，换人登录互不影响">
+                        <span class="colset-owner-dot" />
+                        <span class="colset-owner-name">操作人员：<b>{{ operatorName }}</b></span>
+                        <span class="colset-owner-state">{{ colPrefSaving ? '保存中…' : (colPrefSaved ? '已保存' : '本表按本人保存') }}</span>
+                      </div>
+                      <div class="colset-list">
+                        <div v-for="(c, i) in allCols" :key="c.k" class="colset-row"
+                          :class="{ 'colset-dragging': dragColIndex === i }"
+                          draggable="true"
+                          @dragstart="onColDragStart(i, $event)"
+                          @dragover.prevent
+                          @drop.prevent="onColDrop(i)"
+                          @dragend="onColDragEnd">
+                          <span class="colset-grip" title="拖动排序">⋮⋮</span>
+                          <el-checkbox v-model="colVisible[c.k]" @change="persistCols">{{ c.t }}</el-checkbox>
+                        </div>
+                      </div>
+                    </div>
+                  </el-popover>
                   <input type="checkbox" :checked="allChecked" :indeterminate.prop="someChecked" @change="toggleAll" />
                   <span style="margin-left:2px">序号</span>
                 </div>
@@ -74,7 +76,7 @@
                     </div>
                   </template>
                   <div class="fp-h"><b>筛选 {{ c.t }}</b><span>{{ colMode(c) === 'select' ? '值域 ' + domain(c).length + ' 项 · 下拉' : '自由检索' }}</span></div>
-                  <select v-if="colMode(c) === 'select'" v-model="draft[c.k]" class="fp-sel">
+                  <select v-if="colMode(c) === 'select'" v-model="draft[c.k]" class="fp-sel" @change="applyFilter(c)">
                     <option value="">全部（不过滤）</option>
                     <option v-for="v in domain(c)" :key="v" :value="v">{{ optLabel(c, v) }}</option>
                   </select>
@@ -254,9 +256,10 @@
       </div>
     </div>
 
-    <!-- ===== 右侧：快捷操作 ===== -->
-    <aside class="rail">
-      <div class="rail-t">快捷操作</div>
+    <!-- ===== 右侧：快捷操作（左右拖=挪位置；上下拖=变成贴顶/贴底的横排长条；双击标题复位） ===== -->
+    <aside ref="railEl" class="rail" :class="{ 'is-dragging': rail.dragging, 'is-h': rail.mode === 'h' }" :style="railStyle"
+      @pointerdown="railDragStart">
+      <div class="rail-t" title="左右拖挪位置 · 上下拖变横排长条 · 双击复位" @dblclick.stop="railReset">快捷操作</div>
       <button class="rb primary" title="从右侧滑出抽屉，三步完成现场登记" @click="regOpen = true">
         <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1M12 11v5M9.5 13.5h5" /></svg>
         现场登记
@@ -323,8 +326,7 @@
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M4 12h16M12 4c2.5 2.2 2.5 13.8 0 16M12 4c-2.5 2.2-2.5 13.8 0 16" /></svg>360视图</button>
 
       <div class="rail-sep"></div>
-      <div class="rail-sub">更多操作</div>
-      <button class="rb" @click="toast('共识问卷：跳转到共识问卷', 'ok')">
+      <button class="rb" title="共识问卷：先勾选一位受检人，或点开他所在的行" @click="openConsensus">
         <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>共识问卷</button>
       <button class="rb" @click="toast('诊间预约：打开诊间预约面板', 'ok')">
         <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /><circle cx="12" cy="15" r="1.6" /></svg>诊间预约</button>
@@ -882,14 +884,28 @@
 
     <!-- ===== 检前问诊（方案三：卡片病历 + 购物车） ===== -->
     <InquiryDialog v-model="inqOpen" :row="curRow" @saved="onInquirySaved" />
+
+    <!-- ===== 共识问卷（检前问诊问卷合并版原型，iframe 承载，带受检人） ===== -->
+    <div v-if="consOpen" class="amask" @click.self="closeConsensus">
+      <div class="csdlg">
+        <div class="csdlg-h">
+          <b>共识问卷</b>
+          <span class="csdlg-meta">{{ consRow?.name || '—' }}<i>·</i>{{ consRow?.no || '—' }}<i>·</i>{{ consRow?.sex || '' }} {{ consRow?.age || '' }}</span>
+          <button class="csdlg-x" title="关闭" @click="closeConsensus">✕</button>
+        </div>
+        <iframe :src="consSrc" ref="consFrame" class="csdlg-frame" title="共识问卷" @load="onConsFrameLoad" />
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, nextTick, onMounted, watch } from 'vue'
+import { ref, reactive, computed, nextTick, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Setting } from '@element-plus/icons-vue'
 import { inspectApi, tryApi } from '@/utils/page1'
+import { v2Api, v2Try, currentUser } from '@/utils/v2'
 import { resolveGuideEngine, guideEngineMeta, buildGuidePreview, hideJimuToolbar, dispatchPrint, loadPrintSettings } from '@/utils/printEngine'
 import { buildPreviewHtml, buildPreviewPdfBlob } from '@/utils/slipPreview'
 import { pdfUrl } from '@/utils/pdfTemplate'
@@ -897,6 +913,239 @@ import { sortCombos, sortTexts, deptOptions } from '@/utils/sortText'
 import OnsiteRegDrawer from '@/components/reg/OnsiteRegDrawer.vue'
 import InquiryDialog from '@/components/reg/InquiryDialog.vue'
 const router = useRouter()
+
+/* ===== 快捷操作面板：竖排可左右拖；往上下拖就变成贴顶/贴底的横排长条；位置按浏览器记忆 ===== */
+const RAIL_POS_KEY = 'hms.inspect.rail.pos'
+const railEl = ref(null)
+const rail = reactive({
+  x: 0, y: 0, dragging: false,
+  mode: 'v',        // v=竖排（列表右侧那条），h=横排长条（贴内容区顶或底）
+  dock: 'top',      // h 模式贴哪条边
+  dy: 0,            // h 模式拖动中的纵向偏移，松手吸附
+  hh: 0,            // 横条高度（用来给内容区让出位置，别压住表格）
+  hl: 0, ht: 0, hb: 0, hw: 0
+})
+/** 横条贴底/贴顶时在内容区给出一条等高的空位，表格让出来，不再被盖住 */
+const railPadStyle = computed(() => {
+  if (rail.mode !== 'h' || !rail.hh) return {}
+  const pad = rail.hh + 8 // 横条高 + 8px 与表格的间隔
+  return rail.dock === 'bottom' ? { paddingBottom: pad + 'px' } : { paddingTop: pad + 'px' }
+})
+const railStyle = computed(() => {
+  if (rail.mode === 'h') {
+    return {
+      position: 'fixed',
+      left: rail.hl + 'px',
+      width: rail.hw ? rail.hw + 'px' : 'auto',
+      // 贴底时用 bottom 定，不依赖高度（高度要等渲染后才准）
+      top: rail.dock === 'top' ? rail.ht + 'px' : 'auto',
+      bottom: rail.dock === 'bottom' ? rail.hb + 'px' : 'auto',
+      transform: rail.dy ? `translateY(${rail.dy}px)` : 'none',
+      zIndex: rail.dragging ? 60 : 6
+    }
+  }
+  return {
+    transform: rail.x || rail.y ? `translate(${rail.x}px, ${rail.y}px)` : 'none',
+    zIndex: rail.dragging ? 60 : 6
+  }
+})
+/** 拖动时不当作拖动起点的手势区（按钮、下拉、输入等一律不拦截） */
+const RAIL_NOHANDLE = 'button,input,textarea,select,a,label,.pp-item,.mini-btn,.el-popper,.el-popover'
+let railS = null
+
+function railHostRect() {
+  const host = railEl.value && railEl.value.closest('.ins-page')
+  if (host) return host.getBoundingClientRect()
+  return { left: 8, top: 56, right: window.innerWidth - 8, bottom: window.innerHeight - 8, width: window.innerWidth - 16 }
+}
+/** 左侧「用户卡」（左下角 admin 账号卡）的底边：内容区与横条都以它为基准，任何窗口尺寸都齐平 */
+function railEdgeBottom() {
+  const card = document.querySelector('.foot .el-dropdown') || document.querySelector('.foot')
+  if (card) {
+    const b = card.getBoundingClientRect().bottom
+    if (b > 0) return b
+  }
+  return window.innerHeight - 11
+}
+/** 内容区高度按「卡片底边 - 内容区顶边」算（不再写死 100vh-76px，缩放/换屏都齐平） */
+const pageH = ref(0)
+function railMeasurePage() {
+  const host = railEl.value && railEl.value.closest('.ins-page')
+  if (!host) return
+  const top = host.getBoundingClientRect().top
+  const h = Math.round(railEdgeBottom() - top)
+  if (h > 240 && Math.abs(h - pageH.value) > 0) pageH.value = h
+}
+function railSave() {
+  try {
+    localStorage.setItem(RAIL_POS_KEY, JSON.stringify({
+      mode: rail.mode, dock: rail.dock, x: rail.x, y: rail.y
+    }))
+  } catch (_) { /* 隐私模式下忽略 */ }
+}
+/** 横排时按内容区宽度铺开，并贴到顶/底边（用 top / bottom 定位，不依赖自身高度） */
+function railMeasure() {
+  const el = railEl.value
+  const p = railHostRect()
+  // 左右与表格卡片同宽（页面 12px 内边距），底/顶与内容区边缘齐平
+  rail.hw = Math.max(220, Math.round(p.width - 24))
+  rail.hl = Math.round(p.left + 12)
+  rail.ht = Math.round(p.top)
+  rail.hb = Math.round(window.innerHeight - railEdgeBottom())
+  rail.hh = el ? el.offsetHeight || 0 : 0
+  railMeasurePage()
+  window.dispatchEvent(new CustomEvent('hms-rail-state', {
+    detail: { mode: rail.mode, dock: rail.dock, hh: rail.hh, hb: rail.hb }
+  }))
+}
+function railToHorizontal(dock) {
+  rail.mode = 'h'
+  rail.dock = dock === 'bottom' ? 'bottom' : 'top'
+  rail.dy = 0
+  rail.x = 0
+  rail.y = 0
+  nextTick(() => {
+    railMeasure() // 先把宽度落进 DOM
+    nextTick(() => {
+      railMeasure() // 宽度定了再量高度（高度决定表格要让出多少空位）
+      nextTick(() => { railMeasure(); railSave() }) // 让位后高度可能再变一点，收一次
+    })
+  })
+}
+function railToVertical() {
+  rail.mode = 'v'
+  rail.dy = 0
+  railSave()
+  railKeepInView()
+}
+function railDragStart(e) {
+  if (e.button !== undefined && e.button !== 0) return
+  const el = railEl.value
+  if (!el) return
+  const tgt = e.target
+  if (tgt && tgt.closest && tgt.closest(RAIL_NOHANDLE)) return
+  const r = el.getBoundingClientRect()
+  const baseTop = r.top - (rail.mode === 'h' ? (rail.dy || 0) : rail.y)
+  railS = {
+    px: e.clientX, py: e.clientY,
+    mode: rail.mode,
+    x: rail.x, y: rail.y,
+    left: r.left - rail.x, top: r.top - rail.y, w: r.width, h: r.height,
+    baseTop, tdx: 0, tdy: 0, moved: false
+  }
+  rail.dragging = true
+  document.body.style.userSelect = 'none'
+  try { el.setPointerCapture(e.pointerId) } catch (_) {}
+  window.addEventListener('pointermove', railDragMove)
+  window.addEventListener('pointerup', railDragEnd)
+  window.addEventListener('pointercancel', railDragEnd)
+}
+function railDragMove(e) {
+  const s = railS
+  if (!s) return
+  const dx = e.clientX - s.px
+  const dy = e.clientY - s.py
+  if (!s.moved && Math.abs(dx) + Math.abs(dy) > 3) s.moved = true
+  if (!s.moved) return
+  s.tdx = dx
+  s.tdy = dy
+  const p = railHostRect()
+  if (s.mode === 'h') {
+    // 横条只允许上下挪，松手会吸附到最近的边上
+    const lo = p.top + 8 - s.baseTop
+    const hi = p.bottom - 8 - s.h - s.baseTop
+    rail.dy = Math.round(Math.min(Math.max(dy, Math.min(lo, hi)), Math.max(lo, hi)))
+    return
+  }
+  const M = 8, TOP = 56 // 8px 边距；顶部留出系统工具条
+  const loX = M, hiX = Math.max(M, window.innerWidth - s.w - M)
+  const loY = TOP, hiY = Math.max(TOP, window.innerHeight - s.h - M)
+  const nextLeft = Math.min(Math.max(s.left + dx, loX), hiX)
+  const nextTop = Math.min(Math.max(s.top + dy, loY), hiY)
+  rail.x = Math.round(nextLeft - s.left)
+  rail.y = Math.round(nextTop - s.top)
+}
+function railDragEnd() {
+  window.removeEventListener('pointermove', railDragMove)
+  window.removeEventListener('pointerup', railDragEnd)
+  window.removeEventListener('pointercancel', railDragEnd)
+  document.body.style.userSelect = ''
+  const s = railS
+  railS = null
+  rail.dragging = false
+  if (!s || !s.moved) return
+  if (s.mode === 'h') {
+    // 用起始位置 + 位移算当前中心，别读 rect（拖动末帧可能还没渲染到 DOM）
+    const p = railHostRect()
+    const curTop = s.baseTop + rail.dy
+    rail.dock = curTop + s.h / 2 < (p.top + p.bottom) / 2 ? 'top' : 'bottom'
+    rail.dy = 0
+    railMeasure()
+    railSave()
+    return
+  }
+  // 竖排时：上下拖动为主 → 变横排长条（往上拖贴顶、往下拖贴底）；左右拖为主 → 就位
+  if (Math.abs(s.tdy) > Math.abs(s.tdx) + 6 && Math.abs(s.tdy) > 36) {
+    railToHorizontal(s.tdy < 0 ? 'top' : 'bottom')
+  } else {
+    railSave()
+  }
+}
+function railReset() {
+  rail.mode = 'v'
+  rail.dy = 0
+  rail.x = 0
+  rail.y = 0
+  railSave()
+}
+/** 进页面时恢复上次形态与位置，并保证面板落在可视区内（窗口变小/换分辨率也不会飘出去） */
+function railRestore() {
+  let saved = null
+  try { saved = JSON.parse(localStorage.getItem(RAIL_POS_KEY) || 'null') } catch (_) { /* 忽略坏数据 */ }
+  if (saved && saved.mode === 'h') { railToHorizontal(saved.dock); return }
+  if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') { rail.x = saved.x; rail.y = saved.y }
+  railKeepInView()
+}
+function railKeepInView() {
+  if (rail.mode === 'h') { railMeasure(); return }
+  nextTick(() => {
+    const el = railEl.value
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    const M = 8, TOP = 56
+    let dx = 0, dy = 0
+    if (r.left < M) dx = M - r.left
+    if (r.right > window.innerWidth - M) dx = window.innerWidth - M - r.right
+    if (r.top < TOP) dy = TOP - r.top
+    if (r.bottom > window.innerHeight - M) dy = window.innerHeight - M - r.bottom
+    if (dx || dy) { rail.x += Math.round(dx); rail.y += Math.round(dy); railSave() }
+  })
+}
+function railOnResize() { railMeasurePage(); railKeepInView() }
+let railRO = null
+onMounted(() => {
+  railRestore()
+  railMeasurePage()
+  window.addEventListener('resize', railOnResize)
+  // 横条高度随内容/滚动条变化，实时跟住，表格让出的空位才不会多也不会少
+  if (window.ResizeObserver && railEl.value) {
+    railRO = new ResizeObserver(() => {
+      const el = railEl.value
+      if (!el || rail.mode !== 'h') return
+      const h = el.offsetHeight || 0
+      if (Math.abs(h - rail.hh) > 1) rail.hh = h
+    })
+    railRO.observe(railEl.value)
+  }
+})
+onBeforeUnmount(() => {
+  if (railRO) { railRO.disconnect(); railRO = null }
+  window.removeEventListener('resize', railOnResize)
+  window.removeEventListener('pointermove', railDragMove)
+  window.removeEventListener('pointerup', railDragEnd)
+  window.removeEventListener('pointercancel', railDragEnd)
+  document.body.style.userSelect = ''
+})
 
 const rows = reactive([])
 
@@ -919,6 +1168,76 @@ function openInquiry() {
 }
 function onInquirySaved() { loadRows() }
 
+/* ===== 共识问卷（iform 承载 public/prototypes/consensus-questionnaire.html） ===== */
+const consOpen = ref(false)
+const consRow = ref(null)
+const consSrc = ref('')
+const consFrame = ref(null)
+const consSaved = ref('')
+/** 共识问卷对象：与检前问诊同规则，一次只针对一位受检人 */
+function consensusTarget() {
+  const ids = Object.keys(checked).filter((id) => checked[id])
+  if (ids.length > 1) return { err: '共识问卷一次只针对一位受检人，请只勾选一位' }
+  if (ids.length === 1) return { row: rows.find((r) => r.id === ids[0]) || null }
+  return { row: curRow.value }
+}
+/** 身份证取出生日期 yyyy-MM-dd（原型里回填出生年月） */
+function birthFromIdCard(idCard) {
+  const s = String(idCard || '').trim()
+  if (s.length < 14) return ''
+  const y = s.slice(6, 10), m = s.slice(10, 12), d = s.slice(12, 14)
+  return /^\d{4}$/.test(y) ? `${y}-${m}-${d}` : ''
+}
+function openConsensus() {
+  const { row, err } = consensusTarget()
+  if (err) { ElMessage.warning(err); return }
+  if (!row) { ElMessage.warning('请先勾选一位受检人，或点一下他所在的行'); return }
+  consRow.value = row
+  const q = new URLSearchParams({
+    peNo: row.no === '—' ? '' : row.no,
+    name: row.name === '—' ? '' : row.name,
+    sex: row.sex || '',
+    age: row.age === '—' ? '' : String(row.age || ''),
+    birth: birthFromIdCard(row.idCard)
+  })
+  consSrc.value = `${import.meta.env.BASE_URL}prototypes/consensus-questionnaire.html?${q.toString()}`
+  consSaved.value = ''
+  consOpen.value = true
+  // 带出该体检号上次填写的答案（无记录则为空）
+  if (row.no && row.no !== '—') {
+    inspectApi.consensus(row.no).then((r) => {
+      const a = r?.data?.answers
+      if (a && consRow.value && consRow.value.no === row.no) consSaved.value = a
+    }).catch(() => {})
+  }
+}
+function closeConsensus() {
+  consOpen.value = false
+  consSrc.value = ''
+  consSaved.value = ''
+}
+/** iframe 加载完把历史答案推给问卷 */
+function onConsFrameLoad() {
+  if (!consSaved.value || !consFrame.value?.contentWindow) return
+  consFrame.value.contentWindow.postMessage({ type: 'hms-consensus-load', answers: consSaved.value }, '*')
+}
+/** 问卷内提交后回传：落库 + 提示 + 关闭弹窗 */
+async function onWindowMessage(e) {
+  const d = e.data
+  if (!d || d.type !== 'hms-consensus-submitted') return
+  const who = d.name ? `${d.name}（${d.peNo || '—'}）` : '该受检人'
+  const answers = typeof d.answers === 'string' ? d.answers : JSON.stringify(d.answers || d.state || {})
+  try {
+    await inspectApi.consensusSave({ no: d.peNo, name: d.name, answers })
+    ElMessage.success(`共识问卷已提交并归档：${who}`)
+    closeConsensus()
+  } catch (err) {
+    ElMessage.error('问卷保存失败：' + (err?.message || '接口异常'))
+  }
+}
+onMounted(() => window.addEventListener('message', onWindowMessage))
+onBeforeUnmount(() => window.removeEventListener('message', onWindowMessage))
+
 /* ===== 现场登记抽屉（右侧滑出） ===== */
 const regOpen = ref(false)
 function onRegSaved(info) {
@@ -927,11 +1246,18 @@ function onRegSaved(info) {
   loadRows()
 }
 
-/** 真实接口：一次取 500 行，保留页面既有的客户端筛选与分页。 */
+/** 真实接口：按页取全（后端单页上限 200 行）。本页的列头筛选、分页、男女/总价统计都是前端基于全量算的，
+ *  只取首页会漏掉较早的登记（例：12-13 登记的叶霞在 200 行之外，按姓名筛永远筛不到）。 */
 async function loadRows() {
   try {
-    const res = await inspectApi.page({ current: 1, size: 500 })
-    const records = res?.records || []
+    const first = await inspectApi.page({ current: 1, size: 200 })
+    const total = Number(first?.total || 0)
+    const records = Array.isArray(first?.records) ? first.records.slice() : []
+    const pages = Math.min(Math.ceil(total / 200), 40)
+    const rest = []
+    for (let c = 2; c <= pages; c++) rest.push(inspectApi.page({ current: c, size: 200 }).catch(() => null))
+    const list = await Promise.all(rest)
+    list.forEach((p) => { if (Array.isArray(p?.records)) records.push(...p.records) })
     if (!records.length) throw new Error('empty')
     rows.splice(0, rows.length)
     records.forEach((r) => {
@@ -1011,12 +1337,17 @@ const COLS = [
 const DATE_KEYS = ['regDate', 'examDate', 'chiefDate', 'auditDate', 'reportPrintDate']
 const isDateCol = (k) => DATE_KEYS.includes(k)
 
-/* ---------- 列设置：勾选显示 + 拖动排序，本地持久化 ---------- */
+/* ---------- 列设置：勾选显示 + 拖动排序，按当前操作人员存库（后端 sys_table_column_pref） ---------- */
 const COLS_STORE = 'hms-cols-inspect-1'
 const colOrder = ref(COLS.map((c) => c.k))
 const colVisible = reactive({})
 COLS.forEach((c) => { colVisible[c.k] = !c.hidden })
 const dragColIndex = ref(-1)
+const operatorName = ref('')
+const colPrefSaving = ref(false)
+const colPrefSaved = ref(false)
+const ownerName = computed(() => currentUser().username || 'anonymous')
+const lsKey = computed(() => `${COLS_STORE}::${ownerName.value}`)
 /** 列设置面板里展示的全部列（按保存的顺序，含已隐藏的） */
 const allCols = computed(() => {
   const map = new Map(COLS.map((c) => [c.k, c]))
@@ -1030,7 +1361,33 @@ const cols = computed(() => allCols.value.filter((c) => colVisible[c.k]))
 function persistCols() {
   const visible = {}
   COLS.forEach((c) => { visible[c.k] = !!colVisible[c.k] })
-  localStorage.setItem(COLS_STORE, JSON.stringify({ visible, order: colOrder.value.slice() }))
+  const payload = { visible, order: colOrder.value.slice() }
+  try { localStorage.setItem(lsKey.value, JSON.stringify(payload)) } catch (e) { /* 忽略 */ }
+  saveColPref(payload)
+}
+/** 落到后端（防抖保存），失败静默留给本机缓存兜底 */
+let colSaveTimer = null
+function saveColPref(payload) {
+  clearTimeout(colSaveTimer)
+  colPrefSaving.value = true
+  colSaveTimer = setTimeout(async () => {
+    const ok = await v2Try(v2Api.columnPrefSave({ pageCode: COLS_STORE, visible: payload.visible, order: payload.order }), false)
+    colPrefSaving.value = false
+    colPrefSaved.value = ok !== false
+  }, 400)
+}
+function applyColPref(cfg) {
+  if (!cfg || typeof cfg !== 'object') return false
+  let hit = false
+  if (cfg.visible && typeof cfg.visible === 'object') {
+    Object.keys(cfg.visible).forEach((k) => { if (k in colVisible) { colVisible[k] = !!cfg.visible[k]; hit = true } })
+  }
+  if (Array.isArray(cfg.order)) {
+    const known = new Set(COLS.map((c) => c.k))
+    const list = cfg.order.filter((k) => known.has(k))
+    if (list.length) { colOrder.value = list; hit = true }
+  }
+  return hit
 }
 function onColDragStart(i, e) {
   dragColIndex.value = i
@@ -1050,22 +1407,29 @@ function onColDrop(i) {
   persistCols()
 }
 function onColDragEnd() { dragColIndex.value = -1 }
-function resetCols() {
+async function resetCols() {
+  clearTimeout(colSaveTimer)
   colOrder.value = COLS.map((c) => c.k)
   COLS.forEach((c) => { colVisible[c.k] = !c.hidden })
-  persistCols()
+  try { localStorage.removeItem(lsKey.value) } catch (e) { /* 忽略 */ }
+  colPrefSaved.value = false
+  await v2Try(v2Api.columnPrefReset({ pageCode: COLS_STORE }), false)
 }
-onMounted(() => {
+onMounted(async () => {
+  // 先用本机缓存上屏，再以服务端该操作人员的设置为准
   try {
-    const saved = JSON.parse(localStorage.getItem(COLS_STORE) || '{}')
-    if (saved && saved.visible) {
-      Object.keys(saved.visible).forEach((k) => { if (k in colVisible) colVisible[k] = !!saved.visible[k] })
-    }
-    if (Array.isArray(saved?.order)) {
-      const known = new Set(COLS.map((c) => c.k))
-      colOrder.value = saved.order.filter((k) => known.has(k))
-    }
+    const saved = JSON.parse(localStorage.getItem(lsKey.value) || localStorage.getItem(COLS_STORE) || '{}')
+    applyColPref(saved)
   } catch (e) { /* 忽略损坏的本地配置 */ }
+  const cp = await v2Try(v2Api.columnPrefGet(COLS_STORE), null)
+  if (cp) {
+    if (cp.realName || cp.userName) operatorName.value = cp.realName || cp.userName
+    if (cp.saved && cp.columns) {
+      applyColPref(cp.columns)
+      try { localStorage.setItem(lsKey.value, JSON.stringify(cp.columns)) } catch (e) { /* 忽略 */ }
+      colPrefSaved.value = true
+    }
+  }
 })
 const MAX_SELECT = 5
 const filters = reactive({})
@@ -1078,14 +1442,21 @@ const page = ref(1)
 const size = ref(500)
 const jump = ref(1)
 
-const domain = (col) => {
-  const set = []
+// 每列唯一值一次性预计算并缓存（rows 变化才算一次）。避免在 filteredRows/模板里反复 O(n²) 去重，
+// 否则按行 × 按列去重会退化成 O(n³)，回车应用筛选时主线程卡死。
+const domainMap = computed(() => {
+  const map = {}
+  COLS.forEach((c) => { map[c.k] = [] })
   rows.forEach((r) => {
-    const v = String(r[col.k] == null ? '' : r[col.k])
-    if (v !== '' && !set.includes(v)) set.push(v)
+    COLS.forEach((c) => {
+      const v = String(r[c.k] == null ? '' : r[c.k])
+      const arr = map[c.k]
+      if (v !== '' && !arr.includes(v)) arr.push(v)
+    })
   })
-  return set
-}
+  return map
+})
+const domain = (col) => domainMap.value[col.k] || []
 const colMode = (col) => (col.type === 'text' ? 'text' : (domain(col).length <= MAX_SELECT ? 'select' : 'text'))
 const optLabel = (col, v) => (col.k === 'total' ? money(v) : (v === '' ? '（空）' : v))
 const fpTip = (col) => {
@@ -1186,6 +1557,8 @@ async function loadDetail(r) {
     idx: i + 1,
     name: c.name,
     dept: c.dept || '—',
+    deptSortNo: c.deptSortNo ?? 9999,
+    sortNo: c.sortNo ?? 9999,
     origin: Number(c.origin || 0),
     disc: Number(c.disc || 100),
     final: Number(c.final || 0),
@@ -1324,6 +1697,17 @@ async function previewPrint() {
   const { picked, keys } = pickedDocs()
   const targets = pickedTargets()
   if (!guardPrint(picked, targets)) return
+  // 预览一次只渲染一个人的单据，多选时先提示清楚，避免两个人拼在同一份预览里
+  if (targets.length > 1) {
+    const first = targets[0]
+    try {
+      await ElMessageBox.alert(
+        `已勾选 ${targets.length} 人，单据预览一次只显示一个人的单据。当前预览：${first.name}（${first.no}）；要看其他人的单据，请只勾选该人后再预览。`,
+        '一次只能预览一人',
+        { confirmButtonText: '知道了', distinguishCancelAndClose: true }
+      )
+    } catch (e) { /* 关闭弹窗也继续预览第一个 */ }
+  }
   printOpen.value = false
   const r = targets[0]
   const { engine, meta } = await loadEngine(true)
@@ -1948,7 +2332,7 @@ function addPicked() {
   if (!picked.length) { toast('请先在右侧勾选要加入的项目', 'err'); return }
   picked.forEach((x) => {
     if (!addedList.value.some((a) => (x.code ? a.code === x.code : a.name === x.name))) {
-      addedList.value.push({ code: x.code || '', name: x.name, dept: x.dept, deptId: x.deptId || '', price: x.price, disc: 1 })
+      addedList.value.push({ code: x.code || '', name: x.name, dept: x.dept, deptId: x.deptId || '', price: x.price, disc: 1, sortNo: x.sortNo ?? 9999, deptSortNo: x.deptSortNo ?? 9999 })
     }
     x.used = true
     x.pick = false
@@ -1995,7 +2379,8 @@ async function confirmItems() {
 <style scoped>
 .ins-page {
   display: flex; gap: 10px; padding: 12px;
-  height: calc(100vh - 110px); min-height: 560px;
+  /* 底边与左侧「用户卡」底边齐平（原先 110px 会短一截，右下方空出一条） */
+  height: calc(100vh - 76px); min-height: 560px;
   --pri: #1a73e8; --pri-soft: #eef5ff; --pri-dark: #1765d0;
   --red: #e5484d; --green: #0f9d58;
   --txt: #1f2329; --txt2: #55606e; --txt3: #8f959e;
@@ -2040,7 +2425,10 @@ table.grid thead th.on { background: #eaf3ff; }
 table.grid thead th.on .th-in span { color: var(--pri); }
 .caret { width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 3.5px solid currentColor; opacity: .35; }
 table.grid thead th.on .caret { opacity: .9; color: var(--pri); }
-.c-idx { width: 78px; color: var(--txt3); }
+.c-idx { width: 96px; color: var(--txt3); }
+.idx-gear { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; padding: 0; border: 0; background: transparent; color: var(--txt3); cursor: pointer; border-radius: 4px; }
+.idx-gear:hover { color: var(--pri); background: var(--pri-soft); }
+.idx-gear .el-icon { font-size: 14px; }
 .c-no { width: 120px; font-variant-numeric: tabular-nums; }
 .c-name { width: 102px; }
 .c-sex { width: 50px; color: var(--txt2); }
@@ -2139,11 +2527,50 @@ table.grid thead th.on .caret { opacity: .9; color: var(--pri); }
 /* 右侧快捷操作 */
 .rail {
   flex: none; width: 120px; display: flex; flex-direction: column; gap: 10px; padding: 13px 10px;
-  align-self: flex-start; max-height: 100%; overflow-y: auto;
+  align-self: flex-start; max-height: calc(100% - 56px); overflow-y: auto;
+  position: relative; z-index: 6; will-change: transform;
   background: #fff; border: 1px solid #eef1f5; border-radius: 16px;
   box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 12px 28px -22px rgba(16, 24, 40, .45);
+  transition: box-shadow .14s, border-color .14s;
 }
-.rail-t { font-size: 13px; color: #9aa3af; text-align: center; letter-spacing: 1px; padding: 0 0 2px; }
+/* 拖动中：抬高层级 + 加重投影，明示「正在搬」 */
+.rail.is-dragging {
+  border-color: #c9d6e2;
+  box-shadow: 0 18px 44px -16px rgba(16, 24, 40, .5);
+}
+.rail.is-dragging .rail-t { cursor: grabbing; }
+.rail-t { cursor: move; }
+.rail-t { font-size: 13px; color: #9aa3af; text-align: center; letter-spacing: 1px; padding: 0 0 2px; user-select: none; }
+/* 悬停时标题前浮出拖动手柄，告诉用户「这块能抓」 */
+.rail-t::before { content: '⋮⋮'; letter-spacing: -2px; margin-right: 3px; opacity: 0; transition: opacity .14s; }
+.rail:hover .rail-t::before { opacity: .55; }
+
+/* ===== 上下拖动后切换成「横排长条」：贴内容区顶部或底部 ===== */
+/* 按钮按「底部操作条」样式：一条白色长条 + 单排文字按钮（圆角 8、浅灰描边），主按钮深色实底 */
+.rail.is-h {
+  flex-direction: row; align-items: center; gap: 8px;
+  width: auto; padding: 8px 10px; border-radius: 14px;
+  max-height: none; max-width: none;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+  transition: box-shadow .14s, border-color .14s;
+}
+.rail.is-h::-webkit-scrollbar { height: 4px; }
+.rail.is-h::-webkit-scrollbar-thumb { background: #e2e8ee; border-radius: 2px; }
+.rail.is-h .rail-t { flex: none; align-self: center; padding: 0 8px 0 4px; font-size: 13px; color: #5a6472; letter-spacing: 0; white-space: nowrap; cursor: move; }
+.rail.is-h .rail-t::before { display: none; }
+.rail.is-h .rb {
+  flex: 0 0 auto; width: auto; height: 34px; padding: 0 14px; flex-direction: row; gap: 6px;
+  border-radius: 8px; border-color: #dfe4ea; box-shadow: none; font-size: 13.5px; color: #33404f; white-space: nowrap;
+}
+.rail.is-h .rb svg { display: none; }
+.rail.is-h .rb:hover { background: #f6f8fa; border-color: #cbd5df; }
+.rail.is-h .rb.primary { background: #22384a; border-color: #22384a; color: #fff; }
+.rail.is-h .rb.primary:hover { background: #1b2e3d; border-color: #1b2e3d; }
+.rail.is-h .print-wrap { flex: none; }
+.rail.is-h .print-split { height: 34px; gap: 4px; }
+.rail.is-h .pw-arrow { flex: 0 0 26px; width: 26px; height: 34px; border-radius: 8px; }
+.rail.is-h .rail-sep { width: 1px; height: 20px; min-height: 20px; align-self: center; margin: 0 4px; }
+.rail.is-h .rail-sub { flex: none; align-self: center; writing-mode: horizontal-tb; font-size: 12px; padding: 0 2px; white-space: nowrap; }
 .rb {
   width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
   height: 76px; padding: 8px 4px; border-radius: 14px; border: 1px solid #e6ebf1; background: #fff;
@@ -2159,9 +2586,10 @@ table.grid thead th.on .caret { opacity: .9; color: var(--pri); }
 .print-wrap { position: relative; }
 .print-split { display: flex; align-items: stretch; gap: 4px; }
 .print-split > .rb:first-child { flex: 1 1 auto; min-width: 0; }
-.pw-arrow { flex: 0 0 22px; width: 22px; height: 76px; padding: 0; justify-content: center; }
+.pw-arrow { flex: 0 0 22px; width: 22px; height: 76px; padding: 0; justify-content: center; position: relative; }
 .pw-arrow.has-sel { color: var(--pri); border-color: #c9dcfb; background: var(--pri-soft); }
-.cv-zone { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+/* 箭头触发区铺满按钮：横排模式下按钮是 flex 行、span 的 width:100% 会塌成 0，点击不落到 trigger 上就弹不出下拉 */
+.cv-zone { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .cv { width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 3.5px solid currentColor; opacity: .6; }
 .pp-h { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 11px; border-bottom: 1px solid var(--bd-light); background: var(--head); }
 .pp-h b { font-size: 12px; }
@@ -2205,6 +2633,16 @@ table.grid thead th.on .caret { opacity: .9; color: var(--pri); }
 .pvd-f { display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 14px; border-top: 1px solid var(--bd-light); background: #fbfcfe; }
 .pvd-f-tip { margin-right: auto; font-size: 11.5px; color: var(--txt3); }
 .pvd-f .btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+/* 共识问卷弹窗：整页承载原型，不留内部滚动 */
+.csdlg { width: min(1180px, 96vw); height: min(92vh, 100%); background: #fff; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 34px 90px -34px rgba(16, 24, 40, .55); }
+.csdlg-h { flex: none; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--bd-light); background: #fff; }
+.csdlg-h b { font-size: 14.5px; }
+.csdlg-meta { font-size: 12px; color: var(--txt2); display: inline-flex; align-items: center; gap: 6px; }
+.csdlg-meta i { font-style: normal; color: var(--txt3); }
+.csdlg-x { margin-left: auto; width: 28px; height: 28px; border: 0; background: none; color: var(--txt3); font-size: 15px; border-radius: 6px; cursor: pointer; }
+.csdlg-x:hover { background: #f1f3f7; color: var(--txt); }
+.csdlg-frame { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; display: block; background: #f4f6f8; }
 
 /* 抽屉通用 */
 .dr-head { flex: none; display: flex; align-items: center; gap: 9px; height: 52px; padding: 0 8px 0 16px; background: #fff; border-bottom: 1px solid var(--bd-light); }
@@ -2525,6 +2963,13 @@ table.grid thead th.on .caret { opacity: .9; color: var(--pri); }
 .colset-tip { font-size: 11.5px; color: #8a93a0; }
 .colset-reset { border: 0; background: none; padding: 0; font-size: 12px; color: var(--pri); cursor: pointer; }
 .colset-reset:hover { text-decoration: underline; }
+/* 列设置归属的操作人员条 */
+.colset-owner { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #5b6472;
+  background: #f4f8ff; border: 1px solid #e2ebfb; border-radius: 6px; padding: 5px 8px; margin-bottom: 8px; }
+.colset-owner b { color: var(--pri); font-weight: 600; }
+.colset-owner-dot { width: 6px; height: 6px; border-radius: 50%; background: #16a34a; flex: none; }
+.colset-owner-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.colset-owner-state { margin-left: auto; color: #8a93a0; white-space: nowrap; flex: none; }
 .colset-list { max-height: 340px; overflow: auto; }
 .colset-row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; background: #fff;
   border: 1px solid transparent; }

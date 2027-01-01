@@ -29,11 +29,12 @@
   top: 50%;
   transform: translateY(-50%);
   max-width: calc(100% - 28px);
-  overflow: hidden;
+  /* 不能用 overflow:hidden：浮动标签的字比行盒高，隐藏会把字的上下截一半，
+     看起来就是「字只显示一半」。文字本来就不会超宽（nowrap + max-width 兜底）。 */
+  overflow: visible;
   white-space: nowrap;
-  text-overflow: ellipsis;
   font-size: inherit;
-  line-height: 1;
+  line-height: 1.45;
   font-weight: 400;
   color: var(--el-input-placeholder-color, #a8abb2);
   background-color: var(--el-input-bg-color, var(--el-fill-color-blank, #fff));
@@ -49,11 +50,11 @@
   left: 30px;
 }
 
-/* 聚焦 / 已有值：抬到上边框线上 */
-.el-input.ff-input:not(.ff-labeled) .el-input__wrapper:has(.el-input__inner:focus)::before,
-.el-input.ff-input:not(.ff-labeled) .el-input__wrapper:has(.el-input__inner:not(:placeholder-shown))::before {
-  top: 0;
-  transform: translateY(-50%);
+/* 有值 或 鼠标移入：固定在左上角（压在输入框上边框线上）。空值且没碰它时：留在框内当占位，聚焦也不上浮 */
+.el-input.ff-input:not(.ff-labeled) .el-input__wrapper:has(.el-input__inner:not(:placeholder-shown))::before,
+.el-input.ff-input:not(.ff-labeled) .el-input__wrapper:hover::before {
+  top: -14px;
+  transform: none;
   left: 9px;
   font-size: 10.5px;
   font-weight: 600;
@@ -63,8 +64,8 @@
 
 /* 标签来自「表单项 label」：常驻压在上边框线上，框内占位文字留作提示 */
 .el-input.ff-input.ff-labeled .el-input__wrapper::before {
-  top: 0;
-  transform: translateY(-50%);
+  top: -14px;
+  transform: none;
   left: 9px;
   font-size: 10.5px;
   font-weight: 600;
@@ -140,11 +141,10 @@
   top: 50%;
   transform: translateY(-50%);
   max-width: calc(100% - 46px);
-  overflow: hidden;
+  overflow: visible;
   white-space: nowrap;
-  text-overflow: ellipsis;
   font-size: inherit;
-  line-height: 1;
+  line-height: 1.45;
   font-weight: 400;
   color: var(--el-text-color-placeholder, #a8abb2);
   background-color: var(--el-fill-color-blank, #fff);
@@ -157,11 +157,13 @@
 }
 
 /* 没有表单项标签的下拉（筛选条里的）：拿它自己的占位文字当标签，
-   空值时像占位符躺在框内，聚焦时浮到边框；选中了值就收起来，只显示值 */
+   空值时像占位符躺在框内；鼠标移入或有选中值后固定到左上角边框线上，值照常显示 */
 .el-select.ff-select:not(.ff-labeled) .el-select__placeholder.is-transparent {
   color: transparent;
 }
-.el-select.ff-select:not(.ff-labeled) .el-select__wrapper:focus-within::before {
+.el-select.ff-select:not(.ff-labeled)
+  .el-select__wrapper:not(:has(.el-select__placeholder.is-transparent))::before,
+.el-select.ff-select:not(.ff-labeled) .el-select__wrapper:hover::before {
   top: 0;
   transform: translateY(-50%);
   left: 9px;
@@ -169,10 +171,6 @@
   font-weight: 600;
   color: var(--hms-primary, #1668dc);
   padding: 1px 5px;
-}
-.el-select.ff-select:not(.ff-labeled)
-  .el-select__wrapper:not(:has(.el-select__placeholder.is-transparent))::before {
-  content: none;
 }
 
 /* 有表单项标签：常驻上边框线，框内“请选择”留作提示 */
@@ -203,11 +201,10 @@
   top: 0;
   transform: translateY(-50%);
   max-width: calc(100% - 46px);
-  overflow: hidden;
+  overflow: visible;
   white-space: nowrap;
-  text-overflow: ellipsis;
   font-size: 10.5px;
-  line-height: 1;
+  line-height: 1.45;
   font-weight: 600;
   color: var(--hms-primary, #1668dc);
   background-color: var(--el-fill-color-blank, #fff);
@@ -234,11 +231,10 @@
   position: absolute;
   left: 12px;
   top: 8px;
-  z-index: 3;
+  z-index: 9;
   max-width: calc(100% - 28px);
-  overflow: hidden;
+  overflow: visible;
   white-space: nowrap;
-  text-overflow: ellipsis;
   font-size: inherit;
   line-height: 1.5;
   color: var(--el-input-placeholder-color, #a8abb2);
@@ -249,8 +245,9 @@
   transition: top .16s ease, transform .16s ease, font-size .16s ease,
               color .16s ease, padding .16s ease;
 }
-.el-textarea.ff-textarea:not(.ff-labeled):has(.el-textarea__inner:focus)::before,
-.el-textarea.ff-textarea:not(.ff-labeled):has(.el-textarea__inner:not(:placeholder-shown))::before {
+/* 多行文本：有文字或鼠标移入时固定左上角，空着留在框内，聚焦不上浮 */
+.el-textarea.ff-textarea:not(.ff-labeled):has(.el-textarea__inner:not(:placeholder-shown))::before,
+.el-textarea.ff-textarea:not(.ff-labeled):hover::before {
   top: 0;
   transform: translateY(-50%);
   left: 9px;
@@ -275,6 +272,21 @@
 }
 
 /* ==========================================================================
+   表格单元格里的浮动标签
+   --------------------------------------------------------------------------
+   el-table 的 .cell 默认 overflow:hidden，标签压在输入框上边框线时，
+   上半截会被裁掉（看着像被切了一刀）。凡单元格里有浮动标签输入框，
+   给 .cell 留出 8px 上内边距并放开裁切，标签整字落在格子里。
+   ========================================================================== */
+.el-table .cell:has(.ff-input),
+.el-table .cell:has(.ff-select),
+.el-table .cell:has(.ff-date),
+.el-table .cell:has(.ff-textarea) {
+  overflow: visible;
+  padding-top: 8px;
+}
+
+/* ==========================================================================
    手写的原生 input / textarea（现场登记、在检管理、单位登记、总检工作台等自绘页面）
    - 有静态 label：label 收起，文案画在输入框上边框线上，常驻
    - 没有静态 label（检索框）：placeholder 当标签，聚焦或有值时上浮
@@ -291,7 +303,7 @@
   left: var(--nff-left, 9px);
   top: var(--nff-top, 0);
   transform: translateY(-50%);
-  z-index: 3;
+  z-index: 9;
   font-size: 10.5px;
   font-weight: 600;
   line-height: 1.4;
@@ -315,18 +327,122 @@ textarea.nff-ph ~ .nff-lb {
   color: var(--el-text-color-placeholder, #a8abb2);
   padding: 0 2px;
 }
+
+/* 必填：标签文字红字 + 星号红星（星号是单独 <i class="nff-star">） */
+.nff-lb.nff-req {
+  color: var(--hms-required, #b23a30);
+}
+.nff-lb.nff-req .nff-star {
+  color: var(--hms-required-star, #dd4a3a);
+  font-style: normal;
+  font-weight: 800;
+  margin-left: 2px;
+}
 input.nff-ph::placeholder,
 textarea.nff-ph::placeholder {
   color: transparent;
 }
-input.nff-ph:focus ~ .nff-lb,
 input.nff-ph:not(:placeholder-shown) ~ .nff-lb,
-textarea.nff-ph:focus ~ .nff-lb,
-textarea.nff-ph:not(:placeholder-shown) ~ .nff-lb {
+textarea.nff-ph:not(:placeholder-shown) ~ .nff-lb,
+input.nff-ph:hover ~ .nff-lb,
+textarea.nff-ph:hover ~ .nff-lb {
   left: var(--nff-left, 9px);
   top: var(--nff-top, 0);
   font-size: 10.5px;
   font-weight: 600;
   color: var(--hms-primary, #1668dc);
   padding: 0 4px;
+}
+
+/* ==========================================================================
+   单行输入框的浮动标签：改用真实 <span class="ff-lb">
+   --------------------------------------------------------------------------
+   背景：原来用 .el-input__wrapper::before 画（content: attr(data-ph)）。
+   在部分机器上（高 DPI + 合成层）这个伪元素的文字会被裁掉下半截，
+   看起来「字只显示一半」。真实元素不会有这个问题，所以这里保留同样的版式，
+   由 utils/floatingLabel.js 往 .el-input 里插一个 span.ff-lb。
+   ========================================================================== */
+.el-input.ff-input > .el-input__wrapper::before {
+  content: none !important;
+}
+
+/* 真机（高 DPI / 硬件合成）上 Chromium 会把 .el-input__wrapper 的 inset 描边阴影
+   单独合成一层，压到标签 span 上面，标签压在边框线上的那半截字就被盖掉了，
+   看着像「标签只显示一半」。给输入框自己建层叠上下文，标签就稳定盖在边框线上面。
+   （headless 软渲染看不出这个问题，必须在真实浏览器里验证） */
+.el-input.ff-input,
+.el-textarea.ff-textarea {
+  isolation: isolate;
+}
+
+.el-input.ff-input > .ff-lb {
+  position: absolute;
+  z-index: 9;
+  left: 12px;
+  top: 7px;
+  max-width: calc(100% - 40px);
+  overflow: visible;
+  white-space: nowrap;
+  font-size: inherit;
+  line-height: 1.4;
+  font-weight: 400;
+  color: var(--el-input-placeholder-color, #a8abb2);
+  background-color: var(--el-input-bg-color, var(--el-fill-color-blank, #fff));
+  padding: 0 4px;
+  border-radius: 3px;
+  pointer-events: none;
+  transition: top .16s ease, left .16s ease, font-size .16s ease,
+              color .16s ease, padding .16s ease;
+}
+
+/* 有表单项标签：常驻在输入框上边框线正上方。
+   注意：不能压在边框线上——Chrome 里 <input> 会把它自身盒子范围内的东西盖掉，
+   标签落进去就被切掉下半截（「字只显示一半」）。所以标签做成单独一行，排在盒子外面。 */
+.el-input.ff-input.ff-labeled > .ff-lb {
+  left: 9px;
+  top: auto;
+  bottom: calc(100% + 3px);
+  font-size: 10.5px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--hms-primary, #1668dc);
+  padding: 0 5px;
+  background-color: transparent;
+}
+
+/* 有表单项标签时实际用的那行字：排在输入框正上方（流动布局，绝不与输入框重叠） */
+.ff-lb-top {
+  display: block;
+  position: static;
+  margin: 0 0 2px;
+  padding: 0 0 0 7px;
+  max-width: 100%;
+  overflow: visible;
+  white-space: nowrap;
+  font-size: 10.5px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--hms-primary, #1668dc);
+  background: transparent;
+  pointer-events: none;
+}
+
+/* 没标签、拿占位文字当标签的：有值或鼠标移入时抬到输入框上边框线正上方 */
+.el-input.ff-input:not(.ff-labeled) > .el-input__wrapper:has(.el-input__inner:not(:placeholder-shown)) + .ff-lb,
+.el-input.ff-input:not(.ff-labeled) > .el-input__wrapper:hover + .ff-lb,
+.el-input.ff-input:not(.ff-labeled) > .ff-lb.is-up {
+  left: 9px;
+  top: auto;
+  bottom: calc(100% + 3px);
+  font-size: 10.5px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--hms-primary, #1668dc);
+  padding: 0 5px;
+  background-color: transparent;
+}
+
+.el-input.ff-input.is-disabled > .ff-lb {
+  color: var(--el-text-color-placeholder, #a8abb2) !important;
+  background-color: var(--el-disabled-bg-color, #f5f7fa);
 }

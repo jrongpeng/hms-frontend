@@ -9,7 +9,7 @@
       <ExportButton :rows="selected.length ? selected : taskRows" :columns="columns" file-name="随访工单清单" :operator="user.username" :real-name="user.username" />
     </div>
 
-    <ProTable ref="tableRef" :columns="columns" :fetch="fetch" selectable actions action-width="230" storage-key="hms-cols-followup" @selection-change="onSelect">
+    <ProTable ref="tableRef" :columns="columns" :fetch="fetch" selectable actions action-width="230" storage-key="hms-cols-followup" hide-export @selection-change="onSelect">
       <template #toolbar>
         <el-button v-perm="'fu:task:assign'" type="primary" :icon="UserFilled" :disabled="!selected.length" @click="assignDlg = true">批量分配</el-button>
         <el-button :disabled="!selected.length" @click="remindSelected">批量逾期提醒</el-button>

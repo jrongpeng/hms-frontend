@@ -8,13 +8,27 @@
         </div>
         <div v-if="$slots.sub" class="h-sub"><slot name="sub" /></div>
       </div>
-      <div class="h-right"><slot name="actions" /></div>
+      <div class="h-right">
+        <slot name="actions" />
+        <!-- 表格的「导出」统一放到最上面这排按钮里（与新增/刷新一行），表格工具条里不再重复 -->
+        <el-button v-if="exportHost.has" :icon="Download" @click="onExport">导出</el-button>
+      </div>
     </header>
     <div class="md-shell-body"><slot /></div>
   </div>
 </template>
 <script setup>
+import { reactive, provide } from 'vue'
+import { Download } from '@element-plus/icons-vue'
+
 defineProps({ title: { type: String, default: '' } })
+
+/* 导出宿主：ProTable 挂载后把「导出」回调登记进来，这里负责渲染按钮 */
+const exportHost = reactive({ has: false, run: null })
+provide('mdExportHost', exportHost)
+function onExport() {
+  if (typeof exportHost.run === 'function') exportHost.run()
+}
 </script>
 <style lang="scss">
 /* 主数据统一页面骨架：六页共用（科室/项目/组合/套餐/操作人员/检查单）

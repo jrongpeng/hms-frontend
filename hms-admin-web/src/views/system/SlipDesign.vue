@@ -23,8 +23,11 @@
 </template>
 <script setup>
 import { ref } from 'vue'
+import { useRoute } from 'vue-router'
 import SlipDesigner from '@/components/SlipDesigner.vue'
-const active = ref('GUIDE')
+const route = useRoute()
+const tab = String(route.query.type || 'GUIDE').toUpperCase()
+const active = ref(['GUIDE', 'BARCODE'].includes(tab) ? tab : 'GUIDE')
 </script>
 <style scoped lang="scss">
 .mb12 { margin-bottom: 12px; }

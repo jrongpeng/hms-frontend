@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>复检管理</title>
+<style>
+  :root{
+    --pri:#0f766e; --pri-weak:#e6f4f1; --pri-line:#b9ded7;
+    --ink:#1f2933; --ink2:#5b6772; --ink3:#8a959e;
+    --line:#e4e8eb; --bg:#f3f5f7; --hot:#c0392b; --ok:#12766a;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:13px/1.45 -apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif}
+  .page{height:100%;display:flex;flex-direction:column;gap:10px;padding:12px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 2px rgba(16,24,32,.04)}
+
+  /* ===== 人员条 ===== */
+  .person{display:flex;align-items:center;gap:16px;padding:10px 16px}
+  .p-left{display:flex;align-items:center;gap:16px;min-width:0}
+  .p-name{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .chip{font-size:11px;padding:1px 7px;border-radius:9px;background:var(--pri-weak);color:var(--pri);border:1px solid var(--pri-line);font-weight:500}
+  .p-meta{color:var(--ink2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .p-meta b{color:var(--ink);font-weight:600;margin-right:10px}
+  .apply-tools{display:flex;align-items:center;gap:8px;padding:10px 14px 0;flex-wrap:wrap}
+  .lbl{color:var(--ink2);font-size:12px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fbfcfd}
+  .seg button{border:0;background:transparent;padding:5px 8px;font-size:11.5px;color:var(--ink2);cursor:pointer}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on{background:var(--pri);color:#fff}
+  .seg button:hover:not(.on){background:#eef3f4}
+
+  /* 浮动标签（文本框统一） */
+  .fl{position:relative;display:inline-flex;align-items:center}
+  .fl>input{height:34px;min-width:150px;padding:14px 10px 4px;border:1px solid #d7dde2;border-radius:8px;
+    font-size:12.5px;color:var(--ink);background:#fff;outline:0;transition:border-color .15s,box-shadow .15s}
+  .fl>input:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(15,118,110,.10)}
+  .fl>span{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:12.5px;color:var(--ink3);
+    padding:0 3px;background:#fff;pointer-events:none;transition:all .13s ease}
+  .fl>input:not(:placeholder-shown)+span,.fl:not(.plain):hover>input+span{top:0;font-size:10.5px;color:var(--pri)}
+  .fl.plain>input{padding:4px 10px}
+  .date-lab{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);white-space:nowrap}
+  .date-lab input[type=date]{height:30px;width:132px;border:1px solid #d7dde2;border-radius:8px;padding:0 6px;font-size:12.5px;color:var(--ink);outline:0}
+  .date-lab input[type=date]:focus{border-color:var(--pri)}
+
+  .btn{height:32px;padding:0 14px;border-radius:8px;font-size:12.5px;cursor:pointer;border:1px solid transparent}
+  .btn.pri{background:var(--pri);color:#fff}
+  .btn.pri:hover{filter:brightness(1.05)}
+  .btn.ghost{background:#fff;border-color:#d7dde2;color:var(--ink2)}
+  .btn.ghost:hover{border-color:#b9c2c9;color:var(--ink)}
+  .btn.sm{height:26px;padding:0 9px;font-size:12px;border-radius:7px}
+
+  /* ===== 两栏 ===== */
+  .cols{flex:1;min-height:0;display:grid;grid-template-columns:.97fr 1.03fr;gap:10px}
+  .card.pane{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .ph{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fafbfc;border-radius:10px 10px 0 0}
+  .ph b{font-size:13px}
+  .ph .cnt{font-size:11.5px;color:var(--pri);background:var(--pri-weak);border:1px solid var(--pri-line);border-radius:9px;padding:0 7px}
+  .ph .meta{margin-left:auto;font-size:11.5px;color:var(--ink3)}
+  .ph .sum{font-size:12px;color:var(--ink2)}
+  .ph .sum b{color:var(--hot);font-weight:600}
+
+  .filters{display:flex;gap:8px;align-items:center;padding:10px 14px 0;flex-wrap:wrap}
+  .filters .fl>input{height:32px;min-width:190px;padding:13px 9px 3px;font-size:12.5px}
+  select{height:32px;border:1px solid #d7dde2;border-radius:8px;padding:0 8px;font-size:12.5px;color:var(--ink);background:#fff;outline:0;min-width:112px}
+  select:focus{border-color:var(--pri)}
+
+  .tbl-wrap{flex:1;min-height:0;overflow:auto;padding:10px 14px 12px}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+  thead th{position:sticky;top:0;z-index:1;background:#f7f9fa;color:var(--ink2);font-weight:600;font-size:12px;
+    text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  tbody td{padding:6px 10px;border-bottom:1px solid #eef1f3;vertical-align:middle}
+  tbody tr:hover{background:#f7fbfa}
+  tbody tr.done{color:var(--ink2)}
+  .c-no{width:38px;color:var(--ink3);font-variant-numeric:tabular-nums}
+  .c-dept{width:86px;color:var(--ink2);white-space:nowrap}
+  .c-price{width:78px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
+  .c-st{width:78px;text-align:center;white-space:nowrap}
+  .c-op{width:56px;text-align:right}
+  .c-chk{width:34px;text-align:center}
+  .c-pos{width:82px;text-align:center;white-space:nowrap}
+  .name{font-weight:500;color:var(--ink)}
+  .st{display:inline-block;font-size:11px;padding:1px 8px;border-radius:9px;background:#fdf3e3;color:#a76a10;border:1px solid #f2ddb9;white-space:nowrap}
+  .st.ok{background:var(--pri-weak);color:var(--ok);border-color:var(--pri-line)}
+  .pos-yes{color:var(--hot);font-weight:600}
+  .pos-no{color:var(--ink3)}
+  .lnk{color:var(--pri);cursor:pointer;font-size:12px}
+  .lnk:hover{text-decoration:underline}
+  .empty{padding:40px 10px;text-align:center;color:var(--ink3);font-size:12.5px}
+  .hint{padding:0 14px 10px;color:var(--ink3);font-size:11.5px}
+  .reason-sec{border-top:1px solid var(--line);padding:10px 14px 12px;background:#fcfdfd}
+  .fl.ta{display:block}
+  .fl.ta>textarea{width:100%;min-height:62px;padding:21px 10px 8px;border:1px solid #d7dde2;border-radius:8px;
+    font:inherit;font-size:12.5px;color:var(--ink);resize:none;outline:0;transition:border-color .15s,box-shadow .15s}
+  .fl.ta>textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(15,118,110,.10)}
+  .fl.ta>span{top:14px;transform:none}
+  .fl.ta>textarea:not(:placeholder-shown)+span,.fl.ta:hover>textarea+span{
+    top:0;transform:translateY(-50%);font-size:10.5px;color:var(--pri);line-height:1.4}
+  .row-dim{opacity:.45}
+  .row-dim .lnk{pointer-events:none}
+
+  /* ===== 底部 ===== */
+  .foot{display:flex;align-items:center;gap:12px;padding:10px 14px;justify-content:flex-end}
+  .foot .fl.grow{flex:1}
+  .foot .fl.grow>input{width:100%;min-width:0}
+  .foot .picked{font-size:12px;color:var(--ink2);white-space:nowrap}
+  .foot .picked b{color:var(--hot)}
+
+  /* ===== 统一提示框（版一：470 宽 / 12 圆角 / 左 ghost 右实底） ===== */
+  .cf-mask{position:fixed;inset:0;background:rgba(16,24,32,.38);display:flex;align-items:center;justify-content:center;z-index:20}
+  .cf-box{width:470px;max-width:calc(100vw - 32px);background:#fff;border-radius:12px;padding:18px 20px 14px;
+    box-shadow:0 18px 44px rgba(16,24,32,.18)}
+  .cf-title{font-size:14.5px;font-weight:700;color:var(--ink);margin-bottom:8px}
+  .cf-text{font-size:12.5px;color:var(--ink2);line-height:1.6;margin-bottom:16px;word-break:break-all}
+  .cf-foot{display:flex;align-items:center;gap:10px}
+  .cf-btn{height:32px;padding:0 16px;border-radius:8px;font-size:12.5px;cursor:pointer;border:1px solid transparent;font-family:inherit}
+  .cf-btn.ghost{margin-right:auto;background:#fff;border-color:#d7dde2;color:var(--ink2)}
+  .cf-btn.ghost:hover{border-color:#b9c2c9;color:var(--ink)}
+  .cf-btn.pri{background:var(--pri);color:#fff}
+  .cf-btn.pri:hover{filter:brightness(1.05)}
+  .cf-btn.danger{background:#dd4a3a;color:#fff}
+  .cf-btn.danger:hover{filter:brightness(1.05)}
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);opacity:0;
+    background:#243040;color:#fff;font-size:12.5px;padding:8px 14px;border-radius:8px;transition:.2s;pointer-events:none;z-index:9}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.err{background:#b7352b}
+  @media (max-width:1080px){ .cols{grid-template-columns:1fr;overflow:auto} .card.pane{min-height:320px} }
+</style>
+</head>
+<body>
+<div class="page">
+  <!-- 人员条 -->
+  <div class="card person">
+    <div class="p-left">
+      <div class="p-name" id="pName">—<span class="chip" id="pSex">—</span></div>
+      <div class="p-meta" id="pMeta"></div>
+    </div>
+  </div>
+
+  <!-- 两栏 -->
+  <div class="cols">
+    <!-- 左：本次复检项目（合并原「查看复检项目」列表） -->
+    <section class="card pane">
+      <div class="ph">
+        <b>本次复检项目</b>
+        <span class="cnt" id="cnt">0 项</span>
+        <span class="sum">合计 <b id="sum">¥0.00</b></span>
+        <span class="meta" id="meta">复检日期 —</span>
+      </div>
+      <div class="apply-tools">
+        <span class="lbl">复检窗口</span>
+        <div class="seg" id="seg">
+          <button data-d="1">一天</button>
+          <button data-d="3">三天</button>
+          <button data-d="7" class="on">一周</button>
+          <button data-d="30">一月</button>
+          <button data-d="90">三月</button>
+        </div>
+        <label class="date-lab">复检日期
+          <input type="date" id="rdate" />
+        </label>
+        <button class="btn ghost sm" id="recalc" title="按体检日期 + 窗口天数重算复检日期">确认日期</button>
+      </div>
+      <div class="tbl-wrap">
+        <table id="applied">
+          <thead>
+            <tr>
+              <th class="c-no">#</th>
+              <th>复检项目名称</th>
+              <th class="c-dept">科室</th>
+              <th class="c-price">原价</th>
+              <th class="c-st">状态</th>
+              <th class="c-op"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="empty" id="emptyApplied">还没有复检项目 —— 在右侧勾选后自动加入</div>
+      </div>
+      <div class="reason-sec">
+        <label class="fl ta">
+          <textarea id="reason" placeholder=" " rows="2"></textarea>
+          <span>复检理由</span>
+        </label>
+        <div class="hint" id="applyHint" style="padding:0">同一组合项目只会保留一条；生成后状态变为「已生成」。</div>
+      </div>
+    </section>
+
+    <!-- 右：可选组合项目 -->
+    <section class="card pane">
+      <div class="ph">
+        <b>可选组合项目</b>
+        <span class="cnt" id="poolCnt">0</span>
+        <span class="meta">来自本次体检项目，勾选即加入</span>
+      </div>
+      <div class="filters">
+        <label class="fl"><input id="kw" placeholder=" " /><span>组合项目名称 / 拼音</span></label>
+        <select id="fdept"><option value="">全部科室</option></select>
+        <select id="ftype" title="体检类型">
+          <option value="">全部体检类型</option>
+          <option value="健康体检">健康体检</option>
+          <option value="职业病体检">职业病体检</option>
+          <option value="健康证体检">健康证体检</option>
+        </select>
+      </div>
+      <div class="tbl-wrap">
+        <table id="pool">
+          <thead>
+            <tr>
+              <th class="c-chk"></th>
+              <th>组合项目名称</th>
+              <th class="c-dept">科室</th>
+              <th class="c-price">原价</th>
+              <th class="c-pos">是否存在阳性</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="empty" id="emptyPool">暂无组合项目</div>
+      </div>
+      <div class="hint">已加入的项目会置灰，取消勾选即从左侧移除。</div>
+    </section>
+  </div>
+
+  <!-- 底部 -->
+  <div class="card foot">
+    <span class="picked">已选 <b id="n2">0</b> 项 · 合计 <b id="sum2">¥0.00</b></span>
+    <button class="btn ghost" id="cancel">取消</button>
+    <button class="btn pri" id="save">生成复检申请</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var qs = new URLSearchParams(location.search);
+  var NO = qs.get('no') || '';
+  var tk = localStorage.getItem('hms_token') || '';
+  var USER = {};
+  try { USER = JSON.parse(localStorage.getItem('hms_user') || 'null') || {}; } catch (e) { USER = {}; }
+
+  /** 开单医师：登录用户实名，缺省用账号，再缺省总检医师 */
+  function doctorName() { return USER.realName || USER.userName || USER.username || '总检医师'; }
+
+  var state = {
+    person: null,
+    examDate: '',
+    combos: [],       // 全部可选组合项目
+    applied: [],      // 已加入（同一对象引用）
+    posRows: [],      // 本次体检的异常结果明细（复检指征来源）
+    days: 7,
+    type: '健康体检',
+    saved: false,
+    savedId: null,
+    savedNo: '',
+    windowText: ''
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var money = function (n) { return '¥' + Number(n || 0).toFixed(2); };
+
+  function toast(msg, type) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast on' + (type === 'err' ? ' err' : '');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.className = 'toast' + (type === 'err' ? ' err' : ''); }, 2200);
+  }
+
+  /* ---------- 接口 ---------- */
+  async function request(path, opt) {
+    opt = opt || {};
+    var headers = { Authorization: 'Bearer ' + tk };
+    if (opt.body) headers['Content-Type'] = 'application/json';
+    var r = await fetch(path, {
+      method: opt.method || 'GET',
+      headers: headers,
+      body: opt.body ? JSON.stringify(opt.body) : undefined
+    });
+    var j = null;
+    try { j = await r.json(); } catch (e) { throw new Error('接口返回异常（' + r.status + '）'); }
+    if (j && (j.code === 0 || j.code === '0' || j.success)) return j.data;
+    throw new Error((j && (j.message || j.msg)) || ('请求失败（' + r.status + '）'));
+  }
+  function api(path) { return request(path); }
+  function postJson(path, body) { return request(path, { method: 'POST', body: body || {} }); }
+
+  /** 通知父页面（总检工作台/总检工作台1 的 iframe 宿主）刷新 */
+  function notifyParent(msg) {
+    try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, '*'); } catch (e) { /* 忽略 */ }
+  }
+
+  /**
+   * 统一风格确认框（470 宽 / 12 圆角 / 左侧 ghost 取消 / 右侧实底主按钮，作废类为红）。
+   * 不用原生 confirm，避免样式与全站不一致。
+   */
+  function confirmBox(opt) {
+    return new Promise(function (resolve) {
+      var wrap = document.createElement('div');
+      wrap.className = 'cf-mask';
+      wrap.innerHTML = '<div class="cf-box">'
+        + '<div class="cf-title"></div>'
+        + '<div class="cf-text"></div>'
+        + '<div class="cf-foot"><button class="cf-btn ghost">取消</button>'
+        + '<button class="cf-btn ' + (opt.danger ? 'danger' : 'pri') + '">' + (opt.okText || '确定') + '</button></div>'
+        + '</div>';
+      wrap.querySelector('.cf-title').textContent = opt.title || '提示';
+      wrap.querySelector('.cf-text').textContent = opt.text || '';
+      document.body.appendChild(wrap);
+      function close(v) { wrap.remove(); resolve(v); }
+      wrap.querySelector('.cf-btn.ghost').onclick = function () { close(false); };
+      wrap.querySelector('.cf-btn.pri, .cf-btn.danger').onclick = function () { close(true); };
+      wrap.addEventListener('click', function (e) { if (e.target === wrap) close(false); });
+    });
+  }
+
+  function fmtDate(d) {
+    if (!d) return '';
+    var s = String(d).slice(0, 10);
+    var p = s.split('-');
+    return p.length === 3 ? p[0] + '-' + p[1] + '-' + p[2] : s;
+  }
+  function todayStr() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var dd = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + dd;
+  }
+  function addDays(base, n) {
+    if (!base) return '';
+    var d = new Date(base + 'T00:00:00');
+    d.setDate(d.getDate() + n);
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var dd = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + dd;
+  }
+
+  /* ---------- 加载 ---------- */
+  async function load() {
+    if (!NO) { toast('缺少体检号', 'err'); return; }
+    try {
+      var d = await api('/admin/v2/inspect/detail?no=' + encodeURIComponent(NO));
+      var p = d || {};
+      state.person = p;
+      state.examDate = fmtDate(p.examDate || (p.order && p.order.registerDate) || p.registerDate || '')
+        || todayStr();
+      $('pName').firstChild.nodeValue = p.name || '—';
+      $('pSex').textContent = p.sex || '—';
+      $('pMeta').innerHTML = [
+        '体检号 <b>' + (p.no || NO) + '</b>',
+        '年龄 <b>' + (p.age || '—') + '</b>',
+        '单位 <b>' + (p.unit || '—') + '</b>',
+        '套餐 <b>' + ((p.order && p.order.pkgName) || p.pkgName || '—') + '</b>',
+        '体检日期 <b>' + (state.examDate || '—') + '</b>'
+      ].join('');
+
+      state.combos = (p.combos || []).map(function (c) {
+        return {
+          code: c.code || c.name, name: c.name || '', dept: c.dept || '—',
+          price: Number(c.origin || 0),
+          deptSortNo: c.deptSortNo == null ? 9999 : c.deptSortNo,
+          sortNo: c.sortNo == null ? 9999 : c.sortNo,
+          positive: false, added: false
+        };
+      }).sort(function (a, b) {
+        return (a.deptSortNo - b.deptSortNo) || String(a.dept).localeCompare(String(b.dept), 'zh-Hans-CN')
+          || (a.sortNo - b.sortNo) || String(a.name).localeCompare(String(b.name), 'zh-Hans-CN');
+      });
+
+      // 阳性标记：取本次体检结果明细里 level=异常 的科室/组合，落到对应组合项目
+      try {
+        var rows = await api('/admin/v2/general/results?visitNo=' + encodeURIComponent(NO) + '&tab=detail') || [];
+        state.posRows = rows;
+        var posDepts = {}, posGroups = [];
+        rows.forEach(function (r) {
+          if (String(r.level || '') !== '异常') return;
+          if (r.deptName) posDepts[String(r.deptName)] = 1;
+          if (r.groupName) posGroups.push(String(r.groupName));
+        });
+        posGroups = posGroups.filter(function (v, i, a) { return a.indexOf(v) === i; });
+        state.combos.forEach(function (c) {
+          var hitDept = !!posDepts[c.dept];
+          var hitGroup = posGroups.some(function (g) {
+            return g.indexOf(c.name) >= 0 || c.name.indexOf(g) >= 0;
+          });
+          c.positive = hitDept || hitGroup;
+        });
+      } catch (e) { /* 阳性标记失败不影响主流程 */ }
+
+      state.type = '健康体检';
+      $('rdate').value = addDays(state.examDate, 7);
+      fillDeptSelect();
+      renderPool();
+      renderApplied();
+      await loadCurrent();
+    } catch (e) {
+      toast('人员数据读取失败：' + (e && e.message ? e.message : e), 'err');
+    }
+  }
+
+  /* ---------- 已生成的复检单回显 ---------- */
+  async function loadCurrent() {
+    var cur = null;
+    try {
+      cur = await api('/admin/v2/reexam/flow/apply/current?visitNo=' + encodeURIComponent(NO));
+    } catch (e) { return; }
+    if (!cur || !cur.found) return;
+    state.saved = true;
+    state.savedId = cur.id;
+    state.savedNo = cur.apply_no || '';
+    state.windowText = (cur.window_start || '—') + ' ~ ' + (cur.window_end || '—');
+    state.applied = [];
+    state.combos.forEach(function (c) { c.added = false; });
+    (cur.items || []).forEach(function (it) {
+      var c = null;
+      for (var i = 0; i < state.combos.length; i++) {
+        if (state.combos[i].code === it.item_code) { c = state.combos[i]; break; }
+      }
+      if (!c) {
+        c = {
+          code: it.item_code, name: it.item_name || it.item_code, dept: it.dept_name || '—',
+          price: Number(it.price || 0), deptSortNo: 9999, sortNo: 9999, positive: false, added: false
+        };
+        state.combos.push(c);
+      }
+      c.added = true;
+      state.applied.push(c);
+    });
+    if (cur.recheck_reason) $('reason').value = cur.recheck_reason;
+    if (cur.appoint_date) $('rdate').value = cur.appoint_date;
+    renderPool();
+    renderApplied();
+    toast('已载入在办复检单 ' + state.savedNo);
+  }
+
+  function fillDeptSelect() {
+    var seen = {}, list = [];
+    state.combos.forEach(function (c) {
+      if (!seen[c.dept]) { seen[c.dept] = 1; list.push({ dept: c.dept, sort: c.deptSortNo }); }
+    });
+    list.sort(function (a, b) { return (a.sort - b.sort) || String(a.dept).localeCompare(String(b.dept), 'zh-Hans-CN'); });
+    $('fdept').innerHTML = '<option value="">全部科室</option>' + list.map(function (x) {
+      return '<option value="' + x.dept + '">' + x.dept + '</option>';
+    }).join('');
+  }
+
+  /* ---------- 右表 ---------- */
+  function renderPool() {
+    var kw = ($('kw').value || '').trim().toLowerCase();
+    var dept = $('fdept').value;
+    var rows = state.combos.filter(function (c) {
+      if (dept && c.dept !== dept) return false;
+      if (kw && c.name.toLowerCase().indexOf(kw) < 0 && c.dept.toLowerCase().indexOf(kw) < 0) return false;
+      return true;
+    });
+    $('poolCnt').textContent = rows.length + ' 项';
+    $('emptyPool').style.display = rows.length ? 'none' : '';
+    $('pool').style.display = rows.length ? '' : 'none';
+    var html = rows.map(function (c) {
+      var gi = state.combos.indexOf(c);
+      return '<tr class="' + (c.added ? 'row-dim' : '') + '">'
+        + '<td class="c-chk"><input type="checkbox" data-i="' + gi + '" ' + (c.added ? 'checked disabled' : '') + ' /></td>'
+        + '<td><span class="name">' + c.name + '</span></td>'
+        + '<td class="c-dept">' + c.dept + '</td>'
+        + '<td class="c-price">' + Number(c.price).toFixed(2) + '</td>'
+        + '<td class="c-pos">' + (c.positive ? '<span class="pos-yes">是</span>' : '<span class="pos-no">否</span>') + '</td>'
+        + '</tr>';
+    }).join('');
+    $('pool').querySelector('tbody').innerHTML = html;
+  }
+
+  /* ---------- 左表 ---------- */
+  function renderApplied() {
+    var list = state.applied;
+    var total = list.reduce(function (a, c) { return a + c.price; }, 0);
+    $('cnt').textContent = list.length + ' 项';
+    $('sum').textContent = money(total);
+    $('n2').textContent = list.length;
+    $('sum2').textContent = money(total);
+    var rd = $('rdate').value;
+    $('meta').textContent = '复检日期 ' + (rd || '—')
+      + (state.saved
+        ? ' · 已生成 ' + (state.savedNo || '') + (state.windowText ? ' · 复检窗口 ' + state.windowText : '')
+        : ' · 待生成');
+    $('emptyApplied').style.display = list.length ? 'none' : '';
+    $('applied').style.display = list.length ? '' : 'none';
+    $('applied').querySelector('tbody').innerHTML = list.map(function (c, i) {
+      return '<tr class="' + (state.saved ? 'done' : '') + '">'
+        + '<td class="c-no">' + (i + 1) + '</td>'
+        + '<td><span class="name">' + c.name + '</span></td>'
+        + '<td class="c-dept">' + c.dept + '</td>'
+        + '<td class="c-price">' + Number(c.price).toFixed(2) + '</td>'
+        + '<td class="c-st"><span class="st ' + (state.saved ? 'ok' : '') + '">' + (state.saved ? '已生成' : '待生成') + '</span></td>'
+        + '<td class="c-op"><span class="lnk" data-rm="' + c.code + '">移除</span></td>'
+        + '</tr>';
+    }).join('');
+  }
+
+  /* ---------- 交互 ---------- */
+  // 局部刷新右表某一行（不整表重绘，避免勾选后行节点被替换、连续勾选丢失）
+  function syncPoolRow(c) {
+    var idx = state.combos.indexOf(c);
+    var box = $('pool').querySelector('input[data-i="' + idx + '"]');
+    if (!box) return;
+    box.checked = !!c.added;
+    box.disabled = !!c.added;
+    var tr = box.closest('tr');
+    if (tr) tr.classList.toggle('row-dim', !!c.added);
+  }
+  function addCombo(c) {
+    if (!c || c.added) return;
+    if (state.saved) { syncPoolRow(c); toast('复检单已生成，如需调整请先取消（作废）该单', 'err'); return; }
+    c.added = true;
+    state.applied.push(c);
+    state.saved = false;
+    syncPoolRow(c);
+    renderApplied();
+  }
+  function removeCombo(code) {
+    if (state.saved) { toast('复检单已生成，如需调整请先取消（作废）该单', 'err'); return; }
+    var idx = state.applied.findIndex(function (c) { return c.code === code; });
+    if (idx < 0) return;
+    var c = state.applied[idx];
+    c.added = false;
+    state.applied.splice(idx, 1);
+    state.saved = false;
+    syncPoolRow(c);
+    renderApplied();
+  }
+
+  $('pool').addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && t.type === 'checkbox') {
+      var c = state.combos[Number(t.dataset.i)];
+      if (t.checked) addCombo(c); else removeCombo(c.code);
+    }
+  });
+  $('applied').addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.dataset && t.dataset.rm) removeCombo(t.dataset.rm);
+  });
+  $('kw').addEventListener('input', renderPool);
+  $('fdept').addEventListener('change', renderPool);
+  $('ftype').addEventListener('change', function () { state.type = this.value || '健康体检'; });
+
+  $('seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    [].forEach.call(this.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    state.days = Number(b.dataset.d);
+    $('rdate').value = addDays(state.examDate, state.days);
+    renderApplied();
+  });
+  $('recalc').addEventListener('click', function () {
+    $('rdate').value = addDays(state.examDate, state.days);
+    renderApplied();
+    toast('复检日期已按窗口 ' + state.days + ' 天重算');
+  });
+  $('rdate').addEventListener('change', renderApplied);
+
+  /* ---------- 生成复检申请：写 pe_reexam_apply + pe_reexam_apply_item ---------- */
+  /** 单个组合项目的复检指征：优先取本次异常结果，无异常结果则由医生人工描述 */
+  function indicationFor(c) {
+    var rows = state.posRows || [];
+    var hit = null;
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (String(r.level || '') !== '异常') continue;
+      var g = String(r.groupName || '');
+      var hitGroup = g && (g.indexOf(c.name) >= 0 || c.name.indexOf(g) >= 0);
+      var hitDept = String(r.deptName || '') === String(c.dept || '');
+      if (hitGroup) { hit = r; break; }
+      if (hitDept && !hit) hit = r;
+    }
+    if (hit) {
+      var t = [hit.itemName || '', hit.rawText || '', hit.unit || ''].filter(Boolean).join(' ');
+      if (hit.refRange && hit.refRange !== '-') t += '（参考区间 ' + hit.refRange + '）';
+      t += ' ' + (hit.abnormal || '异常');
+      return t;
+    }
+    return '医生人工选择复检：' + c.name + '（' + c.dept + '）';
+  }
+
+  $('save').addEventListener('click', async function () {
+    if (!state.applied.length) { toast('请先选择复检项目', 'err'); return; }
+    if (!$('reason').value.trim()) { toast('请填写复检理由', 'err'); $('reason').focus(); return; }
+    if (!$('rdate').value) { toast('请选择复检日期', 'err'); return; }
+    if (state.saved) { toast('本次复检单已生成：' + (state.savedNo || '')); return; }
+
+    var payload = {
+      visitNo: NO,
+      recheckType: '2',
+      recheckMode: 'L2',
+      applySource: '1',
+      applyDoctor: doctorName(),
+      applyDoctorTitle: USER.title || USER.postName || '',
+      institutionId: USER.institutionId || null,
+      reason: $('reason').value.trim(),
+      planDate: $('rdate').value,
+      items: state.applied.map(function (c) {
+        return {
+          itemCode: c.code,
+          itemName: c.name,
+          deptName: c.dept,
+          price: Number(c.price || 0),
+          chargeFlag: 0,
+          indicationText: indicationFor(c)
+        };
+      })
+    };
+    var btn = $('save');
+    btn.disabled = true;
+    btn.textContent = '生成中…';
+    try {
+      var d = await postJson('/admin/v2/reexam/flow/apply', payload);
+      state.saved = true;
+      state.savedId = d.id;
+      state.savedNo = d.apply_no || '';
+      state.windowText = (d.windowStart || d.window_start || '—') + ' ~ ' + (d.windowEnd || d.window_end || '—');
+      renderApplied();
+      toast('已生成复检申请 ' + state.savedNo);
+      notifyParent({ type: 'hms-reexam-saved', visitNo: NO, applyNo: state.savedNo, applyId: d.id });
+    } catch (e) {
+      toast(e && e.message ? e.message : '生成复检申请失败', 'err');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '生成复检申请';
+    }
+  });
+
+  /* ---------- 取消：已有单则作废（写 pe_reexam_apply.flow_status=99），否则清空本次选择 ---------- */
+  $('cancel').addEventListener('click', async function () {
+    if (state.savedId) {
+      var ok = await confirmBox({
+        title: '作废复检申请',
+        text: '该体检号已生成复检单 ' + (state.savedNo || '') + '，作废后状态变为「已作废」，需要重新开单。是否继续？',
+        okText: '作废',
+        danger: true
+      });
+      if (!ok) return;
+      try {
+        await postJson('/admin/v2/reexam/flow/' + state.savedId + '/cancel', { reason: '操作人取消复检申请' });
+        toast('复检单 ' + (state.savedNo || '') + ' 已作废');
+        notifyParent({ type: 'hms-reexam-cancel', visitNo: NO, applyNo: state.savedNo, applyId: state.savedId });
+      } catch (e) {
+        toast(e && e.message ? e.message : '作废复检单失败', 'err');
+        return;
+      }
+    } else if (!state.applied.length) {
+      toast('已取消');
+      return;
+    } else {
+      toast('已取消本次复检选择');
+    }
+    state.applied.forEach(function (c) { c.added = false; });
+    state.applied = [];
+    state.saved = false;
+    state.savedId = null;
+    state.savedNo = '';
+    state.windowText = '';
+    $('reason').value = '';
+    renderApplied();
+    renderPool();
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

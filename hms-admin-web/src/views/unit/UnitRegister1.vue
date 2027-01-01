@@ -31,10 +31,8 @@
           </div>
           <select v-model="typeFilter" class="sel">
             <option value="全部">单位类型：全部</option>
-            <option>企业</option>
-            <option>事业单位</option>
-            <option>机关</option>
-            <option>社会团体</option>
+            <option>单位</option>
+            <option>团体</option>
           </select>
           <select v-model="settleFilter" class="sel">
             <option value="全部">结算状态：全部</option>
@@ -301,6 +299,9 @@
 
         <div class="dgroup">新 建</div>
         <button class="dbtn pri" title="新增单位" @click="openUnit"><span class="ico">＋</span><span>新增单位</span></button>
+        <button class="dbtn" :disabled="!current" :title="current ? '修改单位' : '修改单位（请先选择单位）'" @click="openUnitEdit">
+          <span class="ico">✎</span><span>修改单位</span>
+        </button>
         <button class="dbtn" :disabled="!current" :title="current ? '新增合同' : '新增合同（请先选择单位）'" @click="openContract()">
           <span class="ico">▤</span><span>新增合同</span>
         </button>
@@ -332,7 +333,7 @@
 
     <!-- 抽屉 -->
     <div class="mask" :class="{ on: !!drawer }" @click="closeDrawer"></div>
-    <aside class="drawer" :class="{ on: !!drawer, wide: drawer === 'pkg', imp: drawer === 'import' }">
+    <aside class="drawer" :class="{ on: !!drawer, wide: drawer === 'pkg', imp: drawer === 'import', 'imp-occ': drawer === 'import' && impIsOcc, unit: drawer === 'unit', ct: drawer === 'contract' }">
       <div class="dh">
         <div class="dh-tx">
           <h3>{{ dTitle }}<em v-if="dTitleExtra" class="dh-extra">{{ dTitleExtra }}</em></h3>
@@ -341,55 +342,165 @@
         <button class="x" @click="closeDrawer">✕</button>
       </div>
 
-      <div class="db" :class="{ 'db-fill': drawer === 'pkg' && pkgPicking }">
-        <!-- 新增 / 编辑单位 -->
+      <div class="db" :class="{ 'db-fill': drawer === 'pkg' && pkgPicking }" @input="onFieldEdit" @change="onFieldEdit">
+        <!-- 新增 / 编辑单位：按老系统「单位档案」窗体排（两列，左列主体/地址、右列类型/联系/扩展） -->
         <template v-if="drawer === 'unit'">
-          <div class="form">
-            <div class="f full"><label>单位名称<i>*</i></label><input v-model="unitForm.name" placeholder="请输入单位名称" /><span class="tip">与营业执照一致</span></div>
-            <div class="f"><label>单位编码</label><input v-model="unitForm.code" placeholder="保存后自动生成（DW + 6 位）" readonly /></div>
-            <div class="f"><label>单位类型<i>*</i></label>
-              <select v-model="unitForm.type"><option>企业</option><option>事业单位</option><option>机关</option><option>社会团体</option></select>
+          <div class="form u2">
+            <div class="f" data-k="u.name"><label>单位名称<i>*</i></label><input v-model="unitForm.name" placeholder="请输入单位名称" /></div>
+            <div class="f"><label>法人姓名</label><input v-model="unitForm.legal" placeholder="法人姓名" /></div>
+
+            <div class="f" data-k="u.legalIdCard"><label>法人证件号</label><input v-model="unitForm.legalIdCard" maxlength="18" placeholder="身份证号 18 位" /></div>
+            <div class="f" data-k="u.type"><label>单位类型<i>*</i></label>
+              <select v-model="unitForm.type"><option>单位</option><option>团体</option></select>
             </div>
-            <div class="f"><label>统一社会信用代码<i>*</i></label><input v-model="unitForm.credit" placeholder="18 位" /></div>
-            <div class="f"><label>所属地区</label><input v-model="unitForm.area" placeholder="如：滨江区" /></div>
-            <div class="f"><label>所属行业</label><input v-model="unitForm.industry" placeholder="如：装备制造" /></div>
-            <div class="f"><label>单位规模</label>
-              <select v-model="unitForm.scale">
-                <option>大型 · 1000 人以上</option><option>中型 · 500-999 人</option><option>中型 · 300-499 人</option>
-                <option>小型 · 100-299 人</option><option>微型 · 100 人以下</option>
+
+            <div class="f wide" data-k="u.credit">
+              <label>社会信用代码<i>*</i></label>
+              <div class="inl">
+                <input v-model="unitForm.credit" maxlength="18" placeholder="18 位统一社会信用代码" />
+                <button type="button" class="minibtn blue" title="按信用代码查本系统是否已建档" @click="creditCheck">⌕</button>
+                <button type="button" class="minibtn green" title="校验并规范化（GB 32100 校验位）" @click="creditNormalize">＋</button>
+              </div>
+            </div>
+
+            <div class="f"><label>组织结构编码</label><input v-model="unitForm.orgCode" placeholder="集团 / 组织结构编码" /></div>
+            <div class="f" data-k="u.area"><label>所在区名称</label>
+              <div class="inl">
+                <input v-model="unitForm.area" placeholder="如：芙蓉区" />
+                <button type="button" class="minibtn plain" title="从区域字典 / 已有单位带入" @click="pickArea">＋</button>
+              </div>
+            </div>
+
+            <div class="f" data-k="u.areaCode"><label>所在区编码</label><input v-model="unitForm.areaCode" maxlength="6" placeholder="6 位行政区划编码" /></div>
+            <div class="f"><label>联系人</label><input v-model="unitForm.contact" placeholder="联系人姓名" /></div>
+
+            <div class="f" data-k="u.phone"><label>联系电话</label><input v-model="unitForm.phone" maxlength="13" placeholder="手机或固话" /></div>
+            <div class="f"><label>介绍人</label><input v-model="unitForm.introducer" placeholder="介绍人姓名" /></div>
+
+            <div class="f" data-k="u.introPhone"><label>介绍人电话</label><input v-model="unitForm.introducerPhone" maxlength="13" /></div>
+            <div class="f" data-k="u.industry"><label>行业类别</label>
+              <div class="inl">
+                <input v-model="unitForm.industry" placeholder="点右侧 ＋ 从行业类别字典选（GB/T4754 门类/小类）" />
+                <button type="button" class="minibtn plain" title="从行业类别字典（sys_unit_dict）选择" @click="pickIndustry('unit')">＋</button>
+              </div>
+            </div>
+
+            <div class="f"><label>经济类型</label>
+              <select v-model="unitForm.economicType">
+                <option value="">请选择</option>
+                <option v-for="t in economicOptions" :key="t">{{ t }}</option>
+                <option v-if="unitForm.economicType && !economicOptions.includes(unitForm.economicType)" :value="unitForm.economicType">{{ unitForm.economicType }}</option>
               </select>
             </div>
-            <div class="f"><label>法定代表人</label><input v-model="unitForm.legal" /></div>
-            <div class="f"><label>联系人<i>*</i></label><input v-model="unitForm.contact" /></div>
-            <div class="f"><label>联系人手机号<i>*</i></label><input v-model="unitForm.phone" maxlength="11" /></div>
-            <div class="f"><label>客户经理</label><select v-model="unitForm.manager"><option>戴***康</option><option>王***莉</option><option>李***峰</option></select></div>
-            <div class="f"><label>客户等级</label><select v-model="unitForm.level"><option>战略客户</option><option>重点客户</option><option>成长客户</option><option>常规客户</option></select></div>
-            <div class="f full"><label>单位地址</label><input v-model="unitForm.addr" placeholder="省市区 + 门牌" /></div>
-            <div class="f full"><label>备注</label><input v-model="unitForm.remark" placeholder="如体检批次要求" /></div>
+            <div class="f"><label>企业规模</label>
+              <select v-model="unitForm.scale">
+                <option value="">请选择</option>
+                <option v-for="t in scaleOptions" :key="t">{{ t }}</option>
+                <option v-if="unitForm.scale && !scaleOptions.includes(unitForm.scale)" :value="unitForm.scale">{{ unitForm.scale }}</option>
+              </select>
+            </div>
+
+            <div class="f" data-k="u.email"><label>电子邮箱</label><input v-model="unitForm.email" maxlength="60" /></div>
+            <div class="f" data-k="u.postCode"><label>邮政编码</label><input v-model="unitForm.postCode" maxlength="6" /></div>
+
+            <div class="f"><label>传真</label><input v-model="unitForm.fax" maxlength="30" /></div>
+            <div class="f"><label>是否隐藏</label>
+              <select v-model="unitForm.hideFlagName"><option>非隐藏</option><option>隐藏</option></select>
+            </div>
+
+            <div class="f"><label>备注</label><input v-model="unitForm.remark" placeholder="如体检批次要求、特殊约定" /></div>
+            <div class="f"><label>报告识别号</label><input v-model="unitForm.reportNo" maxlength="50" placeholder="团体报告抬头识别号" /></div>
+
+            <div class="f"><label>单位地址</label><textarea v-model="unitForm.addr" rows="2" placeholder="省市区 + 门牌" /></div>
           </div>
         </template>
 
-        <!-- 新增 / 编辑合同 -->
+        <!-- 新增 / 编辑合同：按「单位合同信息」四段式排（主体与体检类型 / 期限与金额 / 人数统计 / 银行信息与备注） -->
         <template v-else-if="drawer === 'contract'">
-          <div class="note"><b>说明</b><span>合同编号留空由系统按 HT + 年份后两位 + 4 位流水自动生成（如 HT260001）；约定人数取该合同名下的名单人数（导入名单时选中哪份合同，人就挂在哪份合同）；合同金额按套餐协议价 × 该套餐人数自动算，可手改。</span></div>
-          <div class="form mt12">
-            <div class="f full"><label>合同名称<i>*</i></label><input v-model="contractForm.name" placeholder="单位名称 + 年份 + 体检" /></div>
-            <div class="f"><label>合同编号</label><input v-model="contractForm.no" placeholder="留空自动生成 HT + 年 + 4 位" /></div>
-            <div class="f"><label>体检类型<i>*</i></label>
-              <select v-model="contractForm.type"><option>职业健康体检</option><option>健康体检</option><option>上岗前体检</option><option>离岗体检</option><option>入职体检</option></select>
+          <!-- 顶部摘要：金额与人数口径 -->
+          <div class="ct-kpi">
+            <div><span>合同总金额</span><b class="brand">{{ money(numOf(contractForm.amount)) }}</b></div>
+            <div><span>预付额</span><b>{{ money(numOf(contractForm.prepayAmount)) }}</b></div>
+            <div><span>意向总价</span><b>{{ money(numOf(contractForm.intentAmount)) }}</b></div>
+            <div><span>职工 / 接害</span><b>{{ numOf(contractForm.staffTotal) }} / {{ numOf(contractForm.hazardTotal) }}</b></div>
+          </div>
+          <div class="ct-meta">
+            <span class="mi">合同编号 <b>{{ contractForm.no || '保存后自动生成' }}</b></span>
+            <span class="mi">合同状态
+              <select v-model="contractForm.status"><option>执行中</option><option>待结算</option><option>已结束</option></select>
+            </span>
+            <span class="mi">约定人数 <b>{{ contractPeopleAuto }}</b><i>取该合同名下名单人数</i></span>
+          </div>
+
+          <div class="form u3 ct">
+            <div class="sec-b">单位合同信息</div>
+
+            <div class="sec-h"><i></i>主体与体检类型</div>
+            <div class="f full" data-k="c.name"><label>单位合同名称<i>*</i></label><input v-model="contractForm.name" placeholder="单位名称 + 年份 + 体检" /></div>
+            <div class="f"><label>体检类别</label>
+              <select v-model="contractForm.type"><option v-for="t in CT_EXAM_TYPES" :key="t">{{ t }}</option></select>
             </div>
-            <div class="f"><label>合同金额</label><input v-model="contractForm.amount" placeholder="按套餐自动计算" @input="onAmountInput" />
-              <span class="tip">自动：套餐协议价 × 该套餐人数（未分套餐不计），可手改<a v-if="amountManual" class="lnk" @click.prevent="resetAmount">恢复自动</a></span>
+            <div class="f" data-k="c.isEmployer"><label>是否用工单位<i>*</i></label><select v-model="contractForm.isEmployer"><option>是</option><option>否</option></select></div>
+            <div class="f" data-k="c.payAfter"><label>是否付费后体检<i>*</i></label><select v-model="contractForm.payAfter"><option>是</option><option>否</option></select></div>
+            <div class="f" data-k="c.activeMonitor"><label>是否主动监测<i>*</i></label><select v-model="contractForm.activeMonitor"><option>是</option><option>否</option></select></div>
+            <div class="f" data-k="c.quotaSettle"><label>是否定额结算<i>*</i></label><select v-model="contractForm.quotaSettle"><option>是</option><option>否</option></select></div>
+            <div class="f"><label>是否放射体检</label><select v-model="contractForm.radioExam"><option>是</option><option>否</option></select></div>
+
+            <div class="sec-h"><i></i>期限与金额<span class="sh-sub">日期按合同起止，金额随录入实时合计</span></div>
+            <div class="f" data-k="c.from"><label>开始日期<i>*</i></label><input v-model="contractForm.from" type="date" /></div>
+            <div class="f" data-k="c.to"><label>结束日期<i>*</i></label><input v-model="contractForm.to" type="date" /></div>
+            <div class="f"><label>合同总金额（元）</label><input v-model="contractForm.amount" inputmode="decimal" placeholder="按套餐自动计算" @input="onAmountInput" />
+              <span class="tip">自动：套餐协议价 × 套餐人数<a v-if="amountManual" class="lnk" @click.prevent="resetAmount">恢复自动</a></span>
             </div>
-            <div class="f"><label>约定人数</label><input :value="contractPeopleAuto" readonly />
-              <span class="tip">该合同名下的名单人数（导入名单时选中这份合同即自动更新）</span>
+            <div class="f"><label>意向总价（元）</label><input v-model="contractForm.intentAmount" inputmode="decimal" placeholder="0" /></div>
+            <div class="f"><label>预付额（元）</label><input v-model="contractForm.prepayAmount" inputmode="decimal" placeholder="0" /></div>
+            <div class="f" data-k="c.overRate"><label>超额比例（%）</label><input v-model="contractForm.overRate" inputmode="decimal" placeholder="0" /></div>
+
+            <div class="sec-h"><i></i>人数统计<span class="sh-sub">女职工不超过职工总人数，接害人数按合同报备口径</span></div>
+            <div class="f" data-k="c.staffTotal"><label>职工总人数</label><input v-model="contractForm.staffTotal" inputmode="numeric" /></div>
+            <div class="f" data-k="c.staffFemale"><label>职工女总人数</label><input v-model="contractForm.staffFemale" inputmode="numeric" /></div>
+            <div class="f"><label>生产总人数</label><input v-model="contractForm.produceTotal" inputmode="numeric" /></div>
+            <div class="f"><label>生产职工女总人数</label><input v-model="contractForm.produceFemale" inputmode="numeric" /></div>
+            <div class="f" data-k="c.hazardTotal"><label>接害总人数</label><input v-model="contractForm.hazardTotal" inputmode="numeric" /></div>
+            <div class="f" data-k="c.hazardFemale"><label>接害女职工人数</label><input v-model="contractForm.hazardFemale" inputmode="numeric" /></div>
+            <div class="f"><label>外委人员数</label><input v-model="contractForm.outsourceCount" inputmode="numeric" /></div>
+
+            <div class="sec-h"><i></i>银行信息与备注</div>
+            <div class="f"><label>开户银行卡号</label><input v-model="contractForm.bankCard" placeholder="对公收款账号" /></div>
+            <div class="f"><label>开户银行名称</label><input v-model="contractForm.bankName" placeholder="如：中国工商银行长沙芙蓉支行" /></div>
+            <div class="f"><label>特殊要求</label><input v-model="contractForm.specialReq" placeholder="如：报告需加盖职业健康检查专用章" /></div>
+            <div class="f full"><label>备注</label><input v-model="contractForm.remark" placeholder="如：含女职工专项等" /></div>
+
+            <div class="sec-b">单位信息</div>
+            <div class="sec-h"><i></i>主体信息</div>
+            <div class="f full" data-k="u.name"><label>单位名称<i>*</i></label><input v-model="ctUnit.name" placeholder="用工主体全称" /></div>
+            <div class="f"><label>单位类型</label><select v-model="ctUnit.type"><option>团体</option><option>单位</option><option>机关事业</option><option v-if="ctUnit.type && !['团体','单位','机关事业'].includes(ctUnit.type)" :value="ctUnit.type">{{ ctUnit.type }}</option></select></div>
+            <div class="f"><label>法人姓名</label><input v-model="ctUnit.legal" /></div>
+            <div class="f" data-k="u.credit"><label>社会信用代码</label><input v-model="ctUnit.credit" maxlength="18" /></div>
+            <div class="f"><label>组织机构编码</label><input v-model="ctUnit.orgCode" /></div>
+            <div class="f" data-k="u.industry"><label>行业类别<i v-if="ctIsOcc">*</i></label>
+              <div class="inl">
+                <input v-model="ctUnit.industry" placeholder="点右侧 ＋ 从行业类别字典选" />
+                <button type="button" class="minibtn plain" title="从行业类别字典（sys_unit_dict）选择" @click="pickIndustry('contract')">＋</button>
+              </div>
             </div>
-            <div class="f"><label>合同状态</label><select v-model="contractForm.status"><option>执行中</option><option>待结算</option><option>已结束</option></select></div>
-            <div class="f"><label>起始时间<i>*</i></label><input v-model="contractForm.from" type="date" /></div>
-            <div class="f"><label>结束时间<i>*</i></label><input v-model="contractForm.to" type="date" /></div>
-            <div class="f"><label>合同联系人</label><input v-model="contractForm.contact" /></div>
-            <div class="f"><label>联系人手机号</label><input v-model="contractForm.phone" maxlength="11" /></div>
-            <div class="f full"><label>备注</label><input v-model="contractForm.remark" placeholder="含女职工专项等" /></div>
+            <div class="f" data-k="u.economicType"><label>经济类型<i v-if="ctIsOcc">*</i></label><select v-model="ctUnit.economicType"><option value="" disabled>请选择</option><option v-for="t in economicPickOptions" :key="t">{{ t }}</option><option v-if="ctUnit.economicType && !economicPickOptions.includes(ctUnit.economicType)" :value="ctUnit.economicType">{{ ctUnit.economicType }}</option></select></div>
+            <div class="f" data-k="u.scale"><label>企业规模<i v-if="ctIsOcc">*</i></label><select v-model="ctUnit.scale"><option value="" disabled>请选择</option><option v-for="t in scalePickOptions" :key="t">{{ t }}</option><option v-if="ctUnit.scale && !scalePickOptions.includes(ctUnit.scale)" :value="ctUnit.scale">{{ ctUnit.scale }}</option></select></div>
+
+            <div class="sec-h"><i></i>联系人与联系方式</div>
+            <div class="f" data-k="u.contact"><label>联系人<i v-if="ctIsOcc">*</i></label><input v-model="ctUnit.contact" /></div>
+            <div class="f" data-k="u.phone"><label>联系电话<i v-if="ctIsOcc">*</i></label><input v-model="ctUnit.phone" maxlength="13" /></div>
+            <div class="f"><label>介绍人</label><input v-model="ctUnit.introducer" /></div>
+            <div class="f" data-k="u.introPhone"><label>介绍人电话</label><input v-model="ctUnit.introducerPhone" maxlength="13" /></div>
+            <div class="f" data-k="u.email"><label>电子邮箱</label><input v-model="ctUnit.email" /></div>
+            <div class="f"><label>传真</label><input v-model="ctUnit.fax" /></div>
+
+            <div class="sec-h"><i></i>所在区与地址</div>
+            <div class="f" data-k="u.area"><label>所在区名称<i v-if="ctIsOcc">*</i></label><input v-model="ctUnit.area" placeholder="如：芙蓉区" /></div>
+            <div class="f" data-k="u.areaCode"><label>所在区编码<i v-if="ctIsOcc">*</i></label><input v-model="ctUnit.areaCode" maxlength="6" placeholder="如：430102" /></div>
+            <div class="f" data-k="u.postCode"><label>邮政编码<i v-if="ctIsOcc">*</i></label><input v-model="ctUnit.postCode" maxlength="6" /></div>
+            <div class="f full" data-k="u.addr"><label>单位地址<i v-if="ctIsOcc">*</i></label><input v-model="ctUnit.addr" placeholder="省市区 + 门牌" /></div>
+            <div class="f full"><label>单位备注</label><input v-model="ctUnit.remark" placeholder="如体检批次要求、特殊约定" /></div>
           </div>
         </template>
 
@@ -411,20 +522,34 @@
             <div class="ir-head">
               <b>该合同已导入人员</b>
               <span class="muted">{{ impRosterTotal }} 人<template v-if="impRosterTotal > impRoster.length">，显示前 {{ impRoster.length }} 人</template></span>
+              <span v-if="impIsOcc" class="muted">· 组合项目按「体检阶段 + 危害因素」自动匹配</span>
               <span class="sp"></span>
               <button class="lnk" @click="loadImpRoster">刷新</button>
             </div>
             <div v-if="impRosterLoading" class="ir-empty">名单加载中…</div>
             <div v-else-if="impRoster.length" class="ir-scroll">
-              <table class="mini-tb imp-rt">
-                <thead><tr><th>姓名</th><th>身份证号</th><th>部门</th><th>手机号</th><th>套餐</th><th>状态</th></tr></thead>
+              <table class="mini-tb imp-rt" :class="{ occ: impIsOcc }">
+                <thead>
+                  <tr>
+                    <th>姓名</th><th>身份证号</th><th>部门</th><th>手机号</th>
+                    <template v-if="impIsOcc"><th>工种</th><th>职业病危害因素</th><th>接害工龄(年)</th><th>体检阶段</th><th>自动匹配组合项目</th></template>
+                    <th>套餐</th><th>状态</th>
+                  </tr>
+                </thead>
                 <tbody>
                   <tr v-for="p in impRoster" :key="p.rosterId || p.idCard || p.personName">
                     <td class="strong">{{ p.personName }}</td>
                     <td class="idno">{{ p.idCard || '—' }}</td>
                     <td>{{ p.department || '未分组' }}</td>
                     <td class="muted">{{ p.phone || '—' }}</td>
-                    <td>{{ p.comboName || '未分配' }}</td>
+                    <template v-if="impIsOcc">
+                      <td>{{ p.workType || '—' }}</td>
+                      <td>{{ p.hazardFactors || '—' }}</td>
+                      <td>{{ p.exposureYears == null || p.exposureYears === '' ? '—' : p.exposureYears }}</td>
+                      <td>{{ p.examStage || '—' }}</td>
+                      <td class="occ-auto" :title="p.occComboNames || '导入时没匹配到组合项目，请检查危害因素名称'">{{ p.occComboNames || '—' }}</td>
+                    </template>
+                    <td :title="p.comboName || ''">{{ p.comboName || '未分配' }}</td>
                     <td><span class="chip">{{ p.rosterStatusName || '待登记' }}</span></td>
                   </tr>
                 </tbody>
@@ -432,24 +557,83 @@
             </div>
             <div v-else class="ir-empty">这份合同下还没有导入人员，选文件导入后这里会立刻出现。</div>
           </div>
-          <div class="drop" @dragover.prevent @drop.prevent="onDropFile">
-            <b>拖入文件或点击选择</b>
-            .xlsx / .xls / .csv，最大 10 MB
+          <!-- 未自动分配套餐：把没匹配上组合项目 / 套餐为空的人单独摊开，并写明原因 -->
+          <div v-if="importContract(current)" class="imp-un" :class="{ 'is-ok': !impUnLoading && !impUnTotal }">
+            <div class="iu-head">
+              <b>未自动分配套餐</b>
+              <span v-if="impUnLoading" class="chip">查询中…</span>
+              <template v-else-if="impUnTotal">
+                <span class="chip amber">{{ impUnTotal }} 人</span>
+                <span class="muted">下面是套餐为空的人员和没自动分配上的原因</span>
+              </template>
+              <span v-else class="chip green">本合同人员都已分配套餐</span>
+              <span class="sp"></span>
+              <button v-if="impUnTotal" class="lnk" @click="openAssign">去分配套餐</button>
+            </div>
+            <div v-if="!impUnLoading && impUnTotal" class="iu-scroll">
+              <table class="mini-tb imp-ut" :class="{ occ: impIsOcc }">
+                <thead>
+                  <tr>
+                    <th>姓名</th><th>身份证号</th><th>部门</th>
+                    <template v-if="impIsOcc"><th>工种</th><th>职业病危害因素</th><th>接害工龄(年)</th><th>体检阶段</th></template>
+                    <th class="iu-rsn-col">未自动分配套餐原因</th><th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="p in impUn" :key="p.rosterId">
+                    <td class="strong">{{ p.personName }}</td>
+                    <td class="idno">{{ p.idCard || '—' }}</td>
+                    <td :title="p.department || ''">{{ p.department || '未分组' }}</td>
+                    <template v-if="impIsOcc">
+                      <td>{{ p.workType || '—' }}</td>
+                      <td :title="p.hazardFactors || ''">{{ p.hazardFactors || '—' }}</td>
+                      <td>{{ p.exposureYears == null || p.exposureYears === '' ? '—' : p.exposureYears }}</td>
+                      <td>{{ p.examStage || '—' }}</td>
+                    </template>
+                    <td class="iu-rsn">{{ p.reason }}</td>
+                    <td class="iu-op"><button class="lnk" @click="openAssignFor(p)">分配</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="drop" @dragover.prevent @drop.prevent="onDropFile" :class="{ busy: impParsing }">
+            <b>{{ impParsing ? '正在读取名单…' : '拖入文件或点击选择' }}</b>
+            <template v-if="!impParsing">.xlsx / .xls / .csv，最大 10 MB</template>
             <div class="mt9">
-              <button class="btn sm" @click="pickFile">选择文件</button>
-              <button class="btn sm" @click="downloadTpl">下载模板</button>
+              <button class="btn sm" :disabled="impParsing" @click="pickFile">选择文件</button>
+              <button class="btn sm" :disabled="impParsing" @click="downloadTpl">下载模板</button>
               <input ref="fileInput" type="file" accept=".xlsx,.xls,.csv" style="display:none" @change="onFile" />
             </div>
-            <div v-if="importFile" class="mt9 muted">{{ importFile }} · 已解析 {{ importRows.length }} 行</div>
+            <div v-if="importFile && !impParsing" class="mt9 muted">{{ importFile }} · 已解析 {{ importRows.length }} 行</div>
+          </div>
+          <!-- 读取名单进度条：读文件 → 解析表格 → 逐行按映射取值校验 → 职业病组合项目预匹配 -->
+          <div v-if="impParsing" class="imp-prog">
+            <div class="ip-h">
+              <b>{{ impStepText || '正在读取…' }}</b>
+              <span class="ip-stat">{{ impStat }}</span>
+              <span class="sp"></span>
+              <em class="ip-pct">{{ impPct }}%</em>
+            </div>
+            <el-progress :percentage="impPct" :stroke-width="8" :show-text="false" :duration="3"
+              :color="impPct >= 100 ? '#0e9f6e' : '#0f766e'" />
+            <div class="ip-tip">大文件逐行校验会慢一点，请稍等，不要关闭抽屉</div>
           </div>
           <div v-if="importRows.length" class="imp-sum">
             <span>共 <b>{{ importRows.length }}</b> 行</span>
             <span class="ok">可导入 <b>{{ importValidCount }}</b> 行</span>
             <span v-if="importBadCount" class="bad">有问题 <b>{{ importBadCount }}</b> 行（已标红），可直接在下面表里改，改对即转有效</span>
           </div>
-          <div v-if="importRows.length" class="imp-wrap">
-            <table class="mini-tb imp-edit">
-              <thead><tr><th>姓名</th><th>身份证号</th><th>部门</th><th>手机号</th><th>套餐</th><th>校验</th><th></th></tr></thead>
+          <!-- 预览表行内输入框不注入全站「×」清空按钮（几千个格子会造成卡顿，也会盖住数字） -->
+          <div v-if="importRows.length" class="imp-wrap hms-no-clr">
+            <table class="mini-tb imp-edit" :class="{ occ: impIsOcc }">
+              <thead>
+                <tr>
+                  <th>姓名</th><th>身份证号</th><th>部门</th><th>手机号</th>
+                  <template v-if="impIsOcc"><th>工种</th><th>职业病危害因素</th><th>接害工龄(年)</th><th>体检阶段</th><th>自动匹配组合项目</th></template>
+                  <th>套餐</th><th>校验</th><th></th>
+                </tr>
+              </thead>
               <tbody>
                 <tr v-for="(r, i) in importRows" :key="i" :class="{ 'imp-bad': r.valid === false }">
                   <td>
@@ -462,6 +646,23 @@
                   </td>
                   <td><input v-model="r.department" class="cell-inp" placeholder="未分组" /></td>
                   <td><input v-model="r.phone" class="cell-inp" maxlength="11" placeholder="手机号" @change="revalidateRow(r)" /></td>
+                  <template v-if="impIsOcc">
+                    <td><input v-model="r.workType" class="cell-inp" placeholder="如 打磨工" @change="revalidateRow(r)" /></td>
+                    <td><input v-model="r.hazardFactors" class="cell-inp" placeholder="噪声、粉尘" @change="revalidateRow(r)" /></td>
+                    <td><input v-model="r.exposureYears" class="cell-inp num" placeholder="3.5" @change="revalidateRow(r)" /></td>
+                    <td>
+                      <select v-model="r.examStage" class="cell-sel" @change="revalidateRow(r)">
+                        <option value="">请选择</option>
+                        <option v-for="st in EXAM_STAGES" :key="st" :value="st">{{ st }}</option>
+                      </select>
+                    </td>
+                    <td class="occ-auto">
+                      <span v-if="!r.examStage || !r.hazardFactors" class="chip">—</span>
+                      <span v-else-if="r.occCount" class="chip green" :title="r.occNames">{{ r.occCount }} 项</span>
+                      <span v-else-if="r.occUnmatched && r.occUnmatched.length" class="chip red" :title="`危害因素没对上主数据：${r.occUnmatched.join('、')}`">未匹配</span>
+                      <span v-else class="chip">—</span>
+                    </td>
+                  </template>
                   <td><input v-model="r.comboName" class="cell-inp" placeholder="单位默认套餐" @change="revalidateRow(r)" /></td>
                   <td>
                     <span v-if="r.valid === false" class="chip red" :title="r.err">错误</span>
@@ -473,7 +674,7 @@
               </tbody>
             </table>
           </div>
-          <div v-if="importRows.length" class="note mt9"><b>校验</b><span>身份证号按 18 位 + 校验位 + 出生日期校验，性别取第 17 位奇偶、年龄按出生日期算到今天。姓名 / 身份证号 / 部门 / 手机号可以直接在表里点开修改，改完按 Enter 或点空白处即按新值重算（性别、年龄、校验结果同步刷新），身份证空着也允许导入。导入时按身份证号去重。</span></div>
+          <div v-if="importRows.length" class="note mt9"><b>校验</b><span>身份证号按 18 位 + 校验位 + 出生日期校验，性别取第 17 位奇偶、年龄按出生日期算到今天。姓名 / 身份证号 / 部门 / 手机号可以直接在表里点开修改，改完按 Enter 或点空白处即按新值重算（性别、年龄、校验结果同步刷新），身份证空着也允许导入。导入时按身份证号去重。<template v-if="impIsOcc">当前合同是<b>职业病体检</b>，工种 / 职业病危害因素 / 接害工龄(年) / 体检阶段缺一项都会判为错误、不导入；体检阶段只认「上岗前 / 在岗期间 / 离岗时 / 应急」。导入时按每行的<b>体检阶段 + 职业病危害因素</b>去「主数据 → 职业病危害因素配置」里自动匹配组合项目（可多值，顿号/逗号分隔取并集），匹配结果同时生成/复用一份「职业病自动·阶段·因素」单位套餐挂到这个人身上，后面的分配套餐、现场登记出体检单直接用这份套餐的明细；预览表「自动匹配组合项目」列可先看匹配到几项，鼠标停在上面看具体项目。</template></span></div>
           <!-- 字段映射：默认收起，展开可增删行、存库 -->
           <div class="sect map-sect" @click="toggleMapping">
             <span class="caret" :class="{ open: mapOpen }">›</span>
@@ -868,7 +1069,8 @@
         <span class="sum" v-html="footSum"></span>
         <button class="btn" @click="closeDrawer">取消</button>
         <button v-if="drawer === 'unit'" class="btn pri" @click="saveUnit">保存单位</button>
-        <button v-else-if="drawer === 'contract'" class="btn pri" @click="saveContract">保存合同</button>
+        <label v-if="drawer === 'contract'" class="ct-sync"><input v-model="ctSyncUnit" type="checkbox" /><span>更新单位信息</span></label>
+        <button v-if="drawer === 'contract'" class="btn pri" @click="saveContract">保存合同</button>
         <button v-if="drawer === 'import'" class="btn pri" :disabled="!importValidCount || importing" @click="doImport">{{ importing ? '导入中…' : `开始导入 (${importValidCount} 行${importBadCount ? `，跳过 ${importBadCount} 行错误` : ''})` }}</button>
         <button v-else-if="drawer === 'assign'" class="btn pri" @click="doAssign">分配并写回名单</button>
         <button v-if="drawer === 'pkg' && !pkgForm" class="btn" @click="openAssign">去分配套餐</button>
@@ -878,6 +1080,55 @@
         <button v-if="drawer === 'settle'" class="btn pri" @click="doSettle">按{{ modeName }}结算</button>
       </div>
     </aside>
+
+    <!-- 所在区选择：区域字典（sys_unit_dict.area）+ 已有单位档案里用过的区 -->
+    <div v-if="areaPick.show" class="areapk-mask" @click.self="areaPick.show = false">
+      <div class="areapk">
+        <div class="areapk-h">
+          <b>选择所在区</b>
+          <span class="muted">选中即回填「所在区名称 + 所在区编码」，也可直接手打</span>
+          <span class="spacer"></span>
+          <button class="plnk" title="关闭" @click="areaPick.show = false">×</button>
+        </div>
+        <div class="areapk-s">
+          <input v-model="areaPick.q" class="pinp" placeholder="按区名称 / 编码过滤" />
+          <span class="pkgpk-n">共 {{ areaPickList.length }} 个</span>
+        </div>
+        <div class="areapk-b">
+          <button v-for="a in areaPickList" :key="a.key" class="areapk-i" :class="{ on: a.area === unitForm.area }" @click="applyArea(a)">
+            <b>{{ a.area }}</b>
+            <span>{{ a.areaCode || '—' }}</span>
+            <em>{{ a.count ? a.count + ' 家单位' : '字典' }}</em>
+          </button>
+          <div v-if="!areaPickList.length" class="areapk-empty">没有匹配的区域，直接在「所在区名称」里手打即可</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 行业类别选择：sys_unit_dict.industryCategory（GB/T4754 全量小类，名称带「门类/小类」） -->
+    <div v-if="indPick.show" class="areapk-mask" @click.self="indPick.show = false">
+      <div class="areapk indpk">
+        <div class="areapk-h">
+          <b>选择行业类别</b>
+          <span class="muted">行业类别字典共 {{ industryOptions.length }} 项，按门类 / 小类 / 编码检索</span>
+          <span class="spacer"></span>
+          <button class="plnk" :disabled="!indPickValue()" title="清空行业类别" @click="applyIndustry('')">清空</button>
+          <button class="plnk" title="关闭" @click="indPick.show = false">×</button>
+        </div>
+        <div class="areapk-s">
+          <input v-model="indPick.q" class="pinp" placeholder="如：建筑 / 铁路 / 47" />
+          <span class="pkgpk-n">{{ indPickList.length }} / {{ industryOptions.length }}</span>
+        </div>
+        <div class="areapk-b">
+          <button v-for="d in indPickList" :key="d.name" class="areapk-i" :class="{ on: d.name === indPickValue() }" @click="applyIndustry(d.name)">
+            <b>{{ d.major }}</b>
+            <span>{{ d.minor || '—' }}</span>
+            <em>{{ d.code }}</em>
+          </button>
+          <div v-if="!indPickList.length" class="areapk-empty">没有匹配的行业，换个关键词试试</div>
+        </div>
+      </div>
+    </div>
 
     <!-- 选择套餐：体检套餐表（pe_package）按名称检索，选中后把套餐里的组合项目并入明细 -->
     <div v-if="pkgPkgDlg" class="pkgpk-mask" @click.self="pkgPkgApplying ? null : (pkgPkgDlg = false)">
@@ -934,6 +1185,11 @@
 
     <!-- 人员档案：抽屉式，与「在检管理1」「总检」同一版式 -->
     <ArchiveDrawer v-model="arcOpen" :row="arcRow" />
+
+    <!-- 下载导入模板：先选职业病模板还是健康体检模板 -->
+    <TemplatePickDialog v-model="tplPickOpen" title="下载导入模板"
+      desc="这份名单要按哪种口径填？职业病体检合同必填 工种 / 职业病危害因素 / 接害工龄 / 体检阶段，健康体检只要姓名和身份证号。"
+      hint="选好后浏览器直接下载 xlsx" :options="tplPickOptions" @pick="downloadTplOf" />
   </div>
 </template>
 
@@ -947,9 +1203,12 @@ import { unit1Api, tryApi } from '@/utils/page1'
 import { regApi } from '@/utils/reg'
 import { dupByItemCode, dupBlockHtml } from '@/utils/comboDup'
 import { parseIdCard } from '@/utils/idcard'
+import { pinyinInitials } from '@/utils/pinyin'
 import { cmpCombo } from '@/utils/sortText'
+import { markBad, clearAllBad, clearBadFromEvent, isBlank, isPhone, isZip, isAreaCode, isCreditCode, isEmail } from '@/utils/formCheck'
 import ArchiveDrawer from '@/components/reg/ArchiveDrawer.vue'
 import ComboPickerPanel from '@/components/reg/ComboPickerPanel.vue'
+import TemplatePickDialog from '@/components/ui/TemplatePickDialog.vue'
 import * as XLSX from 'xlsx'
 
 const router = useRouter()
@@ -983,8 +1242,208 @@ const dSub = ref('')
 /** 抽屉标题后面的补充信息，如「导入人员名单（12）实习合同」 */
 const dExtra = ref('')
 
-const unitForm = reactive({ id: '', name: '', code: '', type: '企业', credit: '', area: '', industry: '', scale: '中型 · 500-999 人', legal: '', contact: '', phone: '', manager: '戴***康', level: '常规客户', addr: '', remark: '' })
-const contractForm = reactive({ id: '', editing: false, no: '', name: '', type: '职业健康体检', amount: '', people: '', status: '执行中', from: '', to: '', contact: '', phone: '', remark: '' })
+const emptyUnitForm = {
+  id: '', name: '', code: '', type: '单位', credit: '',
+  area: '', areaCode: '', industry: '', scale: '', economicType: '', orgCode: '',
+  legal: '', legalIdCard: '', hideFlagName: '非隐藏', reportNo: '',
+  contact: '', phone: '', introducer: '', introducerPhone: '', email: '', fax: '',
+  postCode: '', manager: '', level: '', addr: '', remark: ''
+}
+const unitForm = reactive({ ...emptyUnitForm })
+
+/* 单位窗体下拉字典（行业类别 1390 项 / 经济类型 / 企业规模 / 区域），首次打开单位抽屉时拉一次 */
+const unitDict = reactive({ industryCategory: [], economicType: [], enterpriseScale: [], area: [] })
+const unitDictLoaded = ref(false)
+const industryOptions = computed(() => unitDict.industryCategory.map((d) => d.dictName))
+const uniqNames = (arr) => [...new Set(arr.map((x) => String(x || '').trim()).filter(Boolean))]
+const economicOptions = computed(() => uniqNames(unitDict.economicType.map((d) => d.dictName)))
+const scaleOptions = computed(() => uniqNames(unitDict.enterpriseScale.map((d) => d.dictName)))
+async function ensureUnitDict() {
+  if (unitDictLoaded.value) return
+  const res = await tryApi(unit1Api.dictAll(), null)
+  if (!res) return
+  Object.keys(unitDict).forEach((k) => { unitDict[k] = res[k] || [] })
+  unitDictLoaded.value = true
+}
+
+/* 所在区选择：区域字典 + 已有单位档案里用过的区（含使用单位数） */
+const areaPick = reactive({ show: false, q: '' })
+const areaPickList = computed(() => {
+  const map = new Map()
+  ;(unitDict.area || []).forEach((d) => {
+    const code = d.areaCode || d.dictCode || ''
+    map.set('d:' + code + ':' + d.dictName, { key: 'd:' + code, area: d.dictName, areaCode: code, count: 0 })
+  })
+  units.value.forEach((u) => {
+    const a = String(u.area || '').trim()
+    if (!a || a === '—') return
+    const key = 'u:' + a + ':' + (u.areaCode || '')
+    if (map.has(key)) map.get(key).count += 1
+    else map.set(key, { key, area: a, areaCode: u.areaCode || '', count: 1 })
+  })
+  const kw = areaPick.q.trim().toLowerCase()
+  const list = [...map.values()]
+  return kw ? list.filter((x) => (x.area + x.areaCode).toLowerCase().includes(kw)) : list
+})
+function pickArea() {
+  ensureUnitDict()
+  areaPick.q = ''
+  areaPick.show = true
+}
+function applyArea(a) {
+  unitForm.area = a.area
+  unitForm.areaCode = a.areaCode || ''
+  areaPick.show = false
+}
+
+/* 行业类别选择：sys_unit_dict.industryCategory（GB/T4754 全量小类，名称「门类/小类」），单位窗体与合同抽屉共用 */
+const indPick = reactive({ show: false, q: '', target: 'unit' })
+const indPickList = computed(() => {
+  const list = (unitDict.industryCategory || []).map((d) => {
+    const name = d.dictName || ''
+    const i = name.indexOf('/')
+    return {
+      name,
+      major: i > 0 ? name.slice(0, i) : name,
+      minor: i > 0 ? name.slice(i + 1) : '',
+      code: String(d.dictCode || d.dictId || '')
+    }
+  })
+  // 排序口径（用户确认）：按名称里的词（、与 / 分隔）逐级取拼音简码升序——第一个词相同再看第二个、第三个词，同前缀的排在一起
+  const wordsOf = (n) => String(n || '').split(/[\/、]/).map((w) => w.trim()).filter(Boolean)
+  const keys = new Map()
+  const keyOf = (n) => {
+    if (keys.has(n)) return keys.get(n)
+    const k = wordsOf(n).map((w) => pinyinInitials(w))
+    keys.set(n, k)
+    return k
+  }
+  const cmpWords = (a, b) => {
+    const ka = keyOf(a)
+    const kb = keyOf(b)
+    for (let i = 0; i < 3; i += 1) {
+      const x = ka[i] || ''
+      const y = kb[i] || ''
+      if (x !== y) return x < y ? -1 : 1
+    }
+    // 前三个词全同：比后续词，最后按名称稳定排序
+    const restA = ka.slice(3).join('')
+    const restB = kb.slice(3).join('')
+    if (restA !== restB) return restA < restB ? -1 : 1
+    return a.localeCompare(b, 'zh')
+  }
+  list.sort((a, b) => cmpWords(a.name, b.name))
+  const kw = indPick.q.trim().toLowerCase()
+  if (!kw) return list.slice(0, 200)
+  return list.filter((x) => (x.name + ' ' + x.code).toLowerCase().includes(kw)).slice(0, 300)
+})
+function indPickValue() {
+  return indPick.target === 'contract' ? ctUnit.industry : unitForm.industry
+}
+function pickIndustry(target) {
+  ensureUnitDict()
+  indPick.target = target
+  indPick.q = ''
+  indPick.show = true
+}
+function applyIndustry(name) {
+  if (indPick.target === 'contract') ctUnit.industry = name
+  else unitForm.industry = name
+  indPick.show = false
+}
+/* 合同抽屉里的经济类型 / 企业规模同样走字典，字典没搬时回退内置值 */
+const economicPickOptions = computed(() => (economicOptions.value.length ? economicOptions.value : ECONOMIC_TYPES))
+const scalePickOptions = computed(() => (scaleOptions.value.length ? scaleOptions.value : ENTERPRISE_SCALES))
+
+/** 社会信用代码校验位（GB 32100-2015）：字符集 31 位，C18 = 31 - (Σ Ci×Wi mod 31) */
+function creditCheckDigit(code17) {
+  const chars = '0123456789ABCDEFGHJKLMNPQRTUWXY'
+  const w = [1, 3, 9, 27, 19, 26, 16, 17, 20, 29, 25, 13, 8, 24, 10, 30, 28]
+  let sum = 0
+  for (let i = 0; i < 17; i++) {
+    const idx = chars.indexOf(code17[i])
+    if (idx < 0) return ''
+    sum += idx * w[i]
+  }
+  let r = 31 - (sum % 31)
+  if (r === 31) r = 0
+  return chars[r]
+}
+
+/** 信用代码后的「＋」：去空格转大写 + 按 GB 32100 校验位规范化 */
+function creditNormalize() {
+  const raw = String(unitForm.credit || '').replace(/\s+/g, '').toUpperCase()
+  if (!raw) { toast('先填写社会信用代码'); return }
+  unitForm.credit = raw
+  if (raw.length !== 18) { toast(`已去空格并转大写，当前 ${raw.length} 位，应为 18 位`); return }
+  const expect = creditCheckDigit(raw.slice(0, 17))
+  if (!expect) { toast('第 1–17 位含信用代码不允许的字符（I/O/S/V/Z 不能用）'); return }
+  if (raw[17] === expect) { ElMessage.success('校验位正确：' + raw); return }
+  unitForm.credit = raw.slice(0, 17) + expect
+  ElMessage.warning(`校验位不对，已按 GB 32100 修正为「${expect}」`)
+}
+
+/** 信用代码后的「⌕」：按代码查本系统是否已建档，已建档可一键带入 */
+async function creditCheck() {
+  const c = String(unitForm.credit || '').replace(/\s+/g, '').toUpperCase()
+  if (!c) { toast('先填写社会信用代码再查询'); return }
+  unitForm.credit = c
+  const res = await tryApi(unit1Api.creditCheck(c), null)
+  if (!res) { ElMessage.error('查询失败，请稍后重试'); return }
+  const list = (res.records || []).filter((r) => String(r.unitId) !== String(unitForm.id || ''))
+  if (!list.length) { ElMessage.success('本系统没有同信用代码的单位，可继续录入'); return }
+  const one = list[0]
+  try {
+    await ElMessageBox.confirm(
+      `该信用代码已建档：${one.name}${one.code ? '（' + one.code + '）' : ''}。是否带入它的档案信息补全当前表单？`,
+      '信用代码已存在',
+      { confirmButtonText: '带入信息', cancelButtonText: '不改', type: '' }
+    )
+  } catch (e) { return }
+  const fill = (k, v) => { if (!String(unitForm[k] || '').trim() && v) unitForm[k] = v }
+  unitForm.credit = c
+  fill('name', one.name === '—' ? '' : one.name)
+  fill('type', one.type)
+  fill('area', one.area)
+  fill('areaCode', one.areaCode)
+  fill('contact', one.contact)
+  fill('phone', one.phone)
+  ElMessage.success('已带入该单位信息（空字段才填，已填的不覆盖）')
+}
+
+const contractForm = reactive({
+  id: '', editing: false, no: '', name: '', type: '职业病体检 · 在岗期间',
+  amount: '', people: '', status: '执行中', from: '', to: '', contact: '', phone: '', remark: '',
+  // 四段式扩展字段：主体开关 / 期限与金额 / 人数统计 / 银行信息
+  isEmployer: '是', payAfter: '否', activeMonitor: '否', quotaSettle: '否', radioExam: '否',
+  intentAmount: '', prepayAmount: '', overRate: '0',
+  staffTotal: '0', staffFemale: '0', produceTotal: '0', produceFemale: '0',
+  hazardTotal: '0', hazardFemale: '0', outsourceCount: '0',
+  bankCard: '', bankName: '', specialReq: ''
+})
+
+/** 合同抽屉下半段「单位信息」：与单位档案同一份数据，勾选「更新单位信息」时随合同一并保存 */
+const ctUnit = reactive({
+  name: '', type: '团体', credit: '', orgCode: '', legal: '',
+  area: '', areaCode: '', industry: '', economicType: '', scale: '',
+  postCode: '', contact: '', phone: '', introducer: '', introducerPhone: '',
+  email: '', fax: '', addr: '', remark: ''
+})
+const ctSyncUnit = ref(true)
+const ECONOMIC_TYPES = ['国有全资', '集体全资', '私营有限责任', '私营合伙', '外商投资', '港澳台投资', '其他']
+const ENTERPRISE_SCALES = ['大', '中', '小', '微']
+const CT_EXAM_TYPES = ['职业病体检 · 上岗前', '职业病体检 · 在岗期间', '职业病体检 · 离岗时', '职业病体检 · 应急', '职业健康体检', '健康体检', '入职体检']
+/**
+ * 体检类别是否属于职业健康（职业病）体检。
+ * 「职业健康体检」是职业卫生口径的总称（GBZ188 职业健康监护），与「职业病体检 · 上岗前/在岗期间/…」
+ * 是同一套必填与匹配口径，不能用 startsWith('职业病体检') 把前者漏掉。
+ */
+function isOccExamType(v) {
+  const s = String(v || '')
+  return s.includes('职业病') || s.includes('职业健康')
+}
+/** 体检类别是职业病/职业健康体检时：单位主体信息按职业卫生报备口径全部必填 */
+const ctIsOcc = computed(() => isOccExamType(contractForm.type))
 
 const picked = reactive(new Set())
 const checked = reactive(new Set())
@@ -1009,6 +1468,11 @@ const rosterCache = reactive({})
 
 /* ================= 工具 ================= */
 const money = (n) => '¥' + Number(n || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+/** 合同抽屉：把「1,234.00」「¥0」这类展示值还原成数字，用于顶部汇总 */
+const numOf = (v) => Number(String(v ?? '').replace(/[^\d.-]/g, '') || 0)
+/** 合同开关字段：'是'/'否' ↔ 1/0 */
+const yn = (v) => (typeof v === 'number' ? (v ? '是' : '否') : (String(v || '') === '是' ? '是' : '否'))
+const ynNum = (v) => (yn(v) === '是' ? 1 : 0)
 const fmtNum = (n) => Number(n || 0).toLocaleString('zh-CN')
 const toast = (t) => ElMessage({ message: t, type: 'info', duration: 1800 })
 const chipOf = (s) => ({ 执行中: 'blue', 待结算: 'amber', 已检: 'green', 已结算: 'green', 在检: 'blue', 登记: 'blue' }[s] || '')
@@ -1529,7 +1993,27 @@ async function ensureDetail(u) {
     settled: Number(c.received || 0),
     status: Number(c.status) === 1 ? '执行中' : '已结束',
     contact: c.contactName || '',
-    phone: c.contactPhone || ''
+    phone: c.contactPhone || '',
+    // 四段式字段（后端 grp_contract 已补齐）
+    isEmployer: Number(c.isEmployer) === 0 ? '否' : '是',
+    payAfter: Number(c.payAfter) ? '是' : '否',
+    activeMonitor: Number(c.activeMonitor) ? '是' : '否',
+    quotaSettle: Number(c.quotaSettle) ? '是' : '否',
+    radioExam: Number(c.radioExam) ? '是' : '否',
+    intentAmount: Number(c.intentAmount || 0),
+    prepayAmount: Number(c.prepayAmount || 0),
+    overRate: Number(c.overRate || 0),
+    staffTotal: Number(c.staffTotal || 0),
+    staffFemale: Number(c.staffFemale || 0),
+    produceTotal: Number(c.produceTotal || 0),
+    produceFemale: Number(c.produceFemale || 0),
+    hazardTotal: Number(c.hazardTotal || 0),
+    hazardFemale: Number(c.hazardFemale || 0),
+    outsourceCount: Number(c.outsourceCount || 0),
+    bankCard: c.bankCard || '',
+    bankName: c.bankName || '',
+    specialReq: c.specialReq || '',
+    remark: c.remark || ''
   }))
   u.records = (rc || []).map((r) => ({
     date: r.date || '—',
@@ -1622,24 +2106,38 @@ async function loadFromApi() {
   units.value = records.map((r) => {
     const id = String(r.organizationArchivesId)
     const s = stat[id] || {}
+    const api = { ...r, ...s }
+    const v = (a, b) => (a === undefined || a === null || a === '' ? (b ?? '') : a)
     return {
       id,
-      name: r.name || '—',
-      code: r.organizationCode || '—',
-      type: r.organizationTypeName || r.organizationType || '企业',
-      area: r.area || '—',
-      industry: r.industryCategory || '—',
-      scale: r.enterpriseScale || '—',
-      credit: r.creditCode || '—',
-      legal: r.legalPerson || '—',
-      contact: r.contactName || '—',
-      phone: r.contactPhone || '—',
-      manager: r.customerManager || '—',
-      level: r.customerLevel || '常规客户',
-      addr: r.address || '—',
-      remark: r.remark || '',
-      created: r.createTime ? String(r.createTime).slice(0, 10) : '—',
-      hidden: Number(r.hideFlag) === 1,
+      api,
+      name: v(api.name, '—'),
+      code: v(api.code, api.organizationCode || '—'),
+      type: v(api.type, api.organizationTypeName || '单位'),
+      area: v(api.area, '—'),
+      areaCode: v(api.areaCode, ''),
+      industry: v(api.industry, api.industryCategory || '—'),
+      scale: v(api.scale, api.enterpriseScale || '—'),
+      economicType: v(api.economicType, ''),
+      credit: v(api.credit, api.creditCode || '—'),
+      orgCode: v(api.orgCode, api.organizationStructureCode || ''),
+      legal: v(api.legal, api.legalPerson || '—'),
+      legalIdCard: v(api.legalIdCard, api.legalPersonCertificateNo ?? ''),
+      reportNo: v(api.reportNo, ''),
+      hideFlagName: v(api.hideFlagName, Number(api.hideFlag) === 1 ? '隐藏' : '非隐藏'),
+      contact: v(api.contactName, '—'),
+      phone: v(api.contactPhone, '—'),
+      introducer: v(api.introducer, ''),
+      introducerPhone: v(api.introducerPhone, ''),
+      email: v(api.email, ''),
+      fax: v(api.fax, ''),
+      postCode: v(api.postCode, ''),
+      manager: v(api.customerManager, '—'),
+      level: v(api.customerLevel, '常规客户'),
+      addr: v(api.addr, api.address || '—'),
+      remark: v(api.remark, ''),
+      created: v(api.created, '—'),
+      hidden: Number(api.hideFlag) === 1,
       people: Number(s.people || 0),
       examined: Number(s.examined || 0),
       pending: Number(s.pending || 0),
@@ -1687,25 +2185,95 @@ function closeDrawer() {
   dExtra.value = ''
 }
 
-/* ================= 新增单位 ================= */
+/* ================= 新增 / 修改单位 ================= */
 function openUnit() {
-  Object.assign(unitForm, { id: '', name: '', code: '', type: '企业', credit: '', area: '', industry: '', scale: '中型 · 500-999 人', legal: '', contact: '', phone: '', manager: '戴***康', level: '常规客户', addr: '', remark: '' })
+  Object.assign(unitForm, { ...emptyUnitForm })
+  ensureUnitDict()
   openDrawer('unit', '新增单位', '录入主体信息，保存后回列表可直接建合同')
 }
+function openUnitEdit() {
+  const u = current.value
+  if (!u) return toast('请先选择一个单位')
+  const norm = (x) => (x === '—' || x === undefined || x === null ? '' : String(x))
+  Object.assign(unitForm, {
+    ...emptyUnitForm,
+    id: u.id,
+    name: norm(u.name),
+    code: norm(u.code),
+    type: ['单位', '团体'].includes(u.type) ? u.type : '单位',
+    credit: norm(u.credit),
+    area: norm(u.area),
+    areaCode: norm(u.areaCode),
+    industry: norm(u.industry),
+    scale: norm(u.scale),
+    economicType: norm(u.economicType),
+    orgCode: norm(u.orgCode),
+    legal: norm(u.legal),
+    legalIdCard: norm(u.legalIdCard),
+    hideFlagName: u.hidden ? '隐藏' : '非隐藏',
+    reportNo: norm(u.reportNo),
+    contact: norm(u.contact),
+    phone: norm(u.phone),
+    introducer: norm(u.introducer),
+    introducerPhone: norm(u.introducerPhone),
+    email: norm(u.email),
+    fax: norm(u.fax),
+    postCode: norm(u.postCode),
+    manager: norm(u.manager),
+    level: norm(u.level),
+    addr: norm(u.addr),
+    remark: norm(u.remark)
+  })
+  ensureUnitDict()
+  openDrawer('unit', '修改单位', `${u.name || ''} · 保存后列表与合同里的单位信息一起更新`, unitForm.code)
+}
 async function saveUnit() {
-  if (!unitForm.name.trim()) return toast('请填写单位名称')
+  // 必填 / 格式校验：填错或没填的字段闪红框
+  const miss = []
+  const badKeys = []
+  const req = (key, label, val) => {
+    if (isBlank(val)) { miss.push(label + '未填'); badKeys.push(key) }
+  }
+  req('u.name', '单位名称', unitForm.name)
+  req('u.type', '单位类型', unitForm.type)
+  req('u.credit', '社会信用代码', unitForm.credit)
+  if (unitForm.credit && !isCreditCode(unitForm.credit)) { miss.push('社会信用代码应为 18 位数字/字母'); badKeys.push('u.credit') }
+  if (unitForm.legalIdCard && !/^\d{17}[\dXx]$/.test(String(unitForm.legalIdCard).trim())) { miss.push('法人证件号应为 18 位身份证号'); badKeys.push('u.legalIdCard') }
+  if (unitForm.phone && !isPhone(unitForm.phone)) { miss.push('联系电话格式不正确'); badKeys.push('u.phone') }
+  if (unitForm.introducerPhone && !isPhone(unitForm.introducerPhone)) { miss.push('介绍人电话格式不正确'); badKeys.push('u.introPhone') }
+  if (unitForm.postCode && !isZip(unitForm.postCode)) { miss.push('邮政编码应为 6 位数字'); badKeys.push('u.postCode') }
+  if (unitForm.email && !isEmail(unitForm.email)) { miss.push('电子邮箱格式不正确'); badKeys.push('u.email') }
+  if (unitForm.areaCode && !isAreaCode(unitForm.areaCode)) { miss.push('所在区编码应为 6 位数字'); badKeys.push('u.areaCode') }
+  if (miss.length) {
+    const root = document.querySelector('.drawer.on .db')
+    if (root) clearAllBad(root)
+    markBad([...new Set(badKeys)], root || document)
+    return toast('还有 ' + miss.length + ' 项填写不正确：' + miss.join('；'))
+  }
+  const isEdit = !!unitForm.id
   try {
     const res = await unit1Api.unitSave({
       unitId: unitForm.id || '',
       name: unitForm.name.trim(),
       type: unitForm.type,
       area: unitForm.area,
+      areaCode: unitForm.areaCode,
       industry: unitForm.industry,
       scale: unitForm.scale,
+      economicType: unitForm.economicType,
+      orgCode: unitForm.orgCode,
       credit: unitForm.credit,
       legal: unitForm.legal,
+      legalIdCard: unitForm.legalIdCard,
+      hideFlag: unitForm.hideFlagName === '隐藏' ? 1 : 0,
+      reportNo: unitForm.reportNo,
       contact: unitForm.contact,
       phone: unitForm.phone,
+      introducer: unitForm.introducer,
+      introducerPhone: unitForm.introducerPhone,
+      email: unitForm.email,
+      fax: unitForm.fax,
+      postCode: unitForm.postCode,
       manager: unitForm.manager,
       level: unitForm.level,
       addr: unitForm.addr,
@@ -1715,35 +2283,66 @@ async function saveUnit() {
     await reload()
     selId.value = String(res.unitId)
     openId.value = selId.value
-    toast('单位已创建，可在右侧继续新增合同')
-    ElMessage.success('单位已保存')
+    toast(isEdit ? '单位已更新' : '单位已创建，可在右侧继续新增合同')
+    ElMessage.success(isEdit ? '单位已更新' : '单位已保存')
   } catch (e) {
     ElMessage.error(e.message || '单位保存失败')
   }
+}
+
+/* 抽屉里任何字段一改，就把它自己的红框摘掉（事件委托，不用逐个绑 @input） */
+function onFieldEdit(ev) {
+  clearBadFromEvent(ev)
 }
 
 /* ================= 合同 ================= */
 function openContract(c) {
   const u = current.value
   if (!u) return toast('请先选择一个单位')
+  ensureUnitDict()
   const y = new Date().getFullYear()
+  const dash = (v) => (v && v !== '—' ? v : '')
+  // 单位信息块：取当前单位档案预填，保存合同时可同步回单位档案
+  Object.assign(ctUnit, {
+    name: dash(u.name), type: dash(u.type) || '团体', credit: dash(u.credit), orgCode: u.orgCode || '',
+    legal: dash(u.legal), area: dash(u.area), areaCode: u.areaCode || '', industry: dash(u.industry),
+    economicType: u.economicType || '', scale: dash(u.scale), postCode: u.postCode || '',
+    contact: dash(u.contact), phone: dash(u.phone), introducer: u.introducer || '',
+    introducerPhone: u.introducerPhone || '', email: u.email || '', fax: u.fax || '',
+    addr: dash(u.addr), remark: u.remark || ''
+  })
+  ctSyncUnit.value = true
   if (c) {
     Object.assign(contractForm, {
       id: c.id || '',
       editing: true,
       no: c.no, name: c.name, type: c.type, amount: String(c.amount || 0),
       people: String(c.people || 0), status: c.status, from: c.from, to: c.to,
-      contact: c.contact || u.contact || '', phone: c.phone || u.phone || '', remark: ''
+      contact: c.contact || u.contact || '', phone: c.phone || u.phone || '', remark: c.remark || '',
+      isEmployer: yn(c.isEmployer), payAfter: yn(c.payAfter), activeMonitor: yn(c.activeMonitor),
+      quotaSettle: yn(c.quotaSettle), radioExam: yn(c.radioExam),
+      intentAmount: String(c.intentAmount || 0), prepayAmount: String(c.prepayAmount || 0),
+      overRate: String(c.overRate || 0),
+      staffTotal: String(c.staffTotal || 0), staffFemale: String(c.staffFemale || 0),
+      produceTotal: String(c.produceTotal || 0), produceFemale: String(c.produceFemale || 0),
+      hazardTotal: String(c.hazardTotal || 0), hazardFemale: String(c.hazardFemale || 0),
+      outsourceCount: String(c.outsourceCount || 0),
+      bankCard: c.bankCard || '', bankName: c.bankName || '', specialReq: c.specialReq || ''
     })
     // 编辑也实时覆盖：金额按套餐重算、人数取名单人数
     applyAutoContractFields()
     openDrawer('contract', '修改单位合同', `${u.name} · ${c.no}`)
   } else {
     Object.assign(contractForm, {
-      id: '', editing: false, no: '', name: `${u.name.slice(0, 6)} ${y} 年度职工体检`, type: '职业健康体检',
+      id: '', editing: false, no: '', name: `${u.name.slice(0, 6)} ${y} 年度职工体检`, type: '职业病体检 · 在岗期间',
       amount: '', people: '0', status: '执行中',
       from: `${y}-01-01`, to: `${y}-12-31`, contact: u.contact === '—' ? '' : u.contact,
-      phone: u.phone === '—' ? '' : u.phone, remark: ''
+      phone: u.phone === '—' ? '' : u.phone, remark: '',
+      isEmployer: '是', payAfter: '否', activeMonitor: '否', quotaSettle: '否', radioExam: '否',
+      intentAmount: '', prepayAmount: '', overRate: '0',
+      staffTotal: '0', staffFemale: '0', produceTotal: '0', produceFemale: '0',
+      hazardTotal: '0', hazardFemale: '0', outsourceCount: '0',
+      bankCard: '', bankName: '', specialReq: ''
     })
     amountManual.value = false
     applyAutoContractFields()
@@ -1753,7 +2352,65 @@ function openContract(c) {
 async function saveContract() {
   const u = current.value
   if (!u) return
-  if (!contractForm.name.trim()) return toast('请填写合同名称')
+  // 必填 / 格式校验：不合格的字段直接闪红框（data-k → .hms-bad），一眼看到是哪一个
+  const miss = []
+  const badKeys = []
+  const req = (key, label, val) => {
+    if (isBlank(val)) { miss.push(label + '未填'); badKeys.push(key); return false }
+    return true
+  }
+  req('c.name', '单位合同名称', contractForm.name)
+  req('c.isEmployer', '是否用工单位', contractForm.isEmployer)
+  req('c.payAfter', '是否付费后体检', contractForm.payAfter)
+  req('c.quotaSettle', '是否定额结算', contractForm.quotaSettle)
+  req('c.activeMonitor', '是否主动监测', contractForm.activeMonitor)
+  req('c.from', '开始日期', contractForm.from)
+  req('c.to', '结束日期', contractForm.to)
+  if (contractForm.from && contractForm.to && contractForm.to < contractForm.from) {
+    miss.push('结束日期早于开始日期'); badKeys.push('c.to')
+  }
+  // 单位名称是合同归属主体，永远必填
+  req('u.name', '单位名称', ctUnit.name)
+  if (ctSyncUnit.value) {
+    // 勾了「更新单位信息」时把单位档案一起写回。
+    // 职业病体检按职业卫生报备口径要求单位主体信息齐全（图上打星的那 9 项）；
+    // 非职业病体检只要求单位名称，免得老档案的历史缺项把合同保存挡住，其余字段有值才校验格式
+    if (ctIsOcc.value) {
+      req('u.industry', '行业类别', ctUnit.industry)
+      req('u.economicType', '经济类型', ctUnit.economicType)
+      req('u.scale', '企业规模', ctUnit.scale)
+      req('u.contact', '联系人', ctUnit.contact)
+      req('u.phone', '联系电话', ctUnit.phone)
+      req('u.area', '所在区名称', ctUnit.area)
+      req('u.areaCode', '所在区编码', ctUnit.areaCode)
+      req('u.postCode', '邮政编码', ctUnit.postCode)
+      req('u.addr', '单位地址', ctUnit.addr)
+    }
+    if (ctUnit.credit && !isCreditCode(ctUnit.credit)) { miss.push('社会信用代码应为 18 位数字/字母'); badKeys.push('u.credit') }
+    if (ctUnit.phone && !isPhone(ctUnit.phone)) { miss.push('联系电话格式不正确'); badKeys.push('u.phone') }
+    if (ctUnit.introducerPhone && !isPhone(ctUnit.introducerPhone)) { miss.push('介绍人电话格式不正确'); badKeys.push('u.introPhone') }
+    if (ctUnit.areaCode && !isAreaCode(ctUnit.areaCode)) { miss.push('所在区编码应为 6 位数字'); badKeys.push('u.areaCode') }
+    if (ctUnit.postCode && !isZip(ctUnit.postCode)) { miss.push('邮政编码应为 6 位数字'); badKeys.push('u.postCode') }
+    if (ctUnit.email && !isEmail(ctUnit.email)) { miss.push('电子邮箱格式不正确'); badKeys.push('u.email') }
+  }
+  // 人数/比例口径
+  const n = (v) => Number(String(v ?? '').replace(/[^\d.-]/g, '') || 0)
+  if (n(contractForm.staffFemale) > n(contractForm.staffTotal)) {
+    miss.push('职工女总人数多于职工总人数'); badKeys.push('c.staffFemale', 'c.staffTotal')
+  }
+  if (n(contractForm.hazardFemale) > n(contractForm.hazardTotal)) {
+    miss.push('接害女职工多于接害总人数'); badKeys.push('c.hazardFemale', 'c.hazardTotal')
+  }
+  if (contractForm.overRate !== '' && (n(contractForm.overRate) < 0 || n(contractForm.overRate) > 100)) {
+    miss.push('超额比例应在 0-100 之间'); badKeys.push('c.overRate')
+  }
+  if (miss.length) {
+    // 先清掉上一轮的红框，再按 keys 依次点亮并滚到第一个
+    const root = document.querySelector('.drawer.on .db')
+    if (root) clearAllBad(root)
+    markBad([...new Set(badKeys)], root || document)
+    return toast('还有 ' + miss.length + ' 项填写不正确：' + miss.slice(0, 3).join('；') + (miss.length > 3 ? ' 等' : ''))
+  }
   const amount = Number(String(contractForm.amount).replace(/[^\d.]/g, '') || 0)
   const row = {
     id: contractForm.id || '',
@@ -1767,10 +2424,37 @@ async function saveContract() {
     amount,
     settled: 0,
     status: contractForm.status,
-    contact: contractForm.contact,
-    phone: contractForm.phone
+    contact: ctUnit.contact,
+    phone: ctUnit.phone
   }
   try {
+    // 勾选「更新单位信息」时先落单位档案，再存合同
+    if (ctSyncUnit.value) {
+      await unit1Api.unitSave({
+        unitId: u.id,
+        name: ctUnit.name.trim(),
+        type: ctUnit.type,
+        area: ctUnit.area,
+        areaCode: ctUnit.areaCode,
+        industry: ctUnit.industry,
+        scale: ctUnit.scale,
+        economicType: ctUnit.economicType,
+        orgCode: ctUnit.orgCode,
+        credit: ctUnit.credit,
+        legal: ctUnit.legal,
+        contact: ctUnit.contact,
+        phone: ctUnit.phone,
+        introducer: ctUnit.introducer,
+        introducerPhone: ctUnit.introducerPhone,
+        email: ctUnit.email,
+        fax: ctUnit.fax,
+        postCode: ctUnit.postCode,
+        manager: u.manager === '—' ? '' : u.manager,
+        level: u.level,
+        addr: ctUnit.addr,
+        remark: ctUnit.remark
+      })
+    }
     const res = await unit1Api.contractSave({
       unitId: u.id,
       contractId: row.id,
@@ -1782,7 +2466,27 @@ async function saveContract() {
       contractAmount: row.amount,
       contractPeople: row.people,
       contactName: row.contact,
-      contactPhone: row.phone
+      contactPhone: row.phone,
+      // 四段式字段（对齐「单位合同信息」版式）
+      isEmployer: ynNum(contractForm.isEmployer),
+      payAfter: ynNum(contractForm.payAfter),
+      activeMonitor: ynNum(contractForm.activeMonitor),
+      quotaSettle: ynNum(contractForm.quotaSettle),
+      radioExam: ynNum(contractForm.radioExam),
+      intentAmount: numOf(contractForm.intentAmount),
+      prepayAmount: numOf(contractForm.prepayAmount),
+      overRate: numOf(contractForm.overRate),
+      staffTotal: numOf(contractForm.staffTotal),
+      staffFemale: numOf(contractForm.staffFemale),
+      produceTotal: numOf(contractForm.produceTotal),
+      produceFemale: numOf(contractForm.produceFemale),
+      hazardTotal: numOf(contractForm.hazardTotal),
+      hazardFemale: numOf(contractForm.hazardFemale),
+      outsourceCount: numOf(contractForm.outsourceCount),
+      bankCard: contractForm.bankCard,
+      bankName: contractForm.bankName,
+      specialReq: contractForm.specialReq,
+      remark: contractForm.remark
     })
     closeDrawer()
     u.loaded = false
@@ -1838,6 +2542,8 @@ function importContract(u) {
   return list.find((c) => contractKey(c) === pickContractId.value) || activeContractOf(u)
 }
 /** 点合同行 = 选定名单导入合同（多合同时用来切换考点） */
+/** 当前选中的导入合同是否职业病体检：决定预览表 / 已导入人员表要不要显示那 4 列 */
+const impIsOcc = computed(() => isOccContract(importContract(current.value)))
 function pickContract(u, c) {
   if (!u || !c) return
   pickContractId.value = contractKey(c)
@@ -1862,12 +2568,39 @@ function openImport() {
 const impRoster = ref([])
 const impRosterTotal = ref(0)
 const impRosterLoading = ref(false)
+/** 未自动分配套餐的人 + 原因（后端按导入时同一套「阶段 + 危害因素」逻辑诊断） */
+const impUn = ref([])
+const impUnTotal = ref(0)
+const impUnLoading = ref(false)
+async function loadImpUnassigned() {
+  const u = current.value
+  const c = importContract(u)
+  const cid = c?.id
+  if (!u || !cid) { impUn.value = []; impUnTotal.value = 0; return }
+  impUnLoading.value = true
+  try {
+    const res = await medTry(medApi.rosterUnassigned({ orgId: u.id, contractId: cid, current: 1, size: 200 }),
+      { records: [], total: 0 })
+    impUn.value = res?.records || []
+    impUnTotal.value = Number(res?.total ?? impUn.value.length ?? 0)
+  } catch (e) {
+    impUn.value = []
+    impUnTotal.value = 0
+  } finally {
+    impUnLoading.value = false
+  }
+}
 async function loadImpRoster() {
   const u = current.value
   const c = importContract(u)
   const cid = c?.id
-  if (!u || !cid) { impRoster.value = []; impRosterTotal.value = 0; return }
+  if (!u || !cid) {
+    impRoster.value = []; impRosterTotal.value = 0
+    impUn.value = []; impUnTotal.value = 0
+    return
+  }
   impRosterLoading.value = true
+  loadImpUnassigned()
   try {
     const res = await medTry(medApi.rosterPage({ orgId: u.id, contractId: cid, current: 1, size: 200 }), { records: [], total: 0 })
     impRoster.value = res?.records || []
@@ -1890,8 +2623,27 @@ const fieldOptions = [
   { field: 'sex', label: '性别', alias: ['性别'] },
   { field: 'birthday', label: '出生日期', alias: ['出生日期', '生日'] },
   { field: 'examNo', label: '体检号', alias: ['体检号', '体检编号'] },
+  // 职业病体检合同的名单必填字段
+  { field: 'workType', label: '工种', alias: ['工种', '岗位', '作业岗位'] },
+  { field: 'hazardFactors', label: '职业病危害因素', alias: ['职业病危害因素', '危害因素', '接触危害因素'] },
+  { field: 'exposureYears', label: '接害工龄(年)', alias: ['接害工龄(年)', '接害工龄（年）', '接害工龄', '接触工龄', '工龄'] },
+  { field: 'examStage', label: '体检阶段', alias: ['体检阶段', '体检类型'] },
   { field: 'sexAge', label: '性别 / 年龄（自动）', alias: [] }
 ]
+/** 职业病体检的体检阶段：与名单模板下拉、后端校验同一口径 */
+const EXAM_STAGES = ['上岗前', '在岗期间', '离岗时', '应急']
+const OCC_REQUIRED_FIELDS = [
+  { field: 'workType', label: '工种' },
+  { field: 'hazardFactors', label: '职业病危害因素' },
+  { field: 'exposureYears', label: '接害工龄(年)' },
+  { field: 'examStage', label: '体检阶段' }
+]
+/** 名单导入口径跟着选中合同走：合同的体检类别是职业病体检就要那 4 个必填字段 */
+function isOccContract(c) {
+  // 合同行上的类别字段可能是 type / examType / examTypeName，口径与 ctIsOcc 一致：
+  // 「职业健康体检」也算职业病体检（名单要 4 个必填字段、要自动匹配组合项目）
+  return isOccExamType(c?.type || c?.examType || c?.examTypeName)
+}
 const mappingRows = ref([])
 const mapOpen = ref(false)
 const mapDirty = ref(false)
@@ -1985,12 +2737,28 @@ const fileInput = ref(null)
 const importRows = ref([])
 const importFile = ref('')
 const importing = ref(false)
+/* 读取名单进度条：文件读入 → 解析表格 → 按字段映射逐行取值校验 → 职业病组合项目预匹配 */
+const impParsing = ref(false)
+const impPct = ref(0)
+const impStepText = ref('')
+const impStat = ref('')          // 例：1,286 / 2,000 行
+function setImpProg(pct, text, stat) {
+  impPct.value = Math.max(0, Math.min(100, Math.round(pct)))
+  if (text != null) impStepText.value = text
+  impStat.value = stat == null ? impStat.value : stat
+}
+/** 让出一帧，进度条才有机会重绘（解析是同步循环，不 await 就会一直卡住） */
+function yieldFrame(ms = 0) { return new Promise((r) => setTimeout(r, ms)) }
 /** 预览表内直接改一行：姓名/手机号顺手规整，身份证重新推性别、年龄与校验结果 */
 function revalidateRow(r) {
   r.personName = String(r.personName || '').trim()
   r.department = String(r.department || '').trim()
   r.comboName = String(r.comboName || '').trim()
   r.phone = String(r.phone || '').replace(/\s/g, '')
+  r.workType = String(r.workType || '').trim()
+  r.hazardFactors = String(r.hazardFactors || '').trim()
+  r.exposureYears = String(r.exposureYears == null ? '' : r.exposureYears).trim()
+  r.examStage = String(r.examStage || '').trim()
   const info = parseIdCard(r.idCard)
   r.idCard = info.id
   if (!r.personName) { r.valid = false; r.err = '缺姓名'; return }
@@ -2000,14 +2768,56 @@ function revalidateRow(r) {
   if (info.age) r.age = info.age
   if (info.birthday) r.birthday = info.birthday
   if (r.phone && !/^1\d{10}$/.test(r.phone)) { r.valid = false; r.err = '手机号应为 11 位'; return }
+  // 职业病体检合同：工种 / 危害因素 / 接害工龄 / 体检阶段 缺一项都不导入
+  if (isOccContract(importContract(current.value))) {
+    const miss = OCC_REQUIRED_FIELDS.filter((f) => !r[f.field]).map((f) => f.label)
+    if (miss.length) { r.valid = false; r.err = '职业病体检必填：' + miss.join('、'); return }
+    if (!/^\d{1,2}(\.\d{1,2})?$/.test(r.exposureYears)) { r.valid = false; r.err = '接害工龄(年)应为数字，如 3 或 3.5'; return }
+    if (!EXAM_STAGES.includes(r.examStage)) { r.valid = false; r.err = '体检阶段应为 ' + EXAM_STAGES.join(' / '); return }
+  }
   r.valid = true
   r.err = ''
+  // 职业病体检：阶段 / 危害因素一改就重新预匹配组合项目（只算不落库）
+  if (isOccContract(importContract(current.value))) scheduleOccMatch()
+}
+/* -------- 职业病体检：预览表按「体检阶段 + 危害因素」预匹配组合项目 -------- */
+let occMatchTimer = null
+function scheduleOccMatch() {
+  if (!isOccContract(importContract(current.value))) return
+  // 读取文件期间逐行校验会反复触发，这里先不排任务，解析完统一跑一次
+  if (impParsing.value) return
+  clearTimeout(occMatchTimer)
+  occMatchTimer = setTimeout(runOccMatch, 250)
+}
+async function runOccMatch() {
+  if (!importRows.value.length) return
+  const payload = importRows.value.map((r, i) => ({
+    index: i,
+    examStage: r.examStage || '',
+    hazardFactors: r.hazardFactors || ''
+  }))
+  try {
+    const res = await medTry(medApi.rosterOccComboMatch({ rows: payload }), [])
+    const map = new Map((res || []).map((x) => [Number(x.index), x]))
+    importRows.value.forEach((r, i) => {
+      const it = map.get(i)
+      r.occCount = it ? Number(it.count || 0) : 0
+      r.occNames = it?.names || ''
+      r.occUnmatched = it?.unmatched || []
+    })
+  } catch (e) {
+    // 预匹配只是给个提示，算不出来不影响导入（导入时后端会真匹配）
+  }
 }
 function removeImportRow(i) {
   importRows.value.splice(i, 1)
   if (!importRows.value.length) importFile.value = ''
 }
 function pickFile() { fileInput.value?.click() }
+/** 表头归一：去 BOM、空格和必填星号，「姓名*」与「姓名」按同一列处理 */
+function normHead(s) {
+  return String(s == null ? '' : s).replace(/^\ufeff/, '').replace(/\s/g, '').replace(/\*/g, '').trim()
+}
 function onDropFile(e) {
   const f = e.dataTransfer?.files?.[0]
   if (f) parseImportFile(f)
@@ -2018,11 +2828,17 @@ function onFile(e) {
   e.target.value = ''
 }
 async function parseImportFile(f) {
+  if (impParsing.value) return
   if (f.size > 10 * 1024 * 1024) return ElMessage.error('文件超过 10 MB')
+  impParsing.value = true
+  setImpProg(1, `读取文件 ${f.name}`, '')
+  await yieldFrame()
   try {
     let arr = []
     if (/\.csv$/i.test(f.name)) {
       const text = (await f.text()).replace(/^\ufeff/, '')
+      setImpProg(12, '解析表格…')
+      await yieldFrame()
       const lines = text.split(/\r?\n/).filter((l) => l.trim() !== '')
       const split = (line) => {
         const out = []
@@ -2046,33 +2862,46 @@ async function parseImportFile(f) {
       })
     } else {
       const buf = await f.arrayBuffer()
+      setImpProg(12, '解析表格…')
+      await yieldFrame()
       const wb = XLSX.read(buf, { type: 'array' })
       const sheet = wb.Sheets[wb.SheetNames[0]]
       arr = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false })
     }
+    setImpProg(22, '解析完成，开始按字段映射取值', `共 ${arr.length} 行`)
+    await yieldFrame()
     const pick = (row, keys) => {
       for (const k of keys) {
-        const hit = Object.keys(row).find((x) => String(x).replace(/^\ufeff/, '').replace(/\s/g, '') === k)
+        const hit = Object.keys(row).find((x) => normHead(x) === k)
         if (hit && String(row[hit]).trim() !== '') return String(row[hit]).trim()
       }
       return ''
     }
     // 记下这份文件真实表头，字段映射那一栏据此判断「已匹配 / 未匹配」
     const headSet = new Set()
-    arr.forEach((row) => Object.keys(row).forEach((k) => headSet.add(String(k).replace(/^\ufeff/, '').trim())))
+    arr.forEach((row) => Object.keys(row).forEach((k) => headSet.add(normHead(k))))
     importHeaders.value = [...headSet]
     // 映射未加载时先按库里的配置取一次（表头对不上就退回内置别名）
-    if (!mappingRows.value.length) await loadMapping()
-    const mappingFields = ['personName', 'idCard', 'department', 'phone', 'comboName', 'sex', 'birthday', 'examNo']
-    importRows.value = arr.map((row) => {
+    if (!mappingRows.value.length) {
+      setImpProg(26, '加载字段映射…', `共 ${arr.length} 行`)
+      await yieldFrame()
+      await loadMapping()
+    }
+    const mappingFields = ['personName', 'idCard', 'department', 'phone', 'comboName', 'sex', 'birthday', 'examNo',
+      'workType', 'hazardFactors', 'exposureYears', 'examStage']
+    const extraMapRows = mappingRows.value.filter((m) => !m.autoFlag && !mappingFields.includes(m.targetField))
+    const total = arr.length || 1
+    const out = []
+    // 逐行取值 + 校验（大文件会跑很久，分片让出主线程刷进度条）
+    for (let i = 0; i < arr.length; i++) {
+      const row = arr[i]
       // 按映射逐字段取值：映射里配了名单列名就用它（支持多个别名）
       const flat = {}
       mappingFields.forEach((f) => { flat[f] = pick(row, aliasOf(f)) })
-      mappingRows.value.filter((m) => !m.autoFlag && !mappingFields.includes(m.targetField))
-        .forEach((m) => { flat[m.targetField] = pick(row, aliasOf(m.targetField)) })
+      extraMapRows.forEach((m) => { flat[m.targetField] = pick(row, aliasOf(m.targetField)) })
       const info = parseIdCard(flat.idCard)
       const sexCol = flat.sex
-      return {
+      const r = {
         personName: flat.personName,
         department: flat.department,
         phone: flat.phone,
@@ -2083,26 +2912,114 @@ async function parseImportFile(f) {
         age: info.age || '',
         comboName: flat.comboName,
         examNo: flat.examNo || '',
+        // 职业病体检字段（健康体检合同导入时留空即可）
+        workType: flat.workType || '',
+        hazardFactors: flat.hazardFactors || '',
+        exposureYears: flat.exposureYears || '',
+        examStage: flat.examStage || '',
         valid: info.valid,
         err: info.err
       }
-    }).filter((r) => r.personName)
+      revalidateRow(r)
+      if (r.personName) out.push(r)
+      if (i % 40 === 39 || i === arr.length - 1) {
+        setImpProg(26 + 58 * ((i + 1) / total), '按字段映射取值并校验身份证…', `${i + 1} / ${arr.length} 行`)
+        await yieldFrame()
+      }
+    }
+    importRows.value = out
     importFile.value = f.name
+    // 职业病体检合同：解析完先让后端按「阶段 + 危害因素」预匹配一遍，表里直接看到几项
+    if (isOccContract(importContract(current.value))) {
+      setImpProg(88, '预匹配职业病组合项目…', `${out.length} 行`)
+      await yieldFrame()
+      clearTimeout(occMatchTimer)
+      await runOccMatch()
+    }
+    setImpProg(100, '读取完成', `${out.length} 行`)
+    await yieldFrame(320)
     if (!importRows.value.length) ElMessage.warning('未解析到有效行，请检查表头与「字段映射」里的名单列名是否一致')
     else ElMessage.success(`已解析 ${importRows.value.length} 行`)
   } catch (e) {
     ElMessage.error('文件解析失败：' + (e.message || e))
+    setImpProg(100, '读取失败')
+    await yieldFrame(200)
+  } finally {
+    impParsing.value = false
+    impStepText.value = ''
   }
 }
+/* 下载导入模板：先弹出「职业病人员模板 / 健康体检人员模板」二选一，选完再生成 xlsx */
+const tplPickOpen = ref(false)
+const tplPickOptions = computed(() => {
+  const occ = isOccContract(importContract(current.value))
+  return [
+    { key: 'occ', title: '职业病人员模板', sub: '带 工种 / 危害因素 / 接害工龄 / 体检阶段', accent: occ },
+    { key: 'health', title: '健康体检人员模板', sub: '姓名 + 身份证号，其余可选', accent: !occ }
+  ]
+})
 function downloadTpl() {
-  // 模板表头跟着「字段映射」走：自动推导的字段不进模板
-  const cols = mappingRows.value.filter((m) => !m.autoFlag).map((m) => splitAlias(m.sourceHeader)[0] || labelOfField(m.targetField))
-  const heads = cols.length ? cols : ['姓名', '部门', '手机号', '身份证号', '性别', '出生日期', '体检套餐']
-  const sample = heads.map((h, i) => (i === 0 ? '张三' : ''))
-  const ws = XLSX.utils.aoa_to_sheet([heads, sample])
+  tplPickOpen.value = true
+}
+/** 模板列：key 与字段映射的系统字段对应，必填列名后带 * */
+const TPL_COLS = {
+  occ: [
+    { h: '姓名*', k: 'personName', required: true },
+    { h: '身份证号*', k: 'idCard', required: true },
+    { h: '性别', k: 'sex' },
+    { h: '出生日期', k: 'birthday' },
+    { h: '部门', k: 'department' },
+    { h: '手机号', k: 'phone' },
+    { h: '体检套餐', k: 'comboName' },
+    { h: '体检号', k: 'examNo' },
+    { h: '工种*', k: 'workType', required: true },
+    { h: '职业病危害因素*', k: 'hazardFactors', required: true },
+    { h: '接害工龄(年)*', k: 'exposureYears', required: true },
+    { h: '体检阶段*', k: 'examStage', required: true }
+  ],
+  health: [
+    { h: '姓名*', k: 'personName', required: true },
+    { h: '身份证号*', k: 'idCard', required: true },
+    { h: '性别', k: 'sex' },
+    { h: '出生日期', k: 'birthday' },
+    { h: '部门', k: 'department' },
+    { h: '手机号', k: 'phone' },
+    { h: '体检套餐', k: 'comboName' },
+    { h: '体检号', k: 'examNo' }
+  ]
+}
+const TPL_SAMPLE = {
+  occ: ['张三', '341602199001011234', '男', '1990-01-01', '生产部打磨组', '13800001234', '职业病体检 · 在岗期间套餐', '', '打磨工', '噪声、粉尘', '3.5', '在岗期间'],
+  health: ['张三', '341602199001011234', '男', '1990-01-01', '行政部', '13800001234', '健康体检套餐', '']
+}
+function downloadTplOf(kind) {
+  const cols = TPL_COLS[kind] || TPL_COLS.health
+  const heads = cols.map((c) => c.h)
+  const sample = TPL_SAMPLE[kind] || []
+  const ws = XLSX.utils.aoa_to_sheet([heads, sample.slice(0, heads.length)])
+  ws['!cols'] = heads.map((h) => ({ wch: Math.max(10, String(h).length * 2 + 4) }))
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, '名单模板')
-  XLSX.writeFile(wb, '单位人员名单模板.xlsx')
+  // 第二张表只作填写说明，解析时只读第一张表
+  const tips = kind === 'occ'
+    ? [
+        ['填写说明（职业病体检人员名单）'],
+        ['1. 带 * 的列必填：姓名、身份证号、工种、职业病危害因素、接害工龄(年)、体检阶段。'],
+        ['2. 体检阶段只能填：' + EXAM_STAGES.join(' / ') + '。'],
+        ['3. 接害工龄填数字，可带 1 位小数，如 3 或 3.5。'],
+        ['4. 职业病危害因素有多个时用逗号或顿号分隔，如「噪声、粉尘」。'],
+        ['5. 身份证号用于生成体检号、判断性别年龄，错误行不会导入。']
+      ]
+    : [
+        ['填写说明（健康体检人员名单）'],
+        ['1. 带 * 的列必填：姓名、身份证号。'],
+        ['2. 部门、手机号、体检套餐、体检号可留空，留空时按单位默认值处理。'],
+        ['3. 身份证号用于生成体检号、判断性别年龄，错误行不会导入。']
+      ]
+  const ws2 = XLSX.utils.aoa_to_sheet(tips)
+  ws2['!cols'] = [{ wch: 90 }]
+  XLSX.utils.book_append_sheet(wb, ws2, '填写说明')
+  XLSX.writeFile(wb, kind === 'occ' ? '职业病体检人员名单模板.xlsx' : '健康体检人员名单模板.xlsx')
 }
 async function doImport() {
   const u = current.value
@@ -2127,6 +3044,13 @@ async function doImport() {
     const failRows = res?.failRows || []
     const fail = Number(res?.fail ?? res?.failCount ?? failRows.length)
     importLast.value = { date: new Date().toLocaleDateString('zh-CN'), ok, fail }
+    // 职业病体检：导入时后端按「体检阶段 + 危害因素」自动匹配组合项目，把结果一并提示
+    const occMatched = Number(res?.occMatched ?? 0)
+    const occNoCombo = Number(res?.occNoCombo ?? 0)
+    const occUnmatched = res?.unmatchedFactors || []
+    const occTip = isOccContract(contract)
+      ? `；自动匹配组合项目 ${occMatched} 人${occNoCombo ? `，${occNoCombo} 人没匹配到（危害因素对不上主数据）` : ''}${occUnmatched.length ? `，没对上主数据的：${occUnmatched.slice(0, 5).join('、')}` : ''}`
+      : ''
     const reasons = failRows.slice(0, 3).map((x) => `${x.personName || x.name || '某行'}：${x.failReason || '校验失败'}`)
     // 后端也判失败的行挑出来，和前端判错的一起留在抽屉里
     const failKey = new Set(failRows.map((x) => `${x.idCard || ''}|${x.personName || x.name || ''}`))
@@ -2149,12 +3073,12 @@ async function doImport() {
     if (remain.length) {
       // 留部分未导入：抽屉不关，错误行继续显示在上面
       importRows.value = remain
-      ElMessage.warning(`已导入 ${ok} 人；${remain.length} 行未导入，原因见「校验」列`)
+      ElMessage.warning(`已导入 ${ok} 人${occTip}；${remain.length} 行未导入，原因见「校验」列`)
     } else {
       importRows.value = []
       closeDrawer()
       if (ok === 0) ElMessage.error(`导入 0 人${fail ? `，${fail} 行未通过：` + reasons.join('；') : ''}`)
-      else ElMessage.success(`导入完成：成功 ${ok} 人${fail ? `，${fail} 行未通过（${reasons.join('；')}）` : ''}`)
+      else ElMessage.success(`导入完成：成功 ${ok} 人${fail ? `，${fail} 行未通过（${reasons.join('；')}）` : ''}${occTip}`)
     }
   } catch (e) {
     ElMessage.error(e.message || '导入失败')
@@ -2269,6 +3193,12 @@ function openAssign() {
   assignConds.value = []
   assignPkgCode.value = currentPkgs.value[0]?.code || ''
   openDrawer('assign', '单位套餐分配', `${current.value.name} · 勾选人员后写回套餐`)
+}
+/** 「未自动分配套餐」表里点「分配」：打开分配抽屉并预勾这一人 */
+function openAssignFor(p) {
+  openAssign()
+  const row = assignAll.value.find((r) => String(r.rosterId || '') === String(p.rosterId || ''))
+  if (row) picked.add(pickKey(row))
 }
 function togglePick(r, e) {
   const k = pickKey(r)
@@ -3065,6 +3995,8 @@ th.opth, td.opcell { text-align: right; white-space: nowrap; width: 118px; }
 .drawer.on { transform: none; }
 .drawer.wide { width: 840px; }
 .drawer.imp { width: 780px; }
+/* 职业病合同导入：多 工种/危害因素/工龄/阶段/自动匹配 5 列，抽屉加宽避免挤成省略号 */
+.drawer.imp.imp-occ { width: 1000px; }
 .dh { padding: 13px 16px 11px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: flex-start; background: #fbfcfe; }
 .dh-tx { min-width: 0; }
 .dh h3 { margin: 0; font-size: 14.5px; }
@@ -3118,10 +4050,86 @@ aside.drawer .df { padding-right: 96px; }
 
 /* 表单 */
 .form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 13px; }
+/* 单位抽屉：按「单位信息」表单的样子分组、三列排（主体 / 联系人 / 地址 / 备注） */
+.drawer.unit { width: 820px; }
+.form.u3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px 14px; }
+.form.u3 .sec-h { grid-column: 1/-1; display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12.4px; font-weight: 700; color: #24313f; }
+.form.u3 .sec-h i { width: 5px; height: 5px; border-radius: 50%; background: #43576b; display: inline-block; flex: none; }
+.form.u3 .sec-h:not(:first-child) { margin-top: 4px; padding-top: 14px; border-top: 1px dashed #e6edf5; }
+.form.u3 .f label { font-size: 11.5px; color: #566a7f; }
+.form.u3 .f input, .form.u3 .f select { height: 34px; }
+.form.u3 .f textarea { height: 72px; min-height: 72px; padding: 8px 10px; line-height: 1.65; resize: vertical; }
+/* 合同抽屉：按「单位合同信息」四段式放宽到三列 + 顶部汇总 */
+.drawer.ct { width: 900px; }
+.ct-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; padding: 12px 14px; border: 1px solid #e3ebf4; border-radius: 8px; background: linear-gradient(180deg, #f7fbff, #f2f7fd); }
+.ct-kpi > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ct-kpi span { font-size: 11px; color: #7b8ea3; }
+.ct-kpi b { font-size: 16px; color: #24313f; font-variant-numeric: tabular-nums; }
+.ct-kpi b.brand { color: #0f766e; }
+/* 合同身份三枚紧凑元信息 chips：编号 / 状态 / 约定人数 */
+.ct-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -4px 0 14px; font-size: 11.6px; color: #6c8095; }
+.ct-meta .mi { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid #e3ebf4; border-radius: 999px; background: #f8fbfe; white-space: nowrap; }
+.ct-meta .mi b { color: #24313f; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ct-meta .mi select { height: 22px; border: 0; background: transparent; color: #24313f; font-size: 11.6px; font-weight: 600; padding: 0 2px; outline: none; cursor: pointer; }
+.ct-meta .mi i { font-style: normal; color: #9aabbd; font-size: 10.6px; }
+/* 两大块的分块标题（单位合同信息 / 单位信息） */
+.form.u3 .sec-b { grid-column: 1/-1; display: flex; align-items: center; gap: 8px; margin: 2px 0 -8px; padding-left: 9px; position: relative; font-size: 13px; font-weight: 700; color: #1d3348; }
+.form.u3 .sec-b::before { content: ''; position: absolute; left: 0; top: 1px; bottom: 1px; width: 3px; border-radius: 2px; background: #0f766e; }
+.form.u3 .sec-b:not(:first-child) { margin-top: 14px; padding-top: 0; }
+.form.u3 .sec-b + .sec-h { margin-top: 0; padding-top: 0; border-top: 0; }
+/* 底部「更新单位信息」勾选 */
+.ct-sync { display: inline-flex; align-items: center; gap: 6px; margin-right: 10px; font-size: 12px; color: #43576b; cursor: pointer; user-select: none; }
+.ct-sync input { width: 14px; height: 14px; accent-color: #0f766e; cursor: pointer; }
+.form.u3 .sec-h .sh-sub { font-weight: 400; color: #93a2b3; font-size: 11px; margin-left: 2px; }
+/* 文本域的框内 × 要落在框内右上角（父级是 .f，含隐藏的标签占位） */
+.form.u3 .f:has(> textarea) :deep(button.hms-clr.hms-clr-ta) { top: 27px; right: 11px; }
+
+/* 单位窗体（新增 / 修改单位）：按老系统「单位档案」窗体两列排，信用代码一行放宽并带查询/校验按钮 */
+.form.u2 { grid-template-columns: 1fr 1fr; gap: 13px 16px; }
+.form.u2 .f.wide { grid-column: 1/-1; }
+.inl { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.inl > input { flex: 1 1 auto; min-width: 0; }
+.minibtn { flex: none; width: 34px; height: 32px; border-radius: 6px; border: 1px solid transparent; font-family: inherit; font-size: 15px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.minibtn.blue { background: #4b8ef0; color: #fff; }
+.minibtn.blue:hover { background: #3a7ede; }
+.minibtn.green { background: #56b552; color: #fff; }
+.minibtn.green:hover { background: #46a343; }
+.minibtn.plain { background: #f3f6fa; border-color: #d9e1ea; color: #4a5f75; }
+.minibtn.plain:hover { background: #eaf0f7; }
+/* 所在区选择弹窗 */
+.areapk-mask { position: fixed; inset: 0; background: rgba(16, 40, 66, .28); z-index: 2600; display: flex; align-items: center; justify-content: center; }
+.areapk { width: 560px; max-width: 94vw; max-height: 76vh; background: #fff; border-radius: 12px; box-shadow: 0 18px 48px rgba(16, 40, 66, .22); display: flex; flex-direction: column; overflow: hidden; }
+.areapk-h { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #eef3f9; }
+.areapk-h b { font-size: 13.5px; color: #1d3348; }
+.areapk-h .muted { font-size: 11.4px; color: #93a2b3; }
+.areapk-h .spacer { flex: 1; }
+.areapk-s { display: flex; align-items: center; gap: 10px; padding: 10px 16px; }
+.areapk-s .pinp { flex: 1; height: 32px; border: 1px solid #d9e1ea; border-radius: 7px; padding: 0 10px; font-size: 12.4px; font-family: inherit; outline: none; }
+.areapk-b { flex: 1; overflow: auto; padding: 4px 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.areapk-i { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 12px; border: 1px solid #e6edf5; border-radius: 8px; background: #fbfcfe; font-family: inherit; font-size: 12.4px; color: #2b3b4d; cursor: pointer; text-align: left; }
+.areapk-i:hover { border-color: #bcd4ef; background: #f4f9ff; }
+.areapk-i.on { border-color: #0f766e; background: #f0fbf9; }
+.areapk-i b { font-weight: 600; }
+.areapk-i span { color: #6c8095; font-variant-numeric: tabular-nums; }
+.areapk-i em { margin-left: auto; font-style: normal; font-size: 11px; color: #93a2b3; }
+.areapk-empty { padding: 18px; text-align: center; font-size: 12px; color: #93a2b3; }
+/* 行业类别选择：740 宽，门类 + 小类 + 编码一行看完 */
+.indpk { width: 740px; }
+.indpk .areapk-i { height: auto; min-height: 34px; padding: 6px 12px; text-align: left; }
+.indpk .areapk-i b { font-size: 12.6px; color: #1d3348; white-space: normal; }
+.indpk .areapk-i span { font-size: 12px; color: #58708a; white-space: normal; }
+.indpk .areapk-i em { flex: none; }
+.indpk .areapk-s .plnk { height: 32px; padding: 0 8px; }
+
 .f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .f.full { grid-column: 1/-1; }
 .f label { font-size: 11.3px; color: #5d7085; }
 .f label i { color: var(--red); font-style: normal; margin-left: 2px; }
+/* 必填字段：带红星（<i>*</i>）的标签整条都用红色，一眼看出哪些非填不可；
+   抽屉（单位 / 合同）里的三列表单权重更高，单独再提一次，避免被 .form.u3 .f label 压回去 */
+.f > label:has(> i),
+.form.u3 .f > label:has(> i) { color: var(--red); }
+.f > label > i { color: var(--red); font-weight: 700; }
 .f input, .f select, .f textarea { height: 32px; border: 1px solid #d9e1ea; border-radius: 6px; padding: 0 9px; font-size: 12.4px; font-family: inherit; color: var(--ink); outline: none; background: #fff; width: 100%; }
 .f textarea { height: auto; padding: 7px 9px; resize: vertical; }
 .f input:focus, .f select:focus, .f textarea:focus { border-color: #9dbde2; box-shadow: 0 0 0 3px rgba(43, 108, 176, .09); }
@@ -3166,6 +4174,17 @@ aside.drawer .df { padding-right: 96px; }
 .chk { width: 13px; height: 13px; accent-color: var(--blue); cursor: pointer; vertical-align: -2px; }
 .drop { border: 1.5px dashed #cdd9e6; border-radius: 7px; padding: 20px; text-align: center; background: #fafcfe; color: var(--sub); font-size: 12.2px; }
 .drop b { display: block; color: var(--ink); font-size: 12.8px; margin-bottom: 3px; }
+.drop.busy { border-color: #a7d3ce; background: #f2fbfa; }
+/* 读取名单进度条 */
+.imp-prog { margin-top: 9px; padding: 9px 11px 10px; border: 1px solid #cfe4e1; border-radius: 8px; background: #f6fcfb; }
+.imp-prog .ip-h { display: flex; align-items: center; gap: 8px; font-size: 11.8px; color: #55697d; margin-bottom: 6px; }
+.imp-prog .ip-h b { color: var(--ink); font-size: 12.2px; font-weight: 600; }
+.imp-prog .ip-stat { color: #7c8fa2; font-variant-numeric: tabular-nums; }
+.imp-prog .sp { flex: 1; }
+.imp-prog .ip-pct { font-style: normal; font-weight: 700; color: #0f766e; font-variant-numeric: tabular-nums; }
+.imp-prog .ip-tip { margin-top: 5px; font-size: 11px; color: #8a9aab; }
+.imp-prog :deep(.el-progress-bar__outer) { border-radius: 5px; background: #e3eeec; }
+.imp-prog :deep(.el-progress-bar__inner) { border-radius: 5px; transition: width .28s ease; }
 table.mini-tb { width: 100%; border-collapse: collapse; font-size: 12.2px; }
 table.mini-tb th { background: #f7f9fc; border-bottom: 1px solid var(--line2); text-align: left; padding: 7px 9px; font-size: 11.2px; color: #6b7d90; font-weight: 600; }
 table.mini-tb td { padding: 7px 9px; border-bottom: 1px solid var(--line2); }
@@ -3190,6 +4209,18 @@ table.imp-edit th:nth-child(5) { width: 104px; }
 table.imp-edit th:nth-child(6) { width: 54px; }
 table.imp-edit th:nth-child(7) { width: 24px; }
 table.imp-edit td { padding: 3px 4px; vertical-align: middle; }
+/* 职业病合同多 5 列（工种/危害因素/接害工龄/体检阶段/自动匹配组合项目），列宽按这 12 列重排 */
+table.imp-edit.occ th:nth-child(1) { width: 60px; }
+table.imp-edit.occ th:nth-child(2) { width: 150px; }
+table.imp-edit.occ th:nth-child(3) { width: 50px; }
+table.imp-edit.occ th:nth-child(4) { width: 88px; }
+table.imp-edit.occ th:nth-child(5) { width: 66px; }
+table.imp-edit.occ th:nth-child(6) { width: 74px; }
+table.imp-edit.occ th:nth-child(7) { width: 54px; }
+table.imp-edit.occ th:nth-child(8) { width: 86px; }
+table.imp-edit.occ th:nth-child(9) { width: 60px; }
+table.imp-edit.occ th:nth-child(10) { width: 104px; }
+table.imp-edit.occ th:nth-child(11) { width: 48px; }
 table.imp-edit th { padding: 6px 4px; }
 table.imp-edit td.nowrap { white-space: nowrap; color: #5d7085; padding: 3px 4px; }
 table.imp-edit .chip { white-space: nowrap; }
@@ -3231,7 +4262,52 @@ table.imp-rt th:nth-child(3) { width: 84px; }
 table.imp-rt th:nth-child(4) { width: 96px; }
 table.imp-rt th:nth-child(5) { width: 90px; }
 table.imp-rt th:nth-child(6) { width: 62px; }
+/* 职业病合同：11 列（多 工种/危害因素/接害工龄/体检阶段/自动匹配组合项目） */
+table.imp-rt.occ th:nth-child(1) { width: 78px; }
+table.imp-rt.occ th:nth-child(2) { width: 140px; }
+table.imp-rt.occ th:nth-child(3) { width: 50px; }
+table.imp-rt.occ th:nth-child(4) { width: 84px; }
+table.imp-rt.occ th:nth-child(5) { width: 54px; }
+table.imp-rt.occ th:nth-child(6) { width: 74px; }
+table.imp-rt.occ th:nth-child(7) { width: 44px; }
+table.imp-rt.occ th:nth-child(8) { width: 60px; }
+table.imp-rt.occ th:nth-child(9) { width: 112px; }
+table.imp-rt.occ th:nth-child(10) { width: 96px; }
+table.imp-rt.occ th:nth-child(11) { width: 48px; }
+table.imp-rt.occ th, table.imp-rt.occ td { padding-left: 4px; padding-right: 4px; }
+/* 自动匹配出来的组合项目：一行显示、超出省略，鼠标停住看全量 */
+.occ-auto { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #2f6091; }
 .imp-roster .ir-scroll { max-height: 178px; overflow-y: auto; }
+/* 未自动分配套餐：暖色块区分「缺套餐」，原因列允许换行，一眼看清为什么没匹配上 */
+.imp-un { border: 1px solid #f0dfc4; border-radius: 8px; background: #fffdf7; margin: 8px 0 4px; overflow: hidden; }
+.iu-head { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid #f0e5d2; background: #fdf6e9; font-size: 12px; }
+.iu-head b { font-size: 12px; color: #8a5a12; }
+.iu-head .sp { flex: 1; }
+.iu-head .lnk { font-size: 11.4px; }
+/* 没有未分配人员：只留一条淡绿提示，不占一大块空白 */
+.imp-un.is-ok { background: #f7fbf8; border-color: #d5e9dd; }
+.imp-un.is-ok .iu-head { background: #f4faf6; border-bottom: none; }
+.imp-un.is-ok .iu-head b { color: #3c6b52; }
+.imp-un .iu-scroll { max-height: none; overflow: visible; }
+table.imp-ut { width: 100%; table-layout: fixed; }
+table.imp-ut th { padding: 5px 6px; font-size: 11px; position: sticky; top: 0; background: #fdf6e9; z-index: 1; text-align: left; }
+table.imp-ut td { padding: 5px 6px; font-size: 11.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
+table.imp-ut th:nth-child(1) { width: 76px; }
+table.imp-ut th:nth-child(2) { width: 142px; }
+table.imp-ut th:nth-child(3) { width: 86px; }
+table.imp-ut th.iu-rsn-col { width: auto; }
+table.imp-ut th:last-child { width: 52px; }
+table.imp-ut.occ th:nth-child(1) { width: 64px; }
+table.imp-ut.occ th:nth-child(2) { width: 142px; }
+table.imp-ut.occ th:nth-child(3) { width: 64px; }
+table.imp-ut.occ th:nth-child(4) { width: 62px; }
+table.imp-ut.occ th:nth-child(5) { width: 152px; }
+table.imp-ut.occ th:nth-child(6) { width: 56px; }
+table.imp-ut.occ th:nth-child(7) { width: 54px; }
+table.imp-ut.occ th, table.imp-ut.occ td { padding-left: 5px; padding-right: 5px; }
+table.imp-ut td.iu-rsn { white-space: normal; line-height: 1.42; font-size: 11.3px; color: #b4451c; overflow: visible; }
+table.imp-ut td.iu-op { text-align: center; white-space: nowrap; }
+table.imp-ut td.iu-op .lnk { font-size: 11.4px; }
 
 .map-sect { cursor: pointer; user-select: none; border-radius: 5px; padding: 2px 4px; margin-left: -4px; }
 .map-sect:hover { background: #f3f7fc; }

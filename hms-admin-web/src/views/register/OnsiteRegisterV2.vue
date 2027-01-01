@@ -526,9 +526,22 @@
                       <input v-model.number="feeReduce" type="number" min="0" step="1" class="mini-inp" />
                     </div>
                     <div class="frow fdue"><span class="lb">应收</span><b>{{ money(totals.receivable) }}</b></div>
+                    <template v-if="totals.quotaOn">
+                      <div class="frow qrow"><span>定额标准（人均定额）</span>
+                        <span class="qinp"><b>¥</b><input v-model.number="quota.amount" type="number" min="0" step="1" class="mini-inp" /></span>
+                      </div>
+                    </template>
                     <template v-if="hasUnit">
-                      <div class="frow payrow"><span>其中 · 单位支付（挂账）</span><b class="unit">{{ money(totals.unitDue) }}</b></div>
+                      <div class="frow payrow"><span>其中 · 单位支付{{ totals.quotaOn ? '（定额内挂账）' : '（挂账）' }}</span><b class="unit">{{ money(totals.unitDue) }}</b></div>
                       <div class="frow payrow"><span>其中 · 个人自付</span><b>{{ money(totals.selfPay) }}</b></div>
+                      <div v-if="totals.quotaOn && totals.overQuota > 0" class="frow payrow over">
+                        <span>其中 · 超定额自付<i class="fee-tag">费用行 · 不进检查</i></span><b class="over">{{ money(totals.overQuota) }}</b>
+                      </div>
+                      <div v-if="totals.quotaOn" class="note blue quota-note">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v5h1" /></svg>
+                        <span v-if="totals.quotaCap <= 0">本合同为定额结算，请先填人均定额；单位按定额挂账，超出定额的差额自动转成本人自付。</span>
+                        <span v-else>定额 {{ money(totals.quotaCap) }}：单位按定额挂账 {{ money(totals.unitDue) }}，超出定额的 {{ money(totals.overQuota) }} 由本人自付（生成「超定额自付」费用行，不占检查项目）。</span>
+                      </div>
                     </template>
                   </div>
                   <div v-if="chargeTogether" class="feebox mt10">
@@ -1094,6 +1107,30 @@ const hasUnit = computed(() => !!(String(form.contractId || '').trim() || String
 const PAYER_UNIT = '1'
 const PAYER_SELF = '2'
 
+/**
+ * 定额结算（合同「是否定额结算」=是）：单位只按人均定额支付，项目合计超出定额的部分
+ * 转成本人自付的「超定额自付」费用行——不挂到任何检查项目上，因此不参与检查、
+ * 不打印导检单、不计入项目统计，只在结算信息、结算单和报表里体现。
+ */
+const quota = reactive({ on: false, amount: 0, contractId: '', contractCode: '', fromContract: 0 })
+function adoptQuota(row) {
+  const flag = row?.quotaSettle
+  quota.on = flag === 1 || flag === '1' || flag === true
+  const people = Number(row?.people || 0)
+  const contractAmount = Number(row?.amount || 0)
+  const saved = Number(row?.quotaAmount || 0)
+  // 人均定额默认口径：合同上记住的值 → 合同金额 ÷ 约定人数 → 现场手填
+  const fromContract = saved > 0 ? saved : (people > 0 && contractAmount > 0 ? round2(contractAmount / people) : 0)
+  quota.fromContract = fromContract
+  quota.amount = fromContract
+  quota.contractId = String(row?.contractId || '')
+  quota.contractCode = row?.contractCode || ''
+}
+function resetQuota() {
+  quota.on = false; quota.amount = 0; quota.fromContract = 0
+  quota.contractId = ''; quota.contractCode = ''
+}
+
 function makeRow(o) {
   return {
     tempId: 'T' + Date.now().toString(36) + '-' + (++seq),
@@ -1112,15 +1149,23 @@ const totals = computed(() => {
   const origin = bill.reduce((a, r) => a + r.unitPrice * r.qty, 0)
   const afterDiscount = bill.reduce((a, r) => a + r.unitPrice * r.discount * r.qty, 0)
   const receivable = Math.max(0, afterDiscount - Number(feeReduce.value || 0))
-  const unitPay = bill.filter((r) => r.payWay === PAYER_UNIT).reduce((a, r) => a + r.unitPrice * r.discount * r.qty, 0)
-  const selfPay = Math.max(0, afterDiscount - Number(feeReduce.value || 0) - unitPay)
+  const unitRaw = bill.filter((r) => r.payWay === PAYER_UNIT).reduce((a, r) => a + r.unitPrice * r.discount * r.qty, 0)
+  // 单位本应承担的部分（不超过应收）；定额结算时再按人均定额封顶，封顶外的差额转个人自付
+  const unitPart = Math.min(unitRaw, receivable)
+  const quotaOn = quota.on && hasUnit.value
+  const quotaCap = quotaOn ? Math.max(0, Number(quota.amount || 0)) : null
+  const unitDue = quotaCap == null ? unitPart : Math.min(unitPart, quotaCap)
+  const overQuota = quotaCap == null ? 0 : Math.max(0, unitPart - quotaCap)
   return {
     origin: round2(origin),
     final: round2(afterDiscount),
     discount: round2(origin - receivable),
     receivable: round2(receivable),
-    unitDue: round2(Math.min(unitPay, Math.max(0, afterDiscount - Number(feeReduce.value || 0)))),
-    selfPay: round2(selfPay)
+    unitDue: round2(unitDue),
+    selfPay: round2(Math.max(0, receivable - unitDue)),
+    overQuota: round2(overQuota),
+    quotaOn,
+    quotaCap: quotaCap == null ? 0 : round2(quotaCap)
   }
 })
 
@@ -1771,9 +1816,12 @@ function applyUnitPick(row) {
   unitSearch.value = ''
   unitMode.value = true
   unitVisible.value = false
+  // 合同是否定额结算：是则单位只付人均定额，多出的差额转个人自付
+  adoptQuota(row)
   // 变成单位人员：已带入的项目（未被人工指定过支付方的）改为单位支付
   syncPayerForAll()
-  ElMessage.success(`已选择「${label}」· 单位编号 ${form.unitCode || '—'} / 合同编号 ${form.contractCode || '—'}`)
+  ElMessage.success(`已选择「${label}」· 单位编号 ${form.unitCode || '—'} / 合同编号 ${form.contractCode || '—'}`
+    + (quota.on ? `（定额结算，人均定额 ${quota.amount > 0 ? money(quota.amount) : '待填'}）` : ''))
 }
 function clearUnitPick(silent) {
   unitName.value = ''
@@ -1782,6 +1830,7 @@ function clearUnitPick(silent) {
   unitOpen.value = false
   form.unitId = ''; form.unitCode = ''; form.contractId = ''; form.contractCode = ''; form.workUnit = ''
   unitMode.value = false
+  resetQuota()
   // 退回个人：明细全部只能个人支付
   syncPayerForAll()
   if (!silent) ElMessage.success('已清除单位选择，按个人登记')
@@ -2135,6 +2184,10 @@ function buildPayload() {
     examMethodFlag: form.examMethodFlag,
     usePlace: form.usePlace,
     feeRemark: feeRemark.value,
+    // 定额结算：单位只按人均定额支付，超出部分转个人自付（费用行，不进检查项目）
+    quotaSettleFlag: totals.value.quotaOn ? '1' : '0',
+    quotaAmount: totals.value.quotaOn ? round2(quota.amount) : 0,
+    overQuotaAmount: totals.value.overQuota,
     sourceChannel: 'ONSITE',
     printFlag: printOpts.guide || printOpts.barcode
   }
@@ -2147,9 +2200,40 @@ function buildPayload() {
   if (!chargeTogether.value) order.totalPaid = 0
   return {
     person: { ...form, groupNum: Number(form.groupNum || 0) },
-    order, items: list, payments, logs, forceContinue: 'true',
+    order, items: list, payments, logs, fees: buildFeeRows(), forceContinue: 'true',
     invoice: { ...invoice, amount: totals.value.receivable }
   }
+}
+
+/**
+ * 费用行装配：定额结算超出人均定额的差额单独成行（fee_type=OVER_QUOTA、pay_way=个人）。
+ * 不混进 items —— 项目明细仍只有检查项目，导检单、科室工作站、项目统计都不受影响。
+ */
+function buildFeeRows() {
+  const out = []
+  if (totals.value.overQuota > 0) {
+    out.push({
+      feeType: 'OVER_QUOTA', feeName: '超定额自付',
+      amount: totals.value.overQuota, payWay: PAYER_SELF,
+      remark: `项目合计 ${money(totals.value.receivable).replace('¥', '')}，人均定额 ${money(totals.value.quotaCap).replace('¥', '')}`
+    })
+  }
+  return out
+}
+
+/** 结算前确认：定额体检超出定额时，明确告诉前台“单位多少、个人多少”，确认后才落单 */
+async function confirmQuotaSettle() {
+  const t = totals.value
+  if (!t.quotaOn || t.overQuota <= 0) return true
+  try {
+    await ElMessageBox.confirm(
+      `本次按定额结算：项目合计 ${money(t.receivable)}，人均定额 ${money(t.quotaCap)}。`
+      + `单位承担 ${money(t.unitDue)}（挂账），超出的 ${money(t.overQuota)} 由本人自付，`
+      + '生成一条「超定额自付」费用行（不占检查项目、不上导检单）。确认后按此结算？',
+      '超定额自付确认',
+      { type: 'warning', confirmButtonText: `确认：单位 ${money(t.unitDue)} + 个人 ${money(t.selfPay)}`, cancelButtonText: '返回调整' })
+    return true
+  } catch (e) { return false }
 }
 async function doSave(silent) {
   if (saving.value) return null
@@ -2169,6 +2253,12 @@ async function doSave(silent) {
       await ElMessageBox.confirm(`近 30 天已存在同类体检登记（体检号 ${no}），是否仍要继续保存？`, '重复登记提示', { type: 'warning' })
     }
   } catch (e) { return null }
+  // 定额体检：超出人均定额时先确认「单位 X + 个人 Y」，避免前台把差额记错支付方
+  if (!(await confirmQuotaSettle())) {
+    step.value = 3
+    ElMessage.info('已取消结算：可改项目、改定额，或把支付方调整后再结算')
+    return null
+  }
   saving.value = true
   try {
     const r = await regApi.save(buildPayload())
@@ -2194,6 +2284,7 @@ function clearAfterSave() {
   form.unitId = ''; form.unitCode = ''; form.contractId = ''; form.contractCode = ''
   unitName.value = ''; unitText.value = ''; unitSearch.value = ''
   unitMode.value = false
+  resetQuota()
   items.value = []
   selectedPkg.value = null
   feeReduce.value = 0; cashPaid.value = 0; feeRemark.value = ''
@@ -2295,8 +2386,18 @@ function settlePayload(visitNo) {
       origin: totals.value.origin,
       discount: round2(totals.value.origin - totals.value.final),
       reduce: Number(feeReduce.value || 0),
-      receivable: totals.value.receivable
+      receivable: totals.value.receivable,
+      unitDue: totals.value.unitDue,
+      selfPay: totals.value.selfPay,
+      quotaAmount: totals.value.quotaCap,
+      overQuota: totals.value.overQuota
     },
+    // 定额结算快照 + 费用行：结算单模板按这两块单独列「单位定额挂账」和「超定额自付」
+    quota: totals.value.quotaOn
+      ? { settle: '1', amount: totals.value.quotaCap, unitDue: totals.value.unitDue,
+          overQuota: totals.value.overQuota, selfPay: totals.value.selfPay }
+      : { settle: '0', amount: 0, unitDue: 0, overQuota: 0, selfPay: 0 },
+    fees: buildFeeRows(),
     pay: chargeTogether.value
       ? { mode: 'PAY', cash: paidCash, change: changeAmount.value, payTypeLabel: payLabel, payerLabel, cashier: '前台收费' }
       : { mode: 'SETTLE', payTypeLabel: payLabel, payerLabel, cashier: '前台收费' },
@@ -2401,6 +2502,15 @@ function settleHtml(r) {
       <td class="r">${x.billing === false ? '含' : money(Number(x.unitPrice || 0) * disc)}</td></tr>`
   }).join('')
   const payerLabel = settlePayload(peNo).pay.payerLabel
+  // 费用行（超定额自付）：单独一行打印，注明“非检查项目”，与项目明细区分开
+  const feeLines = buildFeeRows().map((f, i) => `<tr class="fee"><td class="c">${rows.length + i + 1}</td>
+    <td>${esc(f.feeName)}<span class="tagf">费用行 · 非检查项目</span></td><td class="c">—</td>
+    <td class="r">${money(f.amount)}</td><td class="c">—</td><td class="r">${money(f.amount)}</td></tr>`).join('')
+  const quotaBlock = totals.value.quotaOn
+    ? `<div class="pays quota"><span>定额标准 <b>${money(totals.value.quotaCap)}</b></span>
+       <span>单位定额挂账 <b>${money(totals.value.unitDue)}</b></span>
+       <span>超定额自付 <b>${money(totals.value.overQuota)}</b></span></div>`
+    : ''
   const payBlock = chargeTogether.value
     ? `<div class="kv"><span>实收</span><b>${money(Math.min(Number(cashPaid.value || 0), totals.value.receivable))}</b></div>
        <div class="kv"><span>找零</span><b>${money(changeAmount.value)}</b></div>
@@ -2424,6 +2534,9 @@ function settleHtml(r) {
   .sum{display:flex;justify-content:flex-end;gap:16px;margin-top:8px;font-size:12px}
   .sum b{font-size:13px}
   .pays{display:flex;justify-content:flex-end;gap:16px;margin-top:4px;font-size:12px}
+  .pays.quota span{color:#b45309}
+  tr.fee td{background:#fff8ee}
+  .tagf{margin-left:6px;font-size:10px;color:#b45309;border:1px solid #f0c08a;border-radius:8px;padding:0 5px}
   .remark{margin-top:8px;font-size:11.5px;color:#333}
   .sign{display:flex;justify-content:space-between;margin-top:26px;font-size:11.5px;color:#444}
   .foot{margin-top:10px;text-align:center;font-size:10.5px;color:#888}
@@ -2443,11 +2556,12 @@ function settleHtml(r) {
   </div>
   <table><thead><tr><th style="width:40px">序号</th><th>项目名称</th><th style="width:110px">科室</th>
   <th style="width:80px">单价</th><th style="width:52px">折扣</th><th style="width:80px">应收</th></tr></thead>
-  <tbody>${lines || '<tr><td colspan="6" class="c">无项目</td></tr>'}</tbody></table>
+  <tbody>${(lines || (feeLines ? '' : '<tr><td colspan="6" class="c">无项目</td></tr>')) + feeLines}</tbody></table>
   <div class="sum"><span>共 <b>${rows.length}</b> 项</span>
     <span>原价 <b>${money(totals.value.origin)}</b></span>
     <span>优惠 <b>${money(totals.value.discount)}</b></span>
     <span>应收 <b>${money(totals.value.receivable)}</b></span></div>
+  ${quotaBlock}
   <div class="pays">${payBlock}</div>
   ${feeRemark.value ? `<div class="remark">备注：${esc(feeRemark.value)}</div>` : ''}
   <div class="sign"><span>收费员：____________</span><span>受检人 / 经办人：____________</span></div>
@@ -2975,6 +3089,15 @@ select.inp { appearance: none; padding-right: 18px;
 .frow.payrow { font-size: 11.5px; color: #7b8794; padding: 3px 0; }
 .frow.payrow b { font-size: 12.5px; }
 .frow.payrow b.unit { color: #0b6b61; }
+/* 定额结算：定额标准可改，超定额自付单独一行（费用行，不占检查项目） */
+.frow.qrow { border-top: 1px dashed #dbe5ee; margin-top: 4px; padding-top: 7px; }
+.frow.qrow .qinp { display: inline-flex; align-items: center; gap: 4px; color: #5b6e81; font-size: 12px; }
+.frow.qrow .qinp b { color: #5b6e81; font-weight: 600; }
+.frow.qrow .qinp input { width: 88px; text-align: right; }
+.frow.payrow.over { color: #a8641a; }
+.frow.payrow b.over { color: #b45309; }
+.fee-tag { margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #fff4e5; color: #b45309; font-size: 10.5px; font-style: normal; }
+.quota-note { line-height: 1.65; }
 .link-del:hover { color: var(--danger); background: #fdf1ef; }
 .totals { display: flex; align-items: center; gap: 12px; padding: 10px 14px; flex-wrap: wrap; background: #fbfdfe; }
 .tot { font-size: 11px; color: var(--sub); display: flex; align-items: baseline; gap: 4px; }

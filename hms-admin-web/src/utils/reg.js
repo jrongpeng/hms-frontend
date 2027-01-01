@@ -28,6 +28,8 @@ export const regApi = {
   introducers: (keyword) => get('/introducers', { keyword }),
   units: (keyword, includeHidden) => get('/units', { keyword, includeHidden }),
   orders: (keyword) => get('/orders', { keyword }),
+  /** 报表统计：超定额自付明细（定额体检超出人均定额、由个人自付的费用行） */
+  overQuotaReport: (params) => get('/fee/over-quota', params),
   savePhoto: (data) => post('/photo/save', data),
   getPhoto: (params) => get('/photo', params),
   cardDemoPhoto: (name) => get('/photo/card-demo', { name }),

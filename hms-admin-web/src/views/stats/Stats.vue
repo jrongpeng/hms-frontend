@@ -20,6 +20,30 @@
         <ExportButton :rows="deptStats" :columns="exportCols" file-name="统计报表" :operator="user.username" :real-name="user.username" />
       </div>
     </div>
+
+    <!-- 定额体检：项目合计超出人均定额的差额，落成「超定额自付」费用行，由个人自付 -->
+    <div class="page-card mt14">
+      <div class="card-title">超定额自付（定额体检）
+        <span class="title-sub">定额 500、实检 520 这类多出的 20 元，单独记费用行、由本人自付，不占检查项目</span>
+      </div>
+      <div class="quota-sum">
+        <span>本期人次 <b>{{ quotaSummary.count }}</b></span>
+        <span>超定额合计 <b class="over">{{ money(quotaSummary.overTotal) }}</b></span>
+        <span>对应项目合计 <b>{{ money(quotaSummary.receivableTotal) }}</b></span>
+        <span class="grow"></span>
+        <el-button link type="primary" @click="loadQuota">刷新</el-button>
+      </div>
+      <el-table :data="quotaRows" border size="small" empty-text="本期没有超定额自付的单据">
+        <el-table-column prop="peNo" label="体检号" width="150" />
+        <el-table-column prop="name" label="姓名" width="90" />
+        <el-table-column prop="unitName" label="单位" min-width="170" show-overflow-tooltip />
+        <el-table-column label="人均定额" width="100" align="right"><template #default="s">{{ money(s.row.quotaAmount) }}</template></el-table-column>
+        <el-table-column label="项目合计" width="100" align="right"><template #default="s">{{ money(s.row.receivable) }}</template></el-table-column>
+        <el-table-column label="超定额自付" width="110" align="right"><template #default="s"><b class="over">{{ money(s.row.overQuota) }}</b></template></el-table-column>
+        <el-table-column prop="feeDetail" label="费用行" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="registerTime" label="登记时间" width="140" />
+      </el-table>
+    </div>
   </div>
 </template>
 <script setup>
@@ -29,10 +53,33 @@ import { ElMessage } from 'element-plus'
 import QueryForm from '@/components/QueryForm.vue'
 import ExportButton from '@/components/ExportButton.vue'
 import { campusOptions } from '@/api/mock'
+import { regApi } from '@/utils/reg'
 import { useUserStore } from '@/store/user'
 
 const store = useUserStore()
 const user = store.userInfo || {}
+
+// 超定额自付（定额体检）：真实数据取现场登记落库的 over_quota_amount 与 pe_order_fee
+const money = (v) => '¥' + Number(v || 0).toFixed(2)
+const quotaRows = ref([])
+const quotaSummary = ref({ count: 0, overTotal: 0, receivableTotal: 0 })
+function rangeParams() {
+  const r = query.examDate
+  if (Array.isArray(r) && r.length === 2) return { dateFrom: r[0], dateTo: r[1] }
+  const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  return { dateFrom: fmt(new Date(Date.now() - 29 * 864e5)), dateTo: fmt(new Date()) }
+}
+async function loadQuota() {
+  const empty = { count: 0, overTotal: 0, receivableTotal: 0 }
+  try {
+    const d = await regApi.overQuotaReport({ ...rangeParams(), size: 20 })
+    quotaRows.value = d?.records || []
+    quotaSummary.value = d?.summary || empty
+  } catch (e) {
+    quotaRows.value = []
+    quotaSummary.value = empty
+  }
+}
 const queryRef = ref()
 const query = reactive({ campus: '', examDate: '', dept: '' })
 const fields = [
@@ -86,9 +133,9 @@ function render() {
   })
 }
 function resize() { barChart?.resize(); lineChart?.resize(); pieChart?.resize() }
-function load(q) { renderCharts(); ElMessage.success('统计数据已按筛选条件刷新') }
+function load(q) { renderCharts(); loadQuota(); ElMessage.success('统计数据已按筛选条件刷新') }
 function renderCharts() { barChart?.dispose(); lineChart?.dispose(); pieChart?.dispose(); nextTick(render) }
-onMounted(async () => { await nextTick(); render(); window.addEventListener('resize', resize) })
+onMounted(async () => { await nextTick(); render(); loadQuota(); window.addEventListener('resize', resize) })
 onBeforeUnmount(() => { window.removeEventListener('resize', resize); barChart?.dispose(); lineChart?.dispose(); pieChart?.dispose() })
 </script>
 <style scoped lang="scss">
@@ -97,5 +144,12 @@ onBeforeUnmount(() => { window.removeEventListener('resize', resize); barChart?.
 .card-title { font-weight:600; margin-bottom:14px; }
 .chart { height:260px; }
 .export-row { display:flex; justify-content:flex-end; margin-top:14px; }
+/* 超定额自付（定额体检） */
+.mt14 { margin-top:14px; }
+.title-sub { margin-left:10px; font-weight:400; font-size:12px; color:#8a96a3; }
+.quota-sum { display:flex; align-items:center; gap:18px; margin-bottom:10px; font-size:12.5px; color:#5b6e81; }
+.quota-sum b { color:#1f2d3d; font-variant-numeric:tabular-nums; }
+.quota-sum b.over, .over { color:#b45309; }
+.grow { flex:1; }
 @media (max-width:1200px) { .chart-row { grid-template-columns:1fr; } }
 </style>

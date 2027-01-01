@@ -33,6 +33,10 @@ export const unit1Api = {
   settleList: (unitId) => get('/admin/v2/unit1/settle/list', { unitId }),
   unitSave: (data) => post('/admin/v2/unit1/unit/save', data),
   unitHide: (data) => post('/admin/v2/unit1/unit/hide', data),
+  /** 社会信用代码查重（单位窗体信用代码后的「查询」按钮） */
+  creditCheck: (credit) => get('/admin/v2/unit1/unit/credit-check', { credit }),
+  /** 单位登记字典：organizationType / area / industryCategory / economicType / enterpriseScale */
+  dictAll: () => get('/admin/v2/unit/dict-all'),
   ledgerUrl: (params) => {
     const qs = new URLSearchParams(params || {}).toString()
     return '/admin/v2/unit1/ledger.csv' + (qs ? '?' + qs : '')
@@ -54,7 +58,9 @@ export const inspectApi = {
   itemsUpdate: (data) => post('/admin/v2/inspect/items/update', data),
   health: (no) => get('/admin/v2/inspect/health', { no }),
   healthSave: (data) => post('/admin/v2/inspect/health/save', data),
-  healthDelete: (data) => post('/admin/v2/inspect/health/delete', data)
+  healthDelete: (data) => post('/admin/v2/inspect/health/delete', data),
+  consensus: (no) => get('/admin/v2/inspect/consensus', { no }),
+  consensusSave: (data) => post('/admin/v2/inspect/consensus/save', data)
 }
 
 /* ============ 科室体检1 ============ */

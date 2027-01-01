@@ -175,25 +175,44 @@ function footer(center, slip) {
   </div>`
 }
 
-/** 同科室合并：一个科室一组，项目名之间用英文逗号分隔（保持导检单排序）。 */
+/** 科室列取值：有真实科室就用科室，缺失时用位置，两者都没有留「—」。 */
+function deptCellOf(it) {
+  const d = String(it.dept || '').trim()
+  if (d && d !== '未分科室' && d !== '检查科室') return d
+  const p = String(it.place || '').trim()
+  if (p && p !== '检查科室') return p
+  return '—'
+}
+
+/**
+ * 同科室合并：一个科室一组，项目名之间用英文逗号分隔（保持导检单排序）。
+ * 科室（位置）都取不到的项各自单独成行，避免把不相干项目并进同一个「—」格。
+ */
 function groupByDept(items) {
+  const groups = []
   const map = new Map()
-  items.forEach((it) => {
-    const key = String(it.dept || it.place || '检查科室').trim() || '检查科室'
-    if (!map.has(key)) map.set(key, [])
-    map.get(key).push(it)
+  items.forEach((it, i) => {
+    const dept = deptCellOf(it)
+    const key = dept === '—' ? `__single_${i}` : dept
+    if (!map.has(key)) {
+      const g = { dept, list: [] }
+      map.set(key, g)
+      groups.push(g)
+    }
+    map.get(key).list.push(it)
   })
-  return [...map.entries()]
+  return groups
 }
 
 // ---------------- 五套版式 ----------------
 
 function layoutStd(slip, center) {
   const items = itemsOf(slip)
+  // 同一科室合并一行（项目名逗号分隔）；科室缺失的项各自成行，序号按合并后的行递增
   const groups = groupByDept(items)
-  const rows = groups.map(([dept, list], i) => `<tr>
-    <td class="c-no">${pad2(i + 1)}</td><td>${esc(list.map((x) => x.name).join(', '))}</td>
-    <td>${esc(dept)}</td><td class="c-mid"><span class="chk"></span></td><td></td></tr>`).join('')
+  const rows = groups.map((g, i) => `<tr>
+    <td class="c-no">${pad2(i + 1)}</td><td>${esc(g.list.map((x) => x.name).join(', '))}</td>
+    <td>${esc(g.dept)}</td><td class="c-mid"><span class="chk"></span></td><td></td></tr>`).join('')
   return `${header(slip, center, '体检导检单')}${metaBar(slip)}${infoGrid(slip)}
     ${tipBox(center.tip || '空腹项目（抽血、腹部彩超）请于 10:00 前完成，检查前禁食 8~12 小时；腹部彩超需憋尿，检查前 30 分钟饮水约 500ml；全部完成后将本单交回导检台。')}
     ${section('检查项目（同科室合并一栏，请按顺序逐项完成）')}

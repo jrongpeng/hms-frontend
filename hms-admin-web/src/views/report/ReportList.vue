@@ -9,16 +9,15 @@
         <el-radio-button value="实时生成">实时生成</el-radio-button>
         <el-radio-button value="预生成">预生成</el-radio-button>
       </el-radio-group>
-      <ExportButton :rows="rows" :columns="columns" file-name="体检报告清单" :operator="user.username" :real-name="user.username" />
+      <ExportButton ref="exportRef" :rows="rows" :columns="columns" file-name="体检报告清单" :operator="user.username" :real-name="user.username" />
     </div>
 
-    <ProTable ref="tableRef" :columns="columns" :fetch="fetch" selectable actions action-width="260" storage-key="hms-cols-report" @selection-change="onSelect" @export="exportAll">
+    <ProTable ref="tableRef" :columns="columns" :fetch="fetch" selectable actions action-width="260" storage-key="hms-cols-report" hide-export @selection-change="onSelect" @export="exportAll">
       <template #toolbar>
         <span class="text-muted">个人 / 团体报告均由 PDF 模板填充生成</span>
         <el-button type="primary" plain @click="openGenerate">生成报告</el-button>
         <el-button type="warning" plain :disabled="!selected.length" @click="batchPublish">批量发放</el-button>
         <el-button type="success" plain :loading="groupDownloading" @click="downloadGroupReport">下载团体报告 PDF</el-button>
-        <ExportButton ref="exportRef" :rows="selected.length ? selected : rows" :columns="columns" file-name="体检报告清单" :operator="user.username" :real-name="user.username" />
       </template>
       <template #col-abnormalCount="{ row }"><span :class="{ abnormal: row.abnormalCount > 0 }">{{ row.abnormalCount }} 项</span></template>
       <template #col-status="{ row }"><el-tag size="small" :type="row.reportStatus >= 3 ? 'success' : 'warning'">{{ row.statusText }}</el-tag></template>

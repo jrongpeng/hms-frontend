@@ -5,7 +5,7 @@
       <el-switch v-model="alertEnabled" active-text="开启" inactive-text="关闭" @change="saveSwitch" />
       <ExportButton :rows="selected.length ? selected : []" :columns="columns" file-name="阳性告警清单" :operator="user.username" :real-name="user.username" />
     </div>
-    <ProTable ref="tableRef" :columns="columns" :fetch="fetch" selectable actions action-width="220" storage-key="hms-cols-positive" @selection-change="onSelect">
+    <ProTable ref="tableRef" :columns="columns" :fetch="fetch" selectable actions action-width="220" storage-key="hms-cols-positive" hide-export @selection-change="onSelect">
       <template #toolbar>
         <el-button :icon="Bell" :disabled="!selected.length" @click="notifySelected">批量通知</el-button>
         <el-button v-perm="'exam:result'" :icon="Refresh" @click="tableRef.load()">重新计算分级</el-button>

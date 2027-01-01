@@ -56,6 +56,11 @@ export const v2Api = {
   filterConfig: (pageCode) => get('/table-filter/config', { pageCode }),
   filterConditions: (pageCode) => get('/table-filter/conditions', { pageCode, userId: currentUser().username || 'admin' }),
   saveFilterConditions: (pageCode, conditions) => post('/table-filter/conditions', { ...ctx(pageCode, 'table.filter'), pageCode, conditions }),
+  // 表格列设置（显示列 + 列顺序，按当前操作人员存库）
+  columnPrefGet: (pageCode) => get('/table-column/get', { pageCode }),
+  columnPrefSave: (data) => post('/table-column/save', { ...ctx(data?.pageCode || '', 'table.column.save'), ...data }),
+  columnPrefReset: (data) => post('/table-column/reset', { ...ctx(data?.pageCode || '', 'table.column.reset'), ...data }),
+  columnPrefList: (pageCode) => get('/table-column/list', { pageCode }),
   // 控制台点击统计与常用功能排序
   menuTop: (limit = 8) => get('/menu-stat/top', { userId: currentUser().username || 'admin', limit }),
   menuClick: (menuCode, menuName) => post('/menu-stat/click', {
@@ -231,7 +236,8 @@ export const defaultParams = {
   'print.printer.name': '',
   'print.pdf.dir': 'D:/hms-print',
   'discount.personal.max': '85.00',
-  'tab.close.confirm': 'false'
+  'tab.close.confirm': 'false',
+  'ui.ai.float.show': 'true'
 }
 
 export async function loadParams() {

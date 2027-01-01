@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>检前问诊问卷</title>
+<style>
+  /* ===== 基础 ===== */
+  *{box-sizing:border-box}
+  :root{
+    --ink:#1b2430; --sub:#6b7684; --line:#e4e9ef; --line-2:#eef2f6;
+    --teal:#0f766e; --teal-dark:#0b5b55; --teal-soft:#ecf8f6;
+    --bg:#f4f6f8; --card:#fff; --warn:#dd4a3a;
+  }
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:14px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit}
+
+  /* ===== 顶栏 ===== */
+  .topbar{
+    position:sticky; top:0; z-index:30; background:rgba(255,255,255,.92);
+    backdrop-filter:saturate(1.6) blur(8px); border-bottom:1px solid var(--line);
+  }
+  .topbar-in{max-width:1180px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; gap:20px}
+  .brand-mark{width:32px;height:32px;border-radius:9px;background:var(--teal);display:grid;place-items:center;flex:none}
+  .brand-mark svg{width:18px;height:18px}
+  .brand-txt h1{font-size:15px;margin:0;font-weight:600;letter-spacing:.2px}
+  .brand-txt p{margin:1px 0 0;font-size:11.5px;color:var(--sub)}
+  .progress-wrap{margin-left:auto;display:flex;align-items:center;gap:12px;min-width:260px}
+  .progress-meta{font-size:12px;color:var(--sub);white-space:nowrap}
+  .progress-meta b{color:var(--teal);font-size:13px}
+  .progress-track{flex:1;height:6px;border-radius:99px;background:#e8edf2;overflow:hidden}
+  .progress-track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#14b8a6,#0f766e);transition:width .3s ease}
+
+  /* ===== 版心 ===== */
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 24px 96px;display:grid;grid-template-columns:196px minmax(0,1fr);gap:22px;align-items:start}
+
+  /* ===== 受检人条 ===== */
+  .person{max-width:1180px;margin:14px auto 0;padding:11px 16px;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px}
+  .person[hidden]{display:none}
+  .person-avatar{width:34px;height:34px;border-radius:50%;background:var(--teal-soft);color:var(--teal-dark);display:grid;place-items:center;font-size:13px;font-weight:600;flex:none}
+  .person-main{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}
+  .person-main b{font-size:14.5px}
+  .person-meta{font-size:12.5px;color:var(--sub)}
+  .person-tip{margin-left:auto;font-size:11.5px;color:#9aa6b3;white-space:nowrap}
+  @media (max-width:900px){ .person{margin:10px 12px 0;padding:9px 12px} .person-tip{display:none} }
+
+  /* ===== 左侧导航 ===== */
+  .nav{position:sticky;top:76px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+  .nav-title{font-size:11px;letter-spacing:.12em;color:#93a0ad;padding:6px 10px 8px}
+  .nav a{display:flex;gap:9px;align-items:center;padding:9px 10px;border-radius:9px;text-decoration:none;color:#41505f;font-size:13px;transition:.15s}
+  .nav a:hover{background:#f6f9fb}
+  .nav a.on{background:var(--teal-soft);color:var(--teal-dark);font-weight:600}
+  .nav a i{width:19px;height:19px;border-radius:50%;background:#eef2f6;color:#8a97a5;font-style:normal;font-size:11px;display:grid;place-items:center;flex:none}
+  .nav a.on i{background:#cdeae5;color:var(--teal-dark)}
+  .nav a b{margin-left:auto;font-weight:400;font-size:11px;color:#a3aeba}
+  .nav a.done b{color:#12866f}
+
+  /* ===== 卡片 ===== */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:18px;overflow:hidden;scroll-margin-top:82px}
+  .card-head{display:flex;align-items:center;gap:11px;padding:15px 20px;border-bottom:1px solid var(--line-2)}
+  .card-no{width:24px;height:24px;border-radius:8px;background:var(--teal-soft);color:var(--teal-dark);font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+  .card-head h2{font-size:15px;margin:0;font-weight:600}
+  .card-head span{font-size:12px;color:#9aa6b3;margin-left:2px}
+  .card-body{padding:6px 20px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 22px}
+
+  /* ===== 单题 ===== */
+  .q{padding:13px 0;border-bottom:1px dashed #edf1f5;min-width:0}
+  .q:last-child{border-bottom:0}
+  .q.full{grid-column:1/-1}
+  .q-label{display:flex;gap:6px;font-size:13px;color:#3d4a58;font-weight:600;margin-bottom:9px;align-items:baseline}
+  .q-label em{font-style:normal;color:var(--teal);font-size:12px;font-weight:600}
+  .q-label s{text-decoration:none;font-weight:400;color:#a2adb9;font-size:11.5px}
+  .q-label i{font-style:normal;color:var(--warn);margin-left:2px}
+
+  /* 单选 / 多选 胶囊 */
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{position:relative;display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;font-size:13px;color:#46535f;transition:.15s;user-select:none}
+  .opt:hover{border-color:#bcd7d2;background:#fbfefd}
+  .opt input{position:absolute;opacity:0;width:0;height:0}
+  .opt .dot{width:14px;height:14px;border-radius:50%;border:1.5px solid #c9d2dc;flex:none;display:grid;place-items:center;transition:.15s}
+  .opt .dot::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff;transform:scale(0);transition:.15s}
+  .opt .box{width:14px;height:14px;border-radius:4px;border:1.5px solid #c9d2dc;flex:none;display:grid;place-items:center;transition:.15s}
+  .opt .box svg{width:9px;height:9px;opacity:0;transition:.15s}
+  .opt.ck.checked{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark);font-weight:600}
+  .opt.ck.checked .box{background:var(--teal);border-color:var(--teal)}
+  .opt.ck.checked .box svg{opacity:1}
+  .opt.rad.checked{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark);font-weight:600}
+  .opt.rad.checked .dot{border-color:var(--teal);background:var(--teal)}
+  .opt.rad.checked .dot::after{transform:scale(1)}
+  .opt.err{border-color:var(--warn);background:#fdf1ef}
+
+  /* 输入控件 */
+  .inp,.sel{width:100%;height:36px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 11px;font-size:13px;color:var(--ink);outline:none;transition:.15s;font-family:inherit}
+  .inp::placeholder{color:#b3bdc8}
+  .inp:focus,.sel:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,118,110,.10)}
+  .sel{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%238a97a5' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 11px center;padding-right:28px}
+  .sel.on{color:var(--ink)}
+  .sel:invalid,.sel.empty{color:#b3bdc8}
+  textarea.inp{height:auto;min-height:76px;padding:9px 11px;line-height:1.6;resize:vertical}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .row .sel{flex:1 1 0;min-width:0}
+  .row .inp{flex:1 1 0;min-width:0}
+  .unit{font-size:12.5px;color:var(--sub);white-space:nowrap;padding:0 2px}
+  .fixed{width:84px;flex:none !important}
+  .ymd{width:96px;letter-spacing:.5px}
+  .tiny{width:64px;flex:none !important;text-align:center}
+  .addr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .addr-grid .wide{grid-column:span 1}
+  .addr2{display:grid;grid-template-columns:1.4fr .9fr;gap:8px}
+
+  /* ===== 底部操作 ===== */
+  .footbar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+  .footbar-in{max-width:1180px;margin:0 auto;padding:11px 24px;display:flex;align-items:center;gap:14px}
+  .foot-sum{font-size:12.5px;color:var(--sub)}
+  .foot-sum b{color:var(--teal);font-size:14px}
+  .foot-actions{margin-left:auto;display:flex;gap:10px}
+  .btn{height:38px;padding:0 20px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#41505f;font-size:13.5px;cursor:pointer;transition:.15s}
+  .btn:hover{background:#f7fafb;border-color:#cfdae3}
+  .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+  .btn.primary:hover{background:var(--teal-dark);border-color:var(--teal-dark)}
+  .btn.ghost{border-color:transparent;color:var(--sub)}
+  .btn.ghost:hover{background:#f4f7f9;border-color:transparent;color:#33414f}
+
+  /* 提示条 */
+  .toast{position:fixed;left:50%;bottom:74px;transform:translate(-50%,10px);background:#12232e;color:#fff;font-size:13px;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.22s;z-index:40;max-width:min(560px,90vw)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.err{background:#b93a2c}
+
+  /* 提交弹层 */
+  .mask{position:fixed;inset:0;background:rgba(18,30,40,.42);display:none;place-items:center;z-index:50;padding:24px}
+  .mask.show{display:grid}
+  .dialog{background:#fff;border-radius:16px;width:min(520px,94vw);max-height:82vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(12,30,44,.24)}
+  .dlg-head{padding:18px 22px 12px;border-bottom:1px solid var(--line-2)}
+  .dlg-head h3{margin:0;font-size:15px}
+  .dlg-head p{margin:4px 0 0;font-size:12.5px;color:var(--sub)}
+  .dlg-body{padding:14px 22px;overflow:auto}
+  .dlg-row{display:flex;gap:10px;padding:6px 0;font-size:13px;border-bottom:1px dashed #f0f4f8}
+  .dlg-row:last-child{border-bottom:0}
+  .dlg-row span{color:#93a0ad;flex:none;width:132px}
+  .dlg-row b{font-weight:500;color:#2c3a47}
+  .dlg-foot{padding:12px 22px 16px;display:flex;justify-content:flex-end;gap:10px}
+
+  /* ===== 响应式 ===== */
+  @media (max-width:900px){
+    .wrap{grid-template-columns:minmax(0,1fr);padding:14px 14px 104px}
+    .nav{position:static;display:flex;gap:8px;overflow:auto;padding:8px;border-radius:12px}
+    .nav-title,.nav a b{display:none}
+    .nav a{padding:7px 11px;white-space:nowrap;border:1px solid var(--line)}
+    .nav a.on{border-color:#b7e0d9}
+    .card-body{padding:4px 14px 6px;grid-template-columns:minmax(0,1fr)}
+    .q.full{grid-column:auto}
+    .addr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .topbar-in{padding:10px 14px;gap:12px}
+    .progress-wrap{min-width:0;flex:1}
+    .brand-txt p{display:none}
+    .footbar-in{padding:10px 14px;gap:10px}
+    .foot-sum{display:none}
+    .foot-actions{width:100%}
+    .btn{flex:1}
+  }
+  @media print{
+    .topbar,.nav,.footbar,.toast{display:none}
+    body{background:#fff}
+    .wrap{display:block;max-width:none;padding:0}
+    .card{break-inside:avoid;border-color:#d8dee5}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶栏 ===== -->
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21s-7-4.6-7-10a4.2 4.2 0 0 1 7-3.2A4.2 4.2 0 0 1 19 11c0 5.4-7 10-7 10z"/>
+      </svg>
+    </div>
+    <div class="brand-txt">
+      <h1>检前问诊问卷</h1>
+      <p>健康体检 · 个人信息与生活方式采集（共 23 题，约 3 分钟）</p>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-track"><i id="bar"></i></div>
+      <div class="progress-meta">已填 <b id="doneNum">0</b> / 23</div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 受检人条（从在检管理1 带过来） ===== -->
+<div class="person" id="personBar" hidden>
+  <span class="person-avatar" id="pAvatar">受</span>
+  <div class="person-main">
+    <b id="pName">受检人</b>
+    <span id="pMeta" class="person-meta"></span>
+  </div>
+  <span class="person-tip">共识问卷 · 请如实填写，提交后与本次体检资料一并归档</span>
+</div>
+
+<div class="wrap">
+  <!-- ===== 左侧导航 ===== -->
+  <nav class="nav" id="nav"></nav>
+  <!-- ===== 表单区 ===== -->
+  <main id="form"></main>
+</div>
+
+<!-- ===== 底部操作 ===== -->
+<div class="footbar">
+  <div class="footbar-in">
+    <div class="foot-sum">共 23 题，已完成 <b id="doneNum2">0</b> 项</div>
+    <div class="foot-actions">
+      <button class="btn ghost" id="btnSave">存草稿</button>
+      <button class="btn" id="btnClear">清空重填</button>
+      <button class="btn primary" id="btnSubmit">提交问卷</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== 提交结果层 ===== -->
+<div class="mask" id="mask">
+  <div class="dialog">
+    <div class="dlg-head">
+      <h3>问卷已提交</h3>
+      <p>以下为本次填写内容，已同步至体检登记资料。</p>
+    </div>
+    <div class="dlg-body" id="dlgBody"></div>
+    <div class="dlg-foot">
+      <button class="btn" id="dlgClose">继续查看</button>
+      <button class="btn primary" id="dlgOk">完成</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   数据模型：4 段 / 23 题
+   type: radio 单选 | check 多选 | select 下拉 | text 文本
+         textarea 多行 | ym 年+月 | addr 地址组合 | dur 时长
+   ============================================================ */
+const PROVINCES = ["北京市","天津市","河北省","山西省","内蒙古自治区","辽宁省","吉林省","黑龙江省","上海市","江苏省","浙江省","安徽省","福建省","江西省","山东省","河南省","湖北省","湖南省","广东省","广西壮族自治区","海南省","重庆市","四川省","贵州省","云南省","西藏自治区","陕西省","甘肃省","青海省","宁夏回族自治区","新疆维吾尔自治区","香港特别行政区","澳门特别行政区","台湾省"];
+const NATIONS = ["汉族","蒙古族","回族","藏族","维吾尔族","苗族","彝族","壮族","布依族","朝鲜族","满族","侗族","瑶族","白族","土家族","哈尼族","哈萨克族","傣族","黎族","傈僳族","佤族","畲族","高山族","拉祜族","水族","东乡族","纳西族","景颇族","柯尔克孜族","土族","达斡尔族","仫佬族","羌族","布朗族","撒拉族","毛南族","仡佬族","锡伯族","阿昌族","普米族","塔吉克族","怒族","乌孜别克族","俄罗斯族","鄂温克族","德昂族","保安族","裕固族","京族","塔塔尔族","独龙族","鄂伦春族","赫哲族","门巴族","珞巴族","基诺族","其他"];
+
+const SECTIONS = [
+  {
+    id:"basic", no:"1", title:"个人基本信息", desc:"身份、职业与居住情况",
+    items:[
+      {id:"sex", label:"性别", type:"radio", opts:["男","女"]},
+      {id:"nation", label:"民族", type:"select", opts:NATIONS, ph:"请选择民族"},
+      {id:"birth", label:"出生日期", type:"ym"},
+      {id:"edu", label:"文化程度", type:"radio", opts:["研究生及以上","大学本科或专科","初中、高中、中专、技校","小学及以下"], full:true},
+      {id:"marriage", label:"婚姻状况", type:"radio", opts:["未婚","已婚","离异","丧偶","其他"], full:true},
+      {id:"job", label:"职业", type:"radio", opts:["国家公务员","专业技术人员","职员","企业管理人员","工人","农民","学生","现役军人","自由职业者","个体经营者","无业人员","退（离）休人员","其他"], full:true},
+      {id:"homeAddr", label:"现家庭常驻地址", type:"addr", full:true},
+      {id:"workAddr", label:"工作单位所在地址", type:"addr", full:true}
+    ]
+  },
+  {
+    id:"health", no:"2", title:"健康状况及家族史", desc:"既往史、手术输血史与身心状态",
+    items:[
+      {id:"feel", label:"近一年内，您觉得您的健康状况怎么样", type:"radio", opts:["很好","好","一般","不好","很不好"], full:true},
+      {id:"operation", label:"本人手术史", type:"radio", opts:["无","有"]},
+      {id:"transfusion", label:"本人输血史", type:"radio", opts:["无","有"]},
+      {id:"allergy", label:"药物过敏史", type:"textarea", ph:"如无请填「无」；如有请写明药物名称与反应表现", full:true, optional:true},
+      {id:"stress", label:"心理压力大或紧张", type:"radio", opts:["无","有"]},
+      {id:"sleep", label:"睡眠问题", type:"radio", opts:["无","有"]},
+      {id:"disease", label:"本人疾病史", type:"radio", opts:["无","有"], full:true}
+    ]
+  },
+  {
+    id:"life", no:"3", title:"生活方式信息", desc:"吸烟、饮酒与饮食习惯",
+    items:[
+      {id:"smoke", label:"您吸烟吗", type:"radio", opts:["吸烟","不吸烟但有被动吸烟","不吸烟且没有被动吸烟","已戒烟"], full:true},
+      {id:"drink", label:"您过去一年饮酒情况", type:"radio", opts:["不饮酒","已戒酒","每月少于1次","每月1-10次","每月超过10次"], full:true},
+      {id:"diet", label:"您的饮食习惯", type:"radio", opts:["荤素均衡","荤食为主","素食为主"], full:true},
+      {id:"taste", label:"您的饮食习惯且口味偏于", hint:"可多选", type:"check", opts:["多盐","多油","多糖","辛辣","清淡"], full:true}
+    ]
+  },
+  {
+    id:"sport", no:"4", title:"运动情况调查", desc:"最近 7 天的体力活动与久坐时间",
+    items:[
+      {id:"vigorous", label:"最近 7 天内，您有几天做了剧烈的体力活动，如提重物、挖掘、有氧活动、快速骑车等", type:"radio", opts:["无相关体力活动","1~2天/周","3~5天/周",">5天/周"], full:true},
+      {id:"moderate", label:"最近 7 天内，您有几天做了适度的体力活动，如提轻的物品、以平常的速度骑车、双人网球运动等（不包括走路）", type:"radio", opts:["无相关体力活动","1~2天/周","3~5天/周",">5天/周"], full:true},
+      {id:"walk", label:"最近 7 天内，您有几天步行，且每一次至少 10 分钟", type:"radio", opts:["无相关体力活动","1~2天/周","3~5天/周",">5天/周"], full:true},
+      {id:"sit", label:"最近 7 天内，工作日您有多久是坐着的", type:"dur", full:true}
+    ]
+  }
+];
+
+/* ============ 状态 ============ */
+/* 在检管理1 打开时带的参数：peNo / name / sex / age / birth / nation */
+const QS = new URLSearchParams(location.search);
+const PE = {
+  peNo: (QS.get("peNo") || "").trim(),
+  name: (QS.get("name") || "").trim(),
+  sex: (QS.get("sex") || "").trim(),
+  age: (QS.get("age") || "").trim(),
+  birth: (QS.get("birth") || "").trim(),   // yyyy-MM-dd 或 yyyy-MM
+  nation: (QS.get("nation") || "").trim()
+};
+const KEY = "hms_consensus_questionnaire_v1" + (PE.peNo ? ":" + PE.peNo : "");
+const state = {sex:"",nation:"",birthY:"",birthM:"",edu:"",marriage:"",job:"",
+  home:["","","",""], homeYears:"", work:["","","",""], workYears:"",
+  feel:"",operation:"",transfusion:"",allergy:"",stress:"",sleep:"",disease:"",
+  smoke:"",drink:"",diet:"",taste:[],vigorous:"",moderate:"",walk:"",sitH:"",sitM:""};
+
+const TOTAL = SECTIONS.reduce((n,s)=>n+s.items.length,0);
+const qEls = {};  // id -> {wrap, get, set}
+
+/* ============ 渲染 ============ */
+const navEl = document.getElementById("nav");
+const formEl = document.getElementById("form");
+
+/* 题号（Q1…Q23）先建好，模板里要用 */
+let qIdx = 0; const qMap = {};
+SECTIONS.forEach(s=>s.items.forEach(it=>{ qIdx++; qMap[it.id]=qIdx }));
+function qIndexOf(id){return qMap[id]}
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+navEl.innerHTML = '<div class="nav-title">问卷目录</div>' + SECTIONS.map((s,i)=>
+  `<a href="#sec-${s.id}" data-sec="${s.id}"${i===0?' class="on"':''}><i>${s.no}</i>${esc(s.title)}<b data-cnt="${s.id}">0/${s.items.length}</b></a>`).join("");
+
+formEl.innerHTML = SECTIONS.map(s=>`
+  <section class="card" id="sec-${s.id}">
+    <div class="card-head">
+      <span class="card-no">${s.no}</span>
+      <h2>${esc(s.title)}</h2>
+      <span>${esc(s.desc)}</span>
+    </div>
+    <div class="card-body">
+      ${s.items.map(it=>`<div class="q${it.full?' full':''}" data-q="${it.id}">
+        <div class="q-label"><em>Q${qIndexOf(it.id)}</em>${esc(it.label)}${it.optional?'<s>选填</s>':''}${it.hint?`<s>${esc(it.hint)}</s>`:''}</div>
+        ${controlHtml(it)}
+      </div>`).join("")}
+    </div>
+  </section>`).join("");
+
+/* 题号已在上面建好，这里不再重复定义 */
+
+function controlHtml(it){
+  if(it.type==="radio"||it.type==="check"){
+    const cls = it.type==="check"?"ck":"rad";
+    return `<div class="opts">${it.opts.map(o=>`
+      <label class="opt ${cls}" data-val="${esc(o)}">
+        <input type="${it.type==="check"?"checkbox":"radio"}" name="${it.id}" value="${esc(o)}">
+        ${it.type==="check"
+          ? `<span class="box"><svg viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5.2 4 7.6 8.5 2.6"/></svg></span>`
+          : `<span class="dot"></span>`}
+        <span>${esc(o)}</span>
+      </label>`).join("")}</div>`;
+  }
+  if(it.type==="select"){
+    return `<select class="sel empty" data-f="${it.id}"><option value="">${esc(it.ph||"请选择")}</option>${it.opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
+  }
+  if(it.type==="textarea"){
+    return `<textarea class="inp" data-f="${it.id}" placeholder="${esc(it.ph||"")}"></textarea>`;
+  }
+  if(it.type==="text"){
+    return `<input class="inp" data-f="${it.id}" placeholder="${esc(it.ph||"")}">`;
+  }
+  if(it.type==="ym"){
+    return `<div class="row">
+      <input class="inp fixed ymd" data-f="birthY" inputmode="numeric" maxlength="4" placeholder="2001"><span class="unit">年</span>
+      <select class="sel empty" data-f="birthM" style="width:96px;flex:none"><option value="">月</option>${Array.from({length:12},(_,i)=>`<option>${String(i+1).padStart(2,"0")}</option>`).join("")}</select>
+    </div>`;
+  }
+  if(it.type==="addr"){
+    const p = it.id==="homeAddr"?"home":"work";
+    const y = it.id==="homeAddr"?"homeYears":"workYears";
+    return `<div class="addr2">
+      <div class="addr-grid">
+        <select class="sel empty" data-a="${p}0"><option value="">省</option>${PROVINCES.map(v=>`<option>${esc(v)}</option>`).join("")}</select>
+        <input class="inp" data-a="${p}1" placeholder="市">
+        <input class="inp" data-a="${p}2" placeholder="区县">
+        <input class="inp" data-a="${p}3" placeholder="街道乡镇">
+      </div>
+      <div class="row"><span class="unit">居住时长</span><input class="inp tiny" data-f="${y}" inputmode="numeric" placeholder="0"><span class="unit">年</span></div>
+    </div>`;
+  }
+  if(it.type==="dur"){
+    return `<div class="row"><span class="unit">平均每天</span>
+      <input class="inp tiny" data-f="sitH" inputmode="numeric" placeholder="0"><span class="unit">小时</span>
+      <input class="inp tiny" data-f="sitM" inputmode="numeric" placeholder="0"><span class="unit">分钟</span>
+    </div>`;
+  }
+  return "";
+}
+
+/* ============ 交互 ============ */
+document.addEventListener("click", e=>{
+  const opt = e.target.closest(".opt");
+  if(opt){
+    if(e.target.tagName === "INPUT") return;   // 原生控件自身触发的冒泡忽略
+    e.preventDefault();                        // 阻止 label 再触发一次原生 input 点击
+    const q = opt.closest(".q"); const id = q.dataset.q;
+    const val = opt.dataset.val;
+    const wrap = q.querySelector(".opts");
+    if(opt.classList.contains("ck")){
+      const arr = state[id] || [];
+      const i = arr.indexOf(val);
+      i<0 ? arr.push(val) : arr.splice(i,1);
+      state[id]=arr;
+      opt.classList.toggle("checked", i<0);
+    }else{
+      [...wrap.querySelectorAll(".opt")].forEach(o=>o.classList.remove("checked"));
+      opt.classList.add("checked");
+      state[id]=val;
+      wrap.querySelectorAll(".opt").forEach(o=>o.classList.remove("err"));
+    }
+    persist(); refresh();
+    return;
+  }
+  if(e.target.closest("#btnSave")){ persist(); toast("草稿已保存到本机"); }
+  if(e.target.closest("#btnClear")){
+    if(!confirm("确定清空已填内容，重新填写吗？")) return;
+    localStorage.removeItem(KEY);
+    location.reload();
+  }
+  if(e.target.closest("#btnSubmit")){ submit(); }
+  if(e.target.closest("#dlgClose")||e.target.closest("#dlgOk")){ document.getElementById("mask").classList.remove("show"); }
+});
+
+document.addEventListener("input", e=>{
+  const t = e.target;
+  if(t.matches("input[data-f],textarea[data-f],select[data-f]")){
+    state[t.dataset.f] = t.value;
+    if(t.tagName==="SELECT") t.classList.toggle("empty", !t.value);
+    t.closest(".q")?.querySelectorAll(".err").forEach(x=>x.classList.remove("err"));
+    persist(); refresh();
+  }
+  if(t.matches("[data-a]")){
+    const k = t.dataset.a;               // home0 / work2 ...
+    const p = k.slice(0,4), idx = +k.slice(4);
+    const arr = state[p]; arr[idx] = t.value;
+    if(t.tagName==="SELECT") t.classList.toggle("empty", !t.value);
+    persist(); refresh();
+  }
+});
+
+/* ============ 存档 ============ */
+function persist(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(_){}
+}
+function applyStateObj(o){
+  if(!o || typeof o !== "object") return;
+  Object.keys(o).forEach(k=>{
+    if(k==="home"||k==="work"){ state[k] = (o[k]||["","","",""]).slice(0,4); while(state[k].length<4) state[k].push(""); }
+    else state[k] = o[k];
+  });
+  // 回填单选 / 多选
+  SECTIONS.forEach(s=>s.items.forEach(it=>{
+    const q = document.querySelector(`.q[data-q="${it.id}"]`); if(!q) return;
+    if(it.type==="radio"){
+      const v = state[it.id];
+      if(v) q.querySelector(`.opt[data-val="${CSS.escape(v)}"]`)?.classList.add("checked");
+    }else if(it.type==="check"){
+      (state[it.id]||[]).forEach(v=>q.querySelector(`.opt[data-val="${CSS.escape(v)}"]`)?.classList.add("checked"));
+    }
+  }));
+  // 回填输入
+  document.querySelectorAll("[data-f]").forEach(el=>{
+    const v = state[el.dataset.f];
+    if(v!==undefined && v!==""){ el.value = v; if(el.tagName==="SELECT") el.classList.remove("empty"); }
+  });
+  document.querySelectorAll("[data-a]").forEach(el=>{
+    const k = el.dataset.a, p = k.slice(0,4), i = +k.slice(4);
+    const v = state[p][i];
+    if(v){ el.value = v; if(el.tagName==="SELECT") el.classList.remove("empty"); }
+  });
+}
+function restore(){
+  try{
+    const raw = localStorage.getItem(KEY); if(!raw) return;
+    applyStateObj(JSON.parse(raw));
+  }catch(_){}
+}
+
+/* ============ 答题判定 & 进度 ============ */
+function answered(it){
+  if(it.type==="addr"){
+    const p = it.id==="homeAddr"?"home":"work";
+    const y = it.id==="homeAddr"?"homeYears":"workYears";
+    return state[p].some(v=>String(v||"").trim()!=="") || String(state[y]||"").trim()!=="";
+  }
+  if(it.type==="ym") return String(state.birthY||"").trim()!=="" || String(state.birthM||"").trim()!=="";
+  if(it.type==="dur") return String(state.sitH||"").trim()!=="" || String(state.sitM||"").trim()!=="";
+  if(it.type==="check") return (state[it.id]||[]).length>0;
+  const v = state[it.id];
+  return Array.isArray(v) ? v.length>0 : String(v||"").trim()!=="";
+}
+
+function refresh(){
+  let done = 0;
+  SECTIONS.forEach(s=>{
+    let c = 0;
+    s.items.forEach(it=>{ if(answered(it)) c++; });
+    done += c;
+    const b = navEl.querySelector(`b[data-cnt="${s.id}"]`); if(b) b.textContent = c+"/"+s.items.length;
+    const a = navEl.querySelector(`a[data-sec="${s.id}"]`); if(a) a.classList.toggle("done", c===s.items.length);
+  });
+  const pct = Math.round(done/TOTAL*100);
+  document.getElementById("bar").style.width = pct+"%";
+  document.getElementById("doneNum").textContent = done;
+  document.getElementById("doneNum2").textContent = done;
+}
+
+/* ============ 提交 ============ */
+function submit(){
+  const missing = [];
+  SECTIONS.forEach(s=>s.items.forEach(it=>{
+    if(it.optional) return;
+    if(!answered(it)){
+      missing.push(it);
+      const q = document.querySelector(`.q[data-q="${it.id}"]`);
+      q?.querySelectorAll(".opt").forEach(o=>{ if(!o.classList.contains("checked")) o.classList.add("err"); });
+      q?.querySelectorAll("input,select,textarea").forEach(i=>i.classList.add("err"));
+    }
+  }));
+  if(missing.length){
+    toast(`还有 ${missing.length} 题未填写：「${missing[0].label}」`, true);
+    document.querySelector(`.q[data-q="${missing[0].id}"]`)?.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  if(!confirm("确认提交问卷？提交后如需修改请联系前台护士。")) return;
+  document.getElementById("dlgBody").innerHTML = SECTIONS.map(s=>`
+    ${s.items.map(it=>`<div class="dlg-row"><span>${esc(it.label)}</span><b>${esc(viewText(it))||"—"}</b></div>`).join("")}
+  `).join("");
+  document.getElementById("mask").classList.add("show");
+  persist();
+  /* 把结果回传给外层的在检管理1（同源 iframe） */
+  try{
+    if(window.parent && window.parent !== window){
+      window.parent.postMessage({
+        type:"hms-consensus-submitted",
+        peNo:PE.peNo, name:PE.name,
+        answers: {state: JSON.parse(JSON.stringify(state)), list: SECTIONS.flatMap(s=>s.items.map(it=>({section:s.title, q:it.label, a:viewText(it)})))},
+        at: Date.now()
+      }, "*");
+    }
+  }catch(_){}
+}
+
+/* 接收外层带出的历史答案（在检管理1 打开时推送） */
+window.addEventListener("message", (e)=>{
+  const d = e.data;
+  if(!d || d.type !== "hms-consensus-load") return;
+  try{
+    const o = typeof d.answers === "string" ? JSON.parse(d.answers) : d.answers;
+    const st = o && o.state ? o.state : o;
+    applyStateObj(st);
+    persist(); refresh();
+    toast("已带出上次填写的内容");
+  }catch(_){}
+});
+function viewText(it){
+  if(it.type==="addr"){
+    const p = it.id==="homeAddr"?"home":"work", y = it.id==="homeAddr"?"homeYears":"workYears";
+    const addr = state[p].filter(Boolean).join(" / ");
+    const yrs = String(state[y]||"").trim();
+    return [addr, yrs?`居住 ${yrs} 年`:""].filter(Boolean).join("，");
+  }
+  if(it.type==="ym") return [state.birthY?state.birthY+" 年":"", state.birthM?state.birthM+" 月":""].filter(Boolean).join("");
+  if(it.type==="dur") return `每天 ${state.sitH||0} 小时 ${state.sitM||0} 分钟`;
+  if(it.type==="check") return (state[it.id]||[]).join("、");
+  return state[it.id]||"";
+}
+
+/* ============ 提示 ============ */
+let toastTimer;
+function toast(msg, isErr){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.toggle("err", !!isErr);
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 2600);
+}
+
+/* ============ 目录高亮 ============ */
+const secEls = SECTIONS.map(s=>document.getElementById("sec-"+s.id));
+function onScroll(){
+  const y = window.scrollY + 100;
+  let cur = secEls[0];
+  secEls.forEach(el=>{ if(el && el.offsetTop <= y) cur = el; });
+  navEl.querySelectorAll("a").forEach(a=>a.classList.toggle("on", a.dataset.sec===cur.id.replace("sec-","")));
+}
+window.addEventListener("scroll", onScroll, {passive:true});
+
+/* ============ 启动 ============ */
+/* 受检人条 + 按在检管理1 带来的值预填（性别 / 出生日期 / 民族） */
+function applyPerson(){
+  if(!PE.peNo && !PE.name) return;
+  const bar = document.getElementById("personBar");
+  if(bar) bar.hidden = false;
+  document.getElementById("pName").textContent = PE.name || "受检人";
+  document.getElementById("pAvatar").textContent = (PE.name || "受").slice(0,1);
+  document.getElementById("pMeta").textContent =
+    [PE.peNo?`体检号 ${PE.peNo}`:"", PE.sex?`性别 ${PE.sex}`:"", PE.age?`${PE.age} 岁`:""].filter(Boolean).join(" · ");
+  document.title = (PE.name ? PE.name + " · " : "") + "共识问卷";
+
+  const sex = (PE.sex === "1" ? "男" : PE.sex === "2" ? "女" : PE.sex);
+  if(!state.sex && /^(男|女)$/.test(sex)){
+    state.sex = sex;
+    document.querySelector(`.q[data-q="sex"] .opt[data-val="${sex}"]`)?.classList.add("checked");
+  }
+  if(!state.birthY && PE.birth){
+    const m = String(PE.birth).match(/(\d{4})[-\/年]?(\d{1,2})?/);
+    if(m){
+      state.birthY = m[1];
+      if(m[2]) state.birthM = String(m[2]).padStart(2,"0");
+      const y = document.querySelector('[data-f="birthY"]'); if(y) y.value = state.birthY;
+      const mo = document.querySelector('[data-f="birthM"]');
+      if(mo && state.birthM){ mo.value = state.birthM; mo.classList.remove("empty"); }
+    }
+  }
+  if(!state.nation && PE.nation){
+    const n = PE.nation.replace(/族$/, "") + (PE.nation.endsWith("族") ? "族" : "族");
+    const hit = NATIONS.find(v => v === PE.nation || v === n || v.replace(/族$/,"") === PE.nation.replace(/族$/,""));
+    if(hit){
+      state.nation = hit;
+      const sel = document.querySelector('[data-f="nation"]');
+      if(sel){ sel.value = hit; sel.classList.remove("empty"); }
+    }
+  }
+}
+
+restore();
+applyPerson();
+refresh();
+onScroll();
+</script>
+</body>
+</html>

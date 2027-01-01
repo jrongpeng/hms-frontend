@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>单位合同信息 · 网页原型</title>
+<style>
+  :root{
+    --ink:#111827; --sub:#5b6772; --mute:#9aa4ae; --line:#e5e7eb; --line2:#eceef3;
+    --brand:#0f766e; --brand-d:#0b5f59; --brand-soft:#ecfdf5; --brand-line:#cfe9e4;
+    --bg:#f4f6f8; --warn:#dc2626; --amber:#b45309;
+    --r:12px; --sh:0 1px 2px rgba(16,24,40,.04),0 8px 24px -14px rgba(16,24,40,.16);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:13px/1.55 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  button{font:inherit;cursor:pointer}
+  input,select,textarea{font:inherit;color:inherit;outline:none}
+
+  /* ===== 顶栏 ===== */
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line2)}
+  .topbar-in{max-width:1320px;margin:0 auto;padding:11px 22px;display:flex;align-items:center;gap:14px}
+  .back{width:32px;height:32px;flex:none;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:#4b5563;transition:.15s}
+  .back:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+  .head{min-width:0}
+  .crumb{font-size:11.5px;color:var(--mute)}
+  .head h1{margin:2px 0 0;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .badge{display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 8px;border-radius:6px;font-size:11.5px;font-weight:400;
+    background:#f3f4f6;color:#4b5563;border:1px solid #e5e7eb}
+  .badge.ok{background:var(--brand-soft);color:var(--brand);border-color:var(--brand-line)}
+  .badge.amber{background:#fffbeb;color:var(--amber);border-color:#fde68a}
+  .badge i{width:5px;height:5px;border-radius:50%;background:currentColor}
+  .top-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .btn{height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:#374151;font-size:13px;transition:.15s;white-space:nowrap}
+  .btn:hover{border-color:#cfd4dc;background:#fafafa}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-d)}
+  .btn .cnt{display:inline-block;margin-left:6px;min-width:16px;height:16px;line-height:16px;padding:0 4px;border-radius:8px;
+    background:var(--brand-soft);color:var(--brand);font-size:10.5px;border:1px solid var(--brand-line)}
+
+  /* ===== 主体 ===== */
+  main{max-width:1320px;margin:0 auto;padding:14px 22px 96px;display:flex;flex-direction:column;gap:14px}
+  .card{background:#fff;border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--sh)}
+  .ch{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+  .ch .t{font-size:13.5px;font-weight:600;padding-left:9px;border-left:3px solid var(--brand);line-height:1.2}
+  .ch .s{font-size:11.5px;color:var(--mute)}
+  .ch .kpi{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
+  .kpi .k{font-size:11px;color:var(--mute)}
+  .kpi .v{font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+  .kpi .v.brand{color:var(--brand)}
+  .kpi .v.amber{color:var(--amber)}
+  .body{padding:6px 18px 18px}
+
+  .sec{padding-top:12px}
+  .sec+.sec{border-top:1px dashed var(--line2);margin-top:12px}
+  .sec-t{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#374151;margin-bottom:10px}
+  .sec-t:before{content:"";width:4px;height:4px;border-radius:50%;background:var(--brand)}
+  .sec-t .hint{font-weight:400;color:var(--mute);font-size:11px}
+  .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px;align-items:start}
+  .span2{grid-column:span 2}
+  .span3{grid-column:span 3}
+  .span4{grid-column:span 4}
+
+  /* ===== 浮动标签文本框 ===== */
+  .fl{position:relative;display:block}
+  .fl>input,.fl>textarea{
+    width:100%;height:38px;padding:15px 11px 5px;border:1px solid #d9dfe5;border-radius:9px;background:#fff;
+    font-size:13px;color:var(--ink);transition:border-color .15s,box-shadow .15s
+  }
+  .fl>textarea{height:auto;min-height:72px;padding:20px 11px 9px;resize:vertical;line-height:1.6}
+  .fl>input:hover,.fl>textarea:hover{border-color:#c6cfd8}
+  .fl>input:focus,.fl>textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,118,110,.10)}
+  .fl>span{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--mute);
+    padding:0 4px;background:#fff;pointer-events:none;transition:top .14s ease,transform .14s ease,font-size .14s ease,color .14s ease;white-space:nowrap}
+  .fl>textarea+span{top:19px;transform:none}
+  .fl>input:not(:placeholder-shown)+span,
+  .fl>textarea:not(:placeholder-shown)+span{top:0;transform:translateY(-50%);font-size:10.5px;font-weight:600;color:var(--brand)}
+  /* 鼠标移入也抬到左上角（与「有值」同一形态） */
+  .fl:hover>input+span,
+  .fl:hover>textarea+span{top:0;transform:translateY(-50%);font-size:10.5px;font-weight:600;color:var(--brand)}
+  .fl.pin>span{top:0;transform:translateY(-50%);font-size:10.5px;font-weight:600;color:var(--brand)}
+  .req{color:var(--warn);font-weight:700;margin-left:2px}
+  /* 这 9 个单位字段只在「体检类别=职业病体检」时必填（非职业病只要求单位名称） */
+  body:not(.occ) .req-occ{display:none}
+  /* 必填 = 红星红字：带星号的字段，标签文字也画成红色（压过 hover/pin/filled 的青色） */
+  .fl>span:has(> .req:not(.req-occ)),
+  .fl:hover>span:has(> .req:not(.req-occ)),
+  .fl.pin>span:has(> .req:not(.req-occ)),
+  .fl.sel>span:has(> .req:not(.req-occ)),
+  .fl.sel:hover>span:has(> .req:not(.req-occ)),
+  .fl.sel.filled>span:has(> .req:not(.req-occ)){color:var(--warn)!important}
+  body.occ .fl>span:has(> .req-occ),
+  body.occ .fl:hover>span:has(> .req-occ),
+  body.occ .fl.pin>span:has(> .req-occ),
+  body.occ .fl.sel>span:has(> .req-occ),
+  body.occ .fl.sel:hover>span:has(> .req-occ),
+  body.occ .fl.sel.filled>span:has(> .req-occ){color:var(--warn)!important}
+  .fl.bad>input,.fl.bad>textarea,.fl.sel.bad>select{border-color:#e6a5a5;background:#fffafa}
+
+  /* ===== 下拉（同样浮动标签） ===== */
+  .fl.sel>select{width:100%;height:38px;padding:14px 30px 4px 11px;border:1px solid #d9dfe5;border-radius:9px;background:#fff;
+    font-size:13px;appearance:none;-webkit-appearance:none;transition:border-color .15s,box-shadow .15s;cursor:pointer;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4.5 6 8l4-3.5' fill='none' stroke='%239aa4ae' stroke-width='1.4' stroke-linecap='round'/></svg>");
+    background-repeat:no-repeat;background-position:right 10px center}
+  .fl.sel>select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,118,110,.10)}
+  .fl.sel>span{top:50%;transform:translateY(-50%)}
+  .fl.sel.filled>span,.fl.sel:hover>span{top:0;transform:translateY(-50%);font-size:10.5px;font-weight:600;color:var(--brand)}
+
+  /* ===== 日期 ===== */
+  .fl.date>input[type=date]{padding:14px 10px 4px;color:var(--ink)}
+  .fl.date>span{top:0;transform:translateY(-50%);font-size:10.5px;font-weight:600;color:var(--brand)}
+  .fl.date>input[type=date]::-webkit-calendar-picker-indicator{opacity:.45;cursor:pointer}
+
+  .with-add{display:flex;gap:8px;align-items:center}
+  .with-add .fl{flex:1;min-width:0}
+  .add-btn{width:38px;height:38px;flex:none;border-radius:9px;border:1px solid var(--brand-line);background:var(--brand-soft);
+    color:var(--brand);font-size:17px;line-height:1;display:grid;place-items:center;transition:.15s}
+  .add-btn:hover{background:#dcf5ee}
+  .note{font-size:11.5px;color:var(--mute);margin-top:6px}
+
+  /* ===== 附件 ===== */
+  .attach{display:none;align-items:center;gap:8px;margin:0 18px 14px;padding:8px 12px;border:1px dashed var(--brand-line);
+    background:var(--brand-soft);border-radius:9px;font-size:12px;color:var(--brand)}
+  .attach.on{display:flex}
+  .attach .nm{font-weight:600}
+  .attach .kb{color:var(--mute);font-weight:400}
+  .attach .rm{margin-left:auto;border:0;background:transparent;color:var(--brand);font-size:12px}
+
+  /* ===== 底部操作条 ===== */
+  footer{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line2)}
+  .foot-in{max-width:1320px;margin:0 auto;padding:10px 88px 10px 22px;display:flex;align-items:center;gap:14px}
+  .sw{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:#374151;cursor:pointer;user-select:none}
+  .sw input{position:absolute;opacity:0;pointer-events:none}
+  .sw .tr{width:34px;height:19px;border-radius:10px;background:#d7dde2;position:relative;transition:.18s}
+  .sw .tr:after{content:"";position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .sw input:checked+.tr{background:var(--brand)}
+  .sw input:checked+.tr:after{transform:translateX(15px)}
+  .foot-hint{font-size:11.5px;color:var(--mute)}
+  .foot-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+  /* ===== 弹窗（沿用版一样式） ===== */
+  .mask{position:fixed;inset:0;background:rgba(16,24,32,.38);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+  .mask.on{display:flex}
+  .modal{background:#fff;border-radius:12px;box-shadow:0 18px 44px rgba(16,24,32,.18);display:flex;flex-direction:column;
+    width:100%;max-width:520px;max-height:calc(100vh - 64px);overflow:hidden}
+  .modal.lg{max-width:880px}
+  .mh{display:flex;align-items:center;gap:10px;padding:15px 18px 12px;border-bottom:1px solid var(--line2)}
+  .mh b{font-size:14.5px}
+  .mh .s{font-size:11.5px;color:var(--mute)}
+  .mh .x{margin-left:auto;border:0;background:transparent;color:var(--mute);font-size:18px;line-height:1}
+  .mh .x:hover{color:#4b5563}
+  .mtools{display:flex;align-items:center;gap:10px;padding:12px 18px}
+  .mtools .fl{flex:1;max-width:320px}
+  .mtools .fl>input{height:34px;padding:13px 10px 3px;font-size:12.5px}
+  .mtools .tip{margin-left:auto;font-size:11.5px;color:var(--mute)}
+  .mbody{flex:1;min-height:0;overflow:auto;padding:0 18px 4px}
+  .mf{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--line2);font-size:12px;color:var(--sub)}
+  .mf .sum{margin-right:auto}
+  .mf .sum b{color:var(--brand);font-weight:600}
+  .btn.ghost{background:#fff;border-color:var(--line);color:var(--sub)}
+  .btn.danger{color:#dd4a3a;border-color:#f2d3cf;background:#fff}
+  .btn.danger:hover{background:#fff5f4}
+
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+  thead th{position:sticky;top:0;background:#f7f9fa;color:var(--sub);font-size:11.5px;font-weight:600;text-align:left;
+    padding:7px 8px;border-bottom:1px solid var(--line2);white-space:nowrap;z-index:1}
+  tbody td{padding:7px 8px;border-bottom:1px solid #f1f3f5;vertical-align:middle}
+  tbody tr:hover{background:#f8fbfa}
+  tbody tr.on{background:#f2faf8}
+  .c-chk{width:34px;text-align:center}
+  .c-dept{width:96px;color:var(--sub);white-space:nowrap}
+  .c-price{width:82px;text-align:right;font-variant-numeric:tabular-nums;color:var(--sub)}
+  .c-year{width:108px}
+  .c-year select{height:28px;border:1px solid #d9dfe5;border-radius:7px;padding:0 6px;font-size:12px;background:#fff;width:100%}
+  .nm{font-weight:500}
+  .empty{padding:34px 0;text-align:center;color:var(--mute);font-size:12.5px}
+
+  .pick{display:flex;flex-direction:column;gap:6px;padding:4px 0 8px}
+  .pick .row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line2);border-radius:9px;cursor:pointer}
+  .pick .row:hover{border-color:var(--brand-line);background:#f8fbfa}
+  .pick .row.on{border-color:var(--brand);background:var(--brand-soft)}
+  .pick .row .code{font-family:Consolas,monospace;font-size:11.5px;color:var(--mute);margin-left:auto}
+
+  /* ===== 提示 ===== */
+  .toast{position:fixed;left:50%;top:74px;transform:translate(-50%,-10px);opacity:0;z-index:90;
+    background:#fff;border:1px solid var(--brand-line);color:var(--brand);border-radius:10px;padding:9px 16px;font-size:12.5px;
+    box-shadow:0 10px 26px rgba(16,24,32,.14);transition:.22s;pointer-events:none;max-width:70vw}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .toast.bad{border-color:#f2d3cf;color:#dd4a3a}
+
+  @media (max-width:1200px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr))} .span4{grid-column:span 3} }
+  @media (max-width:900px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} .span3,.span4{grid-column:span 2} }
+  @media (max-width:760px){
+    .grid{grid-template-columns:1fr}
+    .span2,.span3,.span4{grid-column:span 1}
+    .ch .kpi{width:100%;margin-left:0;gap:12px}
+    .foot-hint{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <button class="back" title="返回" onclick="goBack()">←</button>
+    <div class="head">
+      <div class="crumb">团体客户 / 单位合同 / 合同详情</div>
+      <h1>
+        单位合同信息
+        <span class="badge ok"><i></i>执行中</span>
+        <span class="badge" id="bdExam">职业病体检 · 在岗期间</span>
+        <span class="badge amber" id="bdPeriod">2024-07-25 至 2025-07-25</span>
+      </h1>
+    </div>
+    <div class="top-right">
+      <button class="btn" onclick="pickContract()">上传合同</button>
+      <button class="btn" onclick="openCombo()">组合项目配置年限<span class="cnt" id="comboCnt">0</span></button>
+      <button class="btn primary" onclick="saveAll()">保存信息</button>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <!-- ============ 单位合同信息 ============ -->
+  <section class="card">
+    <div class="ch">
+      <span class="t">单位合同信息</span>
+      <span class="s">合同主体、期限、结算与人数口径</span>
+      <div class="kpi">
+        <div><div class="k">合同总金额</div><div class="v brand" id="kvAmount">￥0</div></div>
+        <div><div class="k">预付额</div><div class="v" id="kvPrepay">￥0</div></div>
+        <div><div class="k">意向总价</div><div class="v" id="kvIntent">￥0</div></div>
+        <div><div class="k">职工 / 接害</div><div class="v" id="kvStaff">0 / 0</div></div>
+      </div>
+    </div>
+    <div class="attach" id="attachBar">
+      <span>合同附件</span><span class="nm" id="attachName">—</span><span class="kb" id="attachSize"></span>
+      <button class="rm" onclick="clearAttach()">移除</button>
+    </div>
+    <div class="body">
+
+      <div class="sec">
+        <div class="sec-t">合同主体与体检类型</div>
+        <div class="grid">
+          <div class="fl span2"><input id="contractName" placeholder=" " value="中国铁路广州局集团有限公司长沙房建公寓段" oninput="syncHead()"><span>单位合同名称<span class="req">*</span></span></div>
+          <div class="fl sel"><select id="isEmployer" onchange="markSel(this);"><option value="是">是</option><option value="否">否</option></select><span>是否用工单位<span class="req">*</span></span></div>
+          <div class="fl sel"><select id="payAfter" onchange="markSel(this);"><option value="是">是</option><option value="否" selected>否</option></select><span>是否付费后体检<span class="req">*</span></span></div>
+          <div class="fl sel"><select id="monitor" onchange="markSel(this);"><option value="是">是</option><option value="否" selected>否</option></select><span>是否主动监测<span class="req">*</span></span></div>
+          <div class="fl sel"><select id="quota" onchange="markSel(this);"><option value="是">是</option><option value="否" selected>否</option></select><span>是否定额结算<span class="req">*</span></span></div>
+          <div class="fl sel"><select id="radioExam" onchange="markSel(this);"><option value="是">是</option><option value="否" selected>否</option></select><span>是否放射体检</span></div>
+          <div class="fl sel"><select id="examType" onchange="markSel(this);syncHead();syncReqMode()"><option value=""></option><option>职业病体检 · 上岗前</option><option selected>职业病体检 · 在岗期间</option><option>职业病体检 · 离岗时</option><option>职业病体检 · 应急</option><option>职业健康体检</option><option>健康体检</option><option>入职体检</option></select><span>体检类别</span></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">合同期限与金额<span class="hint">日期按合同起止，金额随录入实时合计</span></div>
+        <div class="grid">
+          <div class="fl date"><input id="startDate" type="date" value="2024-07-25" oninput="syncHead()"><span>开始日期<span class="req">*</span></span></div>
+          <div class="fl date"><input id="endDate" type="date" value="2025-07-25" oninput="syncHead()"><span>结束日期<span class="req">*</span></span></div>
+          <div class="fl"><input id="intentPrice" placeholder=" " inputmode="decimal" oninput="money(this);syncKpi()"><span>意向总价（元）</span></div>
+          <div class="fl"><input id="amount" placeholder=" " inputmode="decimal" oninput="money(this);syncKpi()"><span>合同总金额（元）</span></div>
+          <div class="fl"><input id="prepay" placeholder=" " inputmode="decimal" oninput="money(this);syncKpi()"><span>预付额（元）</span></div>
+          <div class="fl"><input id="overRate" placeholder=" " value="0" inputmode="decimal"><span>超额比例（%）</span></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">人数统计<span class="hint">女职工人数不超过职工总人数，接害人数随合同报备口径填写</span></div>
+        <div class="grid">
+          <div class="fl"><input id="staffTotal" placeholder=" " value="0" inputmode="numeric" oninput="intOnly(this);syncKpi()"><span>职工总人数</span></div>
+          <div class="fl"><input id="femaleTotal" placeholder=" " value="0" inputmode="numeric" oninput="intOnly(this);syncKpi()"><span>职工女总人数</span></div>
+          <div class="fl"><input id="prodTotal" placeholder=" " value="0" inputmode="numeric" oninput="intOnly(this)"><span>生产总人数</span></div>
+          <div class="fl"><input id="prodFemale" placeholder=" " value="0" inputmode="numeric" oninput="intOnly(this)"><span>生产职工女总人数</span></div>
+          <div class="fl"><input id="hazardTotal" placeholder=" " value="0" inputmode="numeric" oninput="intOnly(this);syncKpi()"><span>接害总人数</span></div>
+          <div class="fl"><input id="hazardFemale" placeholder=" " value="0" inputmode="numeric" oninput="intOnly(this)"><span>接害女职工人数</span></div>
+          <div class="fl"><input id="outsourced" placeholder=" " value="0" inputmode="numeric" oninput="intOnly(this)"><span>外委人员数</span></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">银行信息与备注</div>
+        <div class="grid">
+          <div class="fl"><input id="bankCard" placeholder=" " value="6222021001123456789"><span>开户银行卡号</span></div>
+          <div class="fl"><input id="bankName" placeholder=" " value="中国工商银行长沙芙蓉支行"><span>开户银行名称</span></div>
+          <div class="fl span2"><input id="special" placeholder=" "><span>特殊要求</span></div>
+          <div class="fl span4"><input id="contractRemark" placeholder=" "><span>备注</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 单位信息 ============ -->
+  <section class="card">
+    <div class="ch">
+      <span class="t">单位信息</span>
+      <span class="s">用工主体档案，勾选「更新单位信息」时随合同一并保存</span>
+    </div>
+    <div class="body">
+
+      <div class="sec">
+        <div class="sec-t">主体信息</div>
+        <div class="grid">
+          <div class="fl span2"><input id="unitName" placeholder=" " value="长沙房建公寓（职业）"><span>单位名称<span class="req">*</span></span></div>
+          <div class="fl sel"><select id="unitType" onchange="markSel(this)"><option>团体</option><option>个人</option><option>机关事业</option></select><span>单位类型</span></div>
+          <div class="fl"><input id="creditCode" placeholder=" " value="1000000196"><span>社会信用代码</span></div>
+          <div class="fl"><input id="orgCode" placeholder=" " value="91430100599418066P"><span>组织机构编码</span></div>
+          <div class="fl"><input id="legalName" placeholder=" "><span>法人姓名</span></div>
+          <div class="fl sel"><select id="industry" onchange="markSel(this)"><option value=""></option><option selected>土木工程建筑业/铁路工程建筑</option><option>房屋建筑业</option><option>铁路运输业</option><option>物业管理</option></select><span>行业类别<span class="req req-occ">*</span></span></div>
+          <div class="fl sel"><select id="econType" onchange="markSel(this)"><option value=""></option><option selected>国有全资</option><option>集体全资</option><option>私营有限责任</option><option>其他</option></select><span>经济类型<span class="req req-occ">*</span></span></div>
+          <div class="fl sel span2"><select id="scale" onchange="markSel(this)"><option value=""></option><option selected>大</option><option>中</option><option>小</option><option>微</option></select><span>企业规模<span class="req req-occ">*</span></span></div>
+          <div class="fl span2"><input id="zip" placeholder=" " value="410001" inputmode="numeric"><span>邮政编码<span class="req req-occ">*</span></span></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">联系人与联系方式</div>
+        <div class="grid">
+          <div class="fl"><input id="contact" placeholder=" " value="翁涵"><span>联系人<span class="req req-occ">*</span></span></div>
+          <div class="fl"><input id="phone" placeholder=" " value="18774857953" inputmode="tel"><span>联系电话<span class="req req-occ">*</span></span></div>
+          <div class="fl"><input id="introducer" placeholder=" "><span>介绍人</span></div>
+          <div class="fl"><input id="introducerPhone" placeholder=" " inputmode="tel"><span>介绍人电话</span></div>
+          <div class="fl"><input id="email" placeholder=" " inputmode="email"><span>电子邮箱</span></div>
+          <div class="fl"><input id="fax" placeholder=" "><span>传真</span></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">所在区与地址</div>
+        <div class="grid">
+          <div class="with-add">
+            <div class="fl"><input id="district" placeholder=" " value="芙蓉区" readonly onclick="openDistrict()"><span>所在区名称<span class="req req-occ">*</span></span></div>
+            <button class="add-btn" title="选择区县" onclick="openDistrict()">＋</button>
+          </div>
+          <div class="fl"><input id="districtCode" placeholder=" " value="430102" readonly><span>所在区编码<span class="req req-occ">*</span></span></div>
+          <div class="fl span2"><textarea id="address" placeholder=" " rows="2">湖南省长沙市芙蓉区解放东路249号</textarea><span>单位地址<span class="req req-occ">*</span></span></div>
+          <div class="fl span4"><input id="unitRemark" placeholder=" "><span>单位备注</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="foot-in">
+    <label class="sw">
+      <input type="checkbox" id="syncUnit" checked><span class="tr"></span>更新单位信息
+    </label>
+    <span class="foot-hint">勾选后，保存合同时同步更新上方单位档案</span>
+    <div class="foot-right">
+      <button class="btn" onclick="resetForm()">重置</button>
+      <button class="btn primary" onclick="saveAll()">保存信息</button>
+    </div>
+  </div>
+</footer>
+
+<!-- 组合项目配置年限 -->
+<div class="mask" id="comboMask" onclick="maskClose(event,'comboMask')">
+  <div class="modal lg">
+    <div class="mh">
+      <b>组合项目配置年限</b><span class="s">取自 主数据 · 组合项目，按项设置有效年限</span>
+      <button class="x" onclick="closeMask('comboMask')">×</button>
+    </div>
+    <div class="mtools">
+      <div class="fl"><input id="comboKw" placeholder=" " oninput="onComboKw()"><span>组合项目 / 拼音简码 / 科室</span></div>
+      <span class="tip" id="comboTip">共 0 项</span>
+    </div>
+    <div class="mbody">
+      <table>
+        <thead><tr>
+          <th class="c-chk"></th><th class="c-dept">科室</th><th>组合项目</th><th class="c-price">标准价</th><th class="c-year">年限</th>
+        </tr></thead>
+        <tbody id="comboBody"><tr><td colspan="5" class="empty">正在读取主数据…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="mf">
+      <span class="sum" id="comboSum">已选 0 项 · 标准价合计 <b>￥0.00</b></span>
+      <button class="btn ghost" onclick="closeMask('comboMask')">取消</button>
+      <button class="btn primary" onclick="applyCombo()">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 所在区选择 -->
+<div class="mask" id="distMask" onclick="maskClose(event,'distMask')">
+  <div class="modal">
+    <div class="mh"><b>选择所在区</b><span class="s">长沙市行政区划</span><button class="x" onclick="closeMask('distMask')">×</button></div>
+    <div class="mbody">
+      <div class="pick" id="distList"></div>
+    </div>
+    <div class="mf">
+      <span class="sum" id="distPick">未选择</span>
+      <button class="btn ghost" onclick="closeMask('distMask')">取消</button>
+      <button class="btn primary" onclick="applyDistrict()">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const token = () => localStorage.getItem('hms_token') || '';
+  const $ = (id) => document.getElementById(id);
+  const num = (v) => { const n = parseFloat(String(v).replace(/[^\d.-]/g, '')); return isNaN(n) ? 0 : n; };
+  const fmt = (n) => '￥' + (Math.round(n * 100) / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  /* ---------- 提示 ---------- */
+  let tTimer = null;
+  function toast(msg, bad) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.toggle('bad', !!bad);
+    el.classList.add('on');
+    clearTimeout(tTimer);
+    tTimer = setTimeout(() => el.classList.remove('on'), 2200);
+  }
+
+  /* ---------- 顶栏与统计联动 ---------- */
+  function syncHead() {
+    const name = ($('contractName').value || '').trim();
+    document.title = (name ? name + ' · ' : '') + '单位合同信息';
+    const et = $('examType').value || '未选体检类别';
+    $('bdExam').textContent = et;
+    const s = $('startDate').value, e = $('endDate').value;
+    $('bdPeriod').textContent = (s && e) ? (s + ' 至 ' + e) : '未填合同期限';
+    const days = (s && e) ? Math.round((new Date(e) - new Date(s)) / 86400000) : 0;
+    $('bdPeriod').title = days > 0 ? ('共 ' + days + ' 天') : '';
+  }
+  function syncKpi() {
+    $('kvAmount').textContent = fmt(num($('amount').value));
+    $('kvPrepay').textContent = fmt(num($('prepay').value));
+    $('kvIntent').textContent = fmt(num($('intentPrice').value));
+    $('kvStaff').textContent = (parseInt($('staffTotal').value || 0, 10) || 0) + ' / ' + (parseInt($('hazardTotal').value || 0, 10) || 0);
+  }
+  function markSel(sel) { sel.closest('.fl').classList.toggle('filled', !!sel.value); }
+
+  /* ---------- 输入约束 ---------- */
+  function money(el) {
+    let v = String(el.value).replace(/[^\d.]/g, '');
+    const i = v.indexOf('.');
+    if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, '').slice(0, 2);
+    el.value = v;
+  }
+  function intOnly(el) { el.value = String(el.value).replace(/[^\d]/g, ''); }
+
+  /* ---------- 附件 ---------- */
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = '.pdf,.doc,.docx,.jpg,.png';
+  fileInput.style.display = 'none';
+  document.body.appendChild(fileInput);
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files && fileInput.files[0];
+    if (!f) return;
+    $('attachBar').classList.add('on');
+    $('attachName').textContent = f.name;
+    $('attachSize').textContent = '(' + (f.size / 1024 / 1024).toFixed(2) + ' MB)';
+    toast('已选择合同文件：' + f.name);
+    fileInput.value = '';
+  });
+  function pickContract() { fileInput.click(); }
+  function clearAttach() {
+    $('attachBar').classList.remove('on');
+    $('attachName').textContent = '—';
+    $('attachSize').textContent = '';
+  }
+
+  /* ---------- 通用弹窗 ---------- */
+  function openMask(id) { $(id).classList.add('on'); }
+  function closeMask(id) { $(id).classList.remove('on'); }
+  function maskClose(e, id) { if (e.target === $(id)) closeMask(id); }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    ['comboMask', 'distMask'].forEach((id) => { const m = $(id); if (m.classList.contains('on')) m.classList.remove('on'); });
+  });
+
+  /* ---------- 组合项目配置年限（读主数据真实数据） ---------- */
+  let combos = [];
+  let comboTotal = 0;
+  let combosLoaded = false;
+  let kwTimer = null;
+  const picked = new Map();   // id -> {combo, years}
+  const comboIndex = new Map(); // 已读到的组合项目，跨检索保留
+
+  async function fetchCombos(kw) {
+    if (!token()) { throw new Error('未取到登录态，请先登录系统'); }
+    const qs = '/admin/v2/md/combo/page?pageNum=1&pageSize=100' + (kw ? '&keyword=' + encodeURIComponent(kw) : '');
+    const r = await fetch(qs, { headers: { Authorization: 'Bearer ' + token() } });
+    const j = await r.json();
+    combos = ((j && j.data && j.data.records) || []).map((c) => ({
+      id: String(c.id), code: c.comboCode, name: c.comboName, dept: c.execDeptName || '未分科', price: Number(c.comboPrice) || 0, py: c.pinyinCode || ''
+    }));
+    comboTotal = Number(j && j.data && j.data.total) || combos.length;
+    combos.forEach((c) => comboIndex.set(c.id, c));
+    combosLoaded = true;
+  }
+
+  async function openCombo() {
+    openMask('comboMask');
+    $('comboKw').value = '';
+    if (combosLoaded) { renderCombo(); return; }
+    $('comboBody').innerHTML = '<tr><td colspan="5" class="empty">正在读取主数据…</td></tr>';
+    try { await fetchCombos(''); renderCombo(); }
+    catch (err) {
+      $('comboBody').innerHTML = '<tr><td colspan="5" class="empty">主数据读取失败：' + (err && err.message ? err.message : err) + '</td></tr>';
+      $('comboTip').textContent = '共 0 项';
+    }
+  }
+
+  function onComboKw() {
+    clearTimeout(kwTimer);
+    kwTimer = setTimeout(async () => {
+      $('comboBody').innerHTML = '<tr><td colspan="5" class="empty">检索中…</td></tr>';
+      try { await fetchCombos(($('comboKw').value || '').trim()); renderCombo(); }
+      catch (err) { $('comboBody').innerHTML = '<tr><td colspan="5" class="empty">检索失败：' + (err && err.message ? err.message : err) + '</td></tr>'; }
+    }, 280);
+  }
+
+  function renderCombo() {
+    if (!combosLoaded) return;
+    $('comboTip').textContent = '共 ' + comboTotal + ' 项' + (combos.length < comboTotal ? ' · 当前显示前 ' + combos.length + ' 项，可用检索缩小' : '');
+    if (!combos.length) { $('comboBody').innerHTML = '<tr><td colspan="5" class="empty">没有匹配的组合项目</td></tr>'; syncComboSum(); return; }
+    const rows = combos.map((c) => {
+      const on = picked.has(c.id);
+      const y = on ? picked.get(c.id).years : '1';
+      return '<tr class="' + (on ? 'on' : '') + '">' +
+        '<td class="c-chk"><input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="toggleCombo(\'' + c.id + '\',this.checked)"></td>' +
+        '<td class="c-dept">' + c.dept + '</td>' +
+        '<td><span class="nm">' + c.name + '</span></td>' +
+        '<td class="c-price">' + (c.price ? c.price.toFixed(2) : '0.00') + '</td>' +
+        '<td class="c-year"><select onchange="setYears(\'' + c.id + '\',this.value)">' +
+          ['1', '2', '3'].map((v) => '<option value="' + v + '"' + (v === y ? ' selected' : '') + '>' + v + ' 年</option>').join('') +
+        '</select></td>' +
+        '</tr>';
+    }).join('');
+    $('comboBody').innerHTML = rows;
+    syncComboSum();
+  }
+
+  function toggleCombo(id, on) {
+    if (on) picked.set(id, { combo: comboIndex.get(id), years: '1' });
+    else picked.delete(id);
+    renderCombo();
+  }
+  function setYears(id, y) {
+    if (!picked.has(id)) return;
+    picked.get(id).years = y;
+    syncComboSum();
+  }
+  function syncComboSum() {
+    let sum = 0;
+    picked.forEach((p) => { sum += (p.combo ? p.combo.price : 0) * (Number(p.years) || 1); });
+    $('comboSum').innerHTML = '已选 ' + picked.size + ' 项 · 标准价合计 <b>' + fmt(sum) + '</b>';
+  }
+  function applyCombo() {
+    $('comboCnt').textContent = picked.size;
+    closeMask('comboMask');
+    toast(picked.size ? ('已配置 ' + picked.size + ' 个组合项目的年限') : '未选择组合项目');
+  }
+
+  /* ---------- 所在区 ---------- */
+  const DISTRICTS = [
+    ['芙蓉区', '430102'], ['天心区', '430103'], ['岳麓区', '430104'], ['开福区', '430105'],
+    ['雨花区', '430111'], ['望城区', '430112'], ['长沙县', '430121'], ['浏阳市', '430181'], ['宁乡市', '430182']
+  ];
+  let distPick = '';
+  function openDistrict() {
+    distPick = $('district').value || '';
+    $('distList').innerHTML = DISTRICTS.map(([n, c]) =>
+      '<div class="row' + (n === distPick ? ' on' : '') + '" onclick="pickDist(this,\'' + n + '\',\'' + c + '\')"><span>' + n + '</span><span class="code">' + c + '</span></div>'
+    ).join('');
+    $('distPick').textContent = distPick ? ('已选 ' + distPick) : '未选择';
+    openMask('distMask');
+  }
+  function pickDist(el, name, code) {
+    distPick = name;
+    [...$('distList').children].forEach((r) => r.classList.remove('on'));
+    el.classList.add('on');
+    $('distPick').textContent = '已选 ' + name;
+  }
+  function applyDistrict() {
+    if (!distPick) { toast('请选择所在区', true); return; }
+    const hit = DISTRICTS.find((d) => d[0] === distPick);
+    $('district').value = hit[0];
+    $('districtCode').value = hit[1];
+    closeMask('distMask');
+  }
+
+  /* ---------- 校验与保存 ---------- */
+  // 合同信息必填（两种体检类别都一样）：名称、三个口径开关、是否主动监测、起止日期
+  const CT_REQUIRED = [
+    ['contractName', '单位合同名称'], ['isEmployer', '是否用工单位'], ['payAfter', '是否付费后体检'],
+    ['quota', '是否定额结算'], ['monitor', '是否主动监测'], ['startDate', '开始日期'], ['endDate', '结束日期']
+  ];
+  // 单位信息必填：勾选「更新单位信息」时才校验（不勾选不落库也不拦）
+  const UNIT_REQUIRED = [['unitName', '单位名称']];
+  // 职业病体检额外要求单位主体信息齐全（与图上打星的 9 项一致）
+  const UNIT_REQUIRED_OCC = [
+    ['industry', '行业类别'], ['econType', '经济类型'], ['scale', '企业规模'], ['contact', '联系人'],
+    ['phone', '联系电话'], ['district', '所在区名称'], ['districtCode', '所在区编码'], ['zip', '邮政编码'], ['address', '单位地址']
+  ];
+  // 「职业健康体检」是职业卫生口径的总称，和「职业病体检 · …」同一套必填口径，不能只判「职业病」
+  const isOcc = () => /职业病|职业健康/.test(String($('examType').value || ''));
+  // 单位那 9 个星号只在职业病体检时出现
+  function syncReqMode() {
+    document.body.classList.toggle('occ', isOcc());
+  }
+  function clearBad() {
+    document.querySelectorAll('.fl.bad').forEach((f) => f.classList.remove('bad'));
+  }
+  function saveAll() {
+    clearBad();
+    const missing = [];
+    // 体检类别没有星号，但必须先选（决定后面按哪套必填口径走）
+    if (!$('examType').value) missing.push('体检类别');
+    const unitNeed = $('syncUnit').checked ? UNIT_REQUIRED.concat(isOcc() ? UNIT_REQUIRED_OCC : []) : [];
+    const need = CT_REQUIRED.concat(unitNeed);
+    need.forEach(([id, label]) => {
+      const el = $(id);
+      const v = el.tagName === 'SELECT' ? (el.value || '') : (el.value || '').trim();
+      if (!v) {
+        missing.push(label);
+        const wrap = el.closest('.fl');
+        if (wrap) wrap.classList.add('bad');
+      }
+    });
+    if (missing.length) {
+      toast('还有 ' + missing.length + ' 项必填未完成：' + missing.slice(0, 3).join('、') + (missing.length > 3 ? ' 等' : ''), true);
+      const first = document.querySelector('.fl.bad input, .fl.bad select, .fl.bad textarea');
+      if (first) { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); first.focus({ preventScroll: true }); }
+      return;
+    }
+    const unitSync = $('syncUnit').checked;
+    toast('原型演示：合同信息已保存' + (unitSync ? '，并同步更新单位档案' : '') + '（未写入数据库）');
+  }
+  function resetForm() {
+    document.querySelectorAll('input:not([type=checkbox]), textarea').forEach((el) => {
+      if (el.type === 'date') return;
+      if (el.readOnly) return;
+      el.value = '';
+    });
+    document.querySelectorAll('select').forEach((s) => { s.selectedIndex = 0; markSel(s); });
+    clearBad(); syncKpi(); syncHead(); syncReqMode();
+    $('comboCnt').textContent = picked.size;
+    toast('已重置为空白表单');
+  }
+
+  /* ---------- 返回 ---------- */
+  function goBack() {
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'hms-proto-back' }, '*');
+      toast('返回单位合同列表（由系统菜单返回）');
+    } else {
+      history.back();
+    }
+  }
+
+  /* ---------- 行业类别 / 经济类型 / 企业规模：取系统字典 sys_unit_dict ---------- */
+  async function loadUnitDict(key, selId) {
+    const sel = $(selId);
+    if (!sel) return;
+    const keep = sel.value || '';
+    try {
+      const r = await fetch('/admin/v2/unit/dict/' + key, { headers: { Authorization: 'Bearer ' + token() } });
+      const j = await r.json();
+      const names = ((j && j.data) || []).map((d) => d.dictName).filter(Boolean);
+      if (!names.length) return;
+      const uniq = [...new Set(names)];
+      sel.innerHTML = '<option value=""></option>' + uniq
+        .map((n) => '<option>' + String(n).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</option>').join('');
+      if (keep && uniq.includes(keep)) sel.value = keep;
+      markSel(sel);
+    } catch (e) { /* 离线时保留模板里的示例值 */ }
+  }
+
+  /* ---------- 初始化 ---------- */
+  syncHead(); syncKpi(); syncReqMode();
+  document.querySelectorAll('.fl.sel select').forEach(markSel);
+  $('unitName').value = $('unitName').value; // 触发占位状态
+  if (token()) {
+    loadUnitDict('industryCategory', 'industry');
+    loadUnitDict('economicType', 'econType');
+    loadUnitDict('enterpriseScale', 'scale');
+  }
+</script>
+</body>
+</html>

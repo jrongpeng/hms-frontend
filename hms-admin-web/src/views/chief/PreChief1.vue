@@ -8,16 +8,6 @@
 <template>
   <div class="pre-page">
     <section class="head">
-      <div class="hrow">
-        <div class="hacts">
-          <span class="range">
-            <span class="ri">📅</span>{{ dateFrom }}<i>→</i>{{ dateTo }}
-          </span>
-          <button class="btn" type="button" @click="reload">筛选</button>
-          <button class="btn gh" type="button" :disabled="loading" @click="refreshAll">刷新</button>
-        </div>
-      </div>
-
       <div class="kpis">
         <button v-for="c in stats" :key="c.key" class="kpi" type="button" :class="`t-${c.tone}`" @click="openKpi(c.key)">
           <span class="ktop"><i class="dot" />{{ c.label }}<em class="kgo">展开列表 ›</em></span>

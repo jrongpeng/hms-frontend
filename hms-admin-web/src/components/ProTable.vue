@@ -10,35 +10,15 @@
       <el-button link type="primary" size="small" @click="clearAllFilters">全部清空</el-button>
     </div>
 
+    <!-- 工具条：页面按钮 + 导出 排一行（导出与查询按钮齐平），右侧只留页面自定义按钮 -->
     <div class="toolbar" v-if="!compact">
-      <slot name="toolbar" />
+      <div class="toolbar-left">
+        <slot name="toolbar" />
+        <el-button v-if="!mdExportHost && !hideExport" :icon="Download" @click="$emit('export')">导出</el-button>
+      </div>
       <div class="toolbar-right">
-        <!-- 页面自定义工具按钮（如打印/预览），排在「列设置 / 导出」左侧 -->
+        <!-- 页面自定义工具按钮（如打印/预览） -->
         <slot name="toolbar-extra" />
-        <el-popover placement="bottom-end" :width="272" trigger="click" popper-class="colset-pop">
-          <template #reference>
-            <el-button :icon="Setting">列设置</el-button>
-          </template>
-          <div class="colset">
-            <div class="colset-head">
-              <span class="colset-tip">勾选显示 · 按住 ⋮⋮ 拖动调顺序</span>
-              <button class="colset-reset" @click="resetCols">恢复默认</button>
-            </div>
-            <div class="colset-list">
-              <div v-for="(c, i) in orderedColumns" :key="c.prop" class="colset-row"
-                :class="{ 'colset-dragging': dragColIndex === i }"
-                draggable="true"
-                @dragstart="onColDragStart(i, $event)"
-                @dragover.prevent="onColDragOver(i, $event)"
-                @drop.prevent="onColDrop(i, $event)"
-                @dragend="onColDragEnd">
-                <span class="colset-grip" title="拖动排序">⋮⋮</span>
-                <el-checkbox v-model="visibleCols[c.prop]" @change="persistCols">{{ c.label }}</el-checkbox>
-              </div>
-            </div>
-          </div>
-        </el-popover>
-        <el-button :icon="Download" @click="$emit('export')">导出</el-button>
       </div>
     </div>
 
@@ -46,6 +26,40 @@
       :max-height="maxHeight || undefined"
       :row-key="keyOfRow" :expand-row-keys="expandedRowKeys" :accordion="accordion"
       @selection-change="onSelection" @expand-change="onExpandChange">
+      <!-- 列设置：齿轮固定在最左边列头，点开勾选显隐 / 拖动排序（与在检管理一致） -->
+      <el-table-column width="40" fixed="left" class-name="pt-colset-col" label-class-name="pt-colset-col">
+        <template #header>
+          <el-popover placement="bottom-start" :width="272" trigger="click" popper-class="colset-pop">
+            <template #reference>
+              <button class="pt-gear" type="button" title="列设置"><el-icon><Setting /></el-icon></button>
+            </template>
+            <div class="colset">
+              <div class="colset-head">
+                <span class="colset-tip">勾选显示 · 按住 ⋮⋮ 拖动调顺序</span>
+                <button class="colset-reset" @click="resetCols">恢复默认</button>
+              </div>
+              <!-- 列设置按「当前操作人员」存库：换人登录各看各的，换机器也照样带回来 -->
+              <div class="colset-owner" v-if="operatorName" title="列设置按当前登录的操作人员保存，换人登录互不影响">
+                <span class="colset-owner-dot" />
+                <span class="colset-owner-name">操作人员：<b>{{ operatorName }}</b></span>
+                <span class="colset-owner-state">{{ colPrefSaving ? '保存中…' : (colPrefSaved ? '已保存' : '本表按本人保存') }}</span>
+              </div>
+              <div class="colset-list">
+                <div v-for="(c, i) in orderedColumns" :key="c.prop" class="colset-row"
+                  :class="{ 'colset-dragging': dragColIndex === i }"
+                  draggable="true"
+                  @dragstart="onColDragStart(i, $event)"
+                  @dragover.prevent="onColDragOver(i, $event)"
+                  @drop.prevent="onColDrop(i, $event)"
+                  @dragend="onColDragEnd">
+                  <span class="colset-grip" title="拖动排序">⋮⋮</span>
+                  <el-checkbox v-model="visibleCols[c.prop]" @change="persistCols">{{ c.label }}</el-checkbox>
+                </div>
+              </div>
+            </div>
+          </el-popover>
+        </template>
+      </el-table-column>
       <el-table-column v-if="selectable" type="selection" width="46" />
       <el-table-column v-if="expandable" type="expand" width="46">
         <template #default="scope"><slot name="expand" :row="scope.row" /></template>
@@ -158,10 +172,10 @@
   </div>
 </template>
 <script setup>
-import { computed, reactive, ref, onMounted, onBeforeUnmount } from 'vue'
+import { computed, reactive, ref, onMounted, onBeforeUnmount, inject } from 'vue'
 import { useRoute } from 'vue-router'
 import { Setting, Download, Filter, Sort } from '@element-plus/icons-vue'
-import { v2Api, v2Try, logAction } from '@/utils/v2'
+import { v2Api, v2Try, logAction, currentUser } from '@/utils/v2'
 import { colorOfRow } from '@/utils/personStatus'
 
 const props = defineProps({
@@ -182,9 +196,21 @@ const props = defineProps({
   pageSizes: { type: Array, default: () => [10, 20, 50, 100] },
   rowKey: { type: [String, Function], default: 'id' },
   compact: { type: Boolean, default: false },  // 抽屉内嵌：隐藏工具栏/分页，数据由 fetch 全量返回
+  hideExport: { type: Boolean, default: false },  // 页面自己已经在最上面放了导出按钮：工具条里不再重复
   maxHeight: { type: [Number, String], default: 0 }
 })
 const emit = defineEmits(['selection-change', 'sort-change', 'export', 'expand-change', 'load-error'])
+
+/* 导出按钮统一跟页面最上面那排按钮放一起：
+   页面骨架（MdShell）右上角按钮组接管导出后，表格工具条里就不再重复一个。 */
+const mdExportHost = inject('mdExportHost', null)
+if (mdExportHost) {
+  mdExportHost.has = true
+  mdExportHost.run = () => emit('export')
+}
+onBeforeUnmount(() => {
+  if (mdExportHost && mdExportHost.run) { mdExportHost.has = false; mdExportHost.run = null }
+})
 const route = useRoute()
 const pageKey = computed(() => props.pageCode || route.path.replace(/[^\w-]/g, '-') || 'page')
 
@@ -218,9 +244,36 @@ function keyOfRow(row) {
 const visibleCols = reactive({})
 props.columns.forEach((c) => { visibleCols[c.prop] = !c.defaultHidden })
 
-/** 列顺序：默认取 columns 声明顺序；在「列设置」里拖动后持久化到 localStorage */
+/** 列顺序：默认取 columns 声明顺序；在「列设置」里勾选/拖动后按操作人员存库并本地兜底 */
 const colOrder = ref(props.columns.map((c) => c.prop))
 const dragColIndex = ref(-1)
+/** 列设置归属的操作人员（显示名）与保存状态 */
+const operatorName = ref('')
+const colPrefSaving = ref(false)
+const colPrefSaved = ref(false)
+/** 列设置的服务端键：优先用表格自己的 storageKey（同页多表互不覆盖） */
+const serverKey = computed(() => props.storageKey || pageKey.value)
+/** localStorage 兜底也按账号隔离，同一浏览器换人登录不会串用 */
+const lsKey = computed(() => {
+  const u = currentUser().username || 'anonymous'
+  return `${props.storageKey}::${u}`
+})
+/** 把服务端/本地读到的列设置套到当前表格上（忽略已删除的列） */
+function applyColPref(cfg) {
+  if (!cfg || typeof cfg !== 'object') return false
+  const known = new Set(props.columns.map((c) => c.prop))
+  let hit = false
+  if (cfg.visible && typeof cfg.visible === 'object') {
+    Object.keys(cfg.visible).forEach((k) => {
+      if (k in visibleCols) { visibleCols[k] = cfg.visible[k] !== false; hit = true }
+    })
+  }
+  if (Array.isArray(cfg.order)) {
+    const list = cfg.order.filter((p) => known.has(p))
+    if (list.length) { colOrder.value = list; hit = true }
+  }
+  return hit
+}
 /** 按保存的顺序排列表格列；本地记录里没有的列（后续新增的）按声明位置插回原处 */
 const orderedColumns = computed(() => {
   const map = new Map(props.columns.map((c) => [c.prop, c]))
@@ -258,11 +311,14 @@ function onColDrop(i) {
   persistCols()
 }
 function onColDragEnd() { dragColIndex.value = -1 }
-/** 恢复默认：显示全部列 + 回到声明顺序 */
-function resetCols() {
+/** 恢复默认：显示全部列 + 回到声明顺序，同时删除本人在后端保存的这份列设置 */
+async function resetCols() {
+  clearTimeout(colSaveTimer)
   colOrder.value = props.columns.map((c) => c.prop)
   props.columns.forEach((c) => { visibleCols[c.prop] = true })
-  persistCols()
+  try { localStorage.removeItem(lsKey.value) } catch (e) { /* 忽略 */ }
+  colPrefSaved.value = false
+  await v2Try(v2Api.columnPrefReset({ pageCode: serverKey.value }), false)
 }
 
 /** V2.0 列头筛选状态 */
@@ -469,26 +525,53 @@ function display(row, c) {
   return v ?? '-'
 }
 function persistCols() {
-  localStorage.setItem(props.storageKey, JSON.stringify({ visible: { ...visibleCols }, order: colOrder.value.slice() }))
+  const payload = { visible: { ...visibleCols }, order: colOrder.value.slice() }
+  try { localStorage.setItem(lsKey.value, JSON.stringify(payload)) } catch (e) { /* 忽略配额异常 */ }
+  saveColPref(payload)
+}
+/** 落到后端（防抖，连续勾选/拖动只写一次），失败静默留给本地兜底 */
+let colSaveTimer = null
+function saveColPref(payload) {
+  clearTimeout(colSaveTimer)
+  colPrefSaving.value = true
+  colSaveTimer = setTimeout(async () => {
+    const ok = await v2Try(v2Api.columnPrefSave({
+      pageCode: serverKey.value,
+      visible: payload.visible,
+      order: payload.order
+    }), false)
+    colPrefSaving.value = false
+    colPrefSaved.value = ok !== false
+    if (ok === false) colPrefSaved.value = false
+  }, 400)
 }
 
 onMounted(async () => {
+  // 先用本地缓存上屏（避免闪一下默认列），随后以服务端该操作人员的设置为准
   try {
-    const saved = JSON.parse(localStorage.getItem(props.storageKey) || '{}')
-    if (saved && typeof saved === 'object' && saved.visible) {
-      // 新格式：{ visible: {...}, order: [...] }
-      Object.keys(saved.visible).forEach((k) => { if (k in visibleCols) visibleCols[k] = saved.visible[k] })
-      if (Array.isArray(saved.order)) {
-        const known = new Set(props.columns.map((c) => c.prop))
-        colOrder.value = saved.order.filter((p) => known.has(p))
+    const saved = JSON.parse(localStorage.getItem(lsKey.value) || '{}')
+    if (!applyColPref(saved)) {
+      const legacy = JSON.parse(localStorage.getItem(props.storageKey) || '{}')
+      if (legacy && typeof legacy === 'object' && !legacy.visible) {
+        // 兼容旧格式：{ prop: true/false }
+        Object.keys(legacy).forEach((k) => { if (k in visibleCols && typeof legacy[k] === 'boolean') visibleCols[k] = legacy[k] })
+      } else {
+        applyColPref(legacy)
       }
-    } else {
-      // 兼容旧格式：{ prop: true/false }
-      Object.keys(saved || {}).forEach((k) => { if (k in visibleCols && typeof saved[k] === 'boolean') visibleCols[k] = saved[k] })
     }
   } catch (e) { /* 忽略损坏的本地配置 */ }
   document.addEventListener('click', onDocClick)
   document.addEventListener('mouseover', onDocMouseOver)
+  // 列设置：按当前登录的操作人员从后端读回
+  const cp = await v2Try(v2Api.columnPrefGet(serverKey.value), null)
+  if (cp) {
+    if (cp.realName || cp.userName) operatorName.value = cp.realName || cp.userName
+    if (cp.saved && cp.columns) {
+      applyColPref(cp.columns)
+      try { localStorage.setItem(lsKey.value, JSON.stringify(cp.columns)) } catch (e) { /* 忽略 */ }
+      colPrefSaved.value = true
+    }
+  }
   // V2.0：读取后台列筛选配置（禁用列 / 是否记忆）与用户+页面维度的条件记忆
   const cfg = await v2Try(v2Api.filterConfig(pageKey.value), { remember: true, disabledColumns: [] })
   remember.value = cfg?.remember !== false
@@ -510,6 +593,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('click', onDocClick)
   document.removeEventListener('mouseover', onDocMouseOver)
   clearTimeout(retryTimer)
+  clearTimeout(colSaveTimer)
 })
 
 /** 从全量数据收集值域；超过 5 个不同值的列不做下拉，仍走文本近似搜索。
@@ -657,7 +741,15 @@ function onExpandChange(row, expandedRows) {
 defineExpose({ load, rows, query, selected, columnFilters, clearAllFilters, toggleExpand })
 </script>
 <style scoped lang="scss">
-.toolbar { background:#fff; padding:0 16px 12px; border-radius:8px; margin-bottom:12px; }
+.toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:#fff; padding:0 16px 12px; border-radius:8px; margin-bottom:12px; }
+/* 左侧一组：页面按钮 + 查询 + 导出 同一行、同高对齐；右侧只留页面自定义按钮 */
+.toolbar-left { display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0; }
+.toolbar-right { display:flex; align-items:center; gap:8px; margin-left:auto; flex-wrap:wrap; }
+/* 列最左边的列设置齿轮：只画一个图标，点开是列设置面板 */
+.pt-gear { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; padding:0;
+  border:0; border-radius:4px; background:transparent; color:#697586; cursor:pointer; }
+.pt-gear:hover { color:#1668dc; background:#f2f6fd; }
+.pt-gear .el-icon { font-size:15px; }
 .pager { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px 0; padding:16px; background:#fff; border-radius:8px; }
 /* 分页条本身比卡片还宽时会向左溢出，把「共 n 条」挤到卡片外面；允许换行并限制在卡片内 */
 .pager :deep(.el-pagination) { flex-wrap:wrap; justify-content:flex-end; row-gap:6px; max-width:100%; }
@@ -717,6 +809,13 @@ defineExpose({ load, rows, query, selected, columnFilters, clearAllFilters, togg
 .colset-tip { font-size:11.5px; color:#8a93a0; }
 .colset-reset { border:0; background:none; padding:0; font-size:12px; color:#1668dc; cursor:pointer; }
 .colset-reset:hover { text-decoration:underline; }
+/* 列设置归属的操作人员条：说明这份设置只对本人生效 */
+.colset-owner { display:flex; align-items:center; gap:6px; font-size:11.5px; color:#5b6472;
+  background:#f4f8ff; border:1px solid #e2ebfb; border-radius:6px; padding:5px 8px; margin-bottom:8px; }
+.colset-owner b { color:#1668dc; font-weight:600; }
+.colset-owner-dot { width:6px; height:6px; border-radius:50%; background:#16a34a; flex:none; }
+.colset-owner-name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.colset-owner-state { margin-left:auto; color:#8a93a0; white-space:nowrap; flex:none; }
 .colset-list { max-height:340px; overflow:auto; }
 .colset-row { display:flex; align-items:center; gap:8px; padding:4px 6px; border-radius:6px; background:#fff;
   border:1px solid transparent; cursor:default; }

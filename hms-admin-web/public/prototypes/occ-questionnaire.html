@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>职业病问卷</title>
+<style>
+  :root{
+    --pri:#1668dc; --pri-weak:#eaf2ff; --ink:#1f2937; --ink2:#374151;
+    --muted:#6b7280; --line:#e4e9f2; --line2:#eef1f7; --bg:#f5f7fb;
+    --card:#fff; --ok:#0f766e; --ok-weak:#e7f5f2; --warn:#b45309;
+    --fx:#b45309; --fx-bg:#fffbf2; --fx-line:#f3d9a4;
+    --r:8px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    font:13px/1.5 "Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--ink);background:var(--bg);overflow:hidden;
+  }
+  button{font:inherit;cursor:pointer}
+  input,select,textarea{font:inherit;color:var(--ink)}
+  .shell{display:flex;flex-direction:column;height:100%}
+
+  /* ---------- 检索条 ---------- */
+  .topbar{
+    display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+    padding:12px 14px 10px;background:#fff;border-bottom:1px solid var(--line);
+  }
+  .fl{position:relative;display:block}
+  .fl>span{
+    position:absolute;left:9px;top:-6px;z-index:2;font-size:10.5px;font-weight:600;
+    color:var(--pri);background:#fff;padding:1px 5px;line-height:1;border-radius:3px;pointer-events:none;
+  }
+  .fl>input{
+    width:100%;height:32px;padding:0 10px;border:1px solid #d7dde8;border-radius:4px;
+    background:#fff;outline:none;transition:border-color .15s;
+  }
+  .fl>input:focus{border-color:var(--pri)}
+  .btn{
+    height:32px;padding:0 13px;border:1px solid #d7dde8;border-radius:4px;background:#fff;
+    color:var(--ink2);display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  }
+  .btn:hover{border-color:#b9c6da;color:var(--pri)}
+  .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+  .btn.pri:hover{background:#0f56b6;border-color:#0f56b6;color:#fff}
+  .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+  .btn.ok:hover{background:#0b5f59;border-color:#0b5f59;color:#fff}
+  .btn.sm{height:26px;padding:0 9px;font-size:12px}
+  .btn.ghost{background:#fff;color:var(--ink2)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .vline{width:1px;height:22px;background:var(--line);margin:0 4px}
+  .grow{flex:1}
+
+  /* 危害因素 chips */
+  .hz{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:32px}
+  .hz .lb{font-size:12px;color:var(--muted)}
+  .chip{
+    display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 8px 0 9px;
+    border:1px solid #cfe0f8;border-radius:13px;background:#f4f8ff;color:#1c4f9c;font-size:12px;
+  }
+  .chip b{font-weight:600}
+  .chip .x{border:0;background:none;color:#7d97c2;font-size:13px;line-height:1;padding:0 1px}
+  .chip .x:hover{color:#d93f3f}
+  .chip.none{border-style:dashed;border-color:#d7dde8;background:#fff;color:#98a2b3}
+
+  /* ---------- 主体 ---------- */
+  .main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;position:relative;gap:10px}
+  .personbar{
+    display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;
+    padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;
+  }
+  .personbar .who{font-size:15px;font-weight:600;color:var(--ink)}
+  .personbar .who em{font-style:normal;font-weight:400;font-size:12px;color:var(--muted);margin-left:8px}
+  .personbar .kvp{font-size:12.5px;color:var(--ink2);display:flex;align-items:center;gap:5px;min-width:0}
+  .personbar .kvp span{color:var(--muted)}
+  .tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;font-size:12px;background:#f1f4fa;color:var(--ink2);white-space:nowrap}
+  .tag.ok{background:var(--ok-weak);color:var(--ok)}
+  .tag.warn{background:#fff4e5;color:var(--warn)}
+  .tag.sign{background:#eef4ff;color:var(--pri)}
+  .tag.fx{background:#fdf0dc;color:var(--fx)}
+  .tag.auto{background:#f1f4fa;color:#5b6b82}
+
+  /* 人员信息：体检号下方常驻块（可收起），内容即原「基本信息」 */
+  .basicbox{display:none;flex:none;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .basicbox.on{display:block}
+  .basicbox-h{display:flex;align-items:center;gap:6px 8px;padding:6px 14px;background:#fbfcfe;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;flex-wrap:wrap}
+  .basicbox-h b{font-size:13px;color:var(--ink);font-weight:600;white-space:nowrap;flex:none}
+  .basicbox-h .hint{font-size:11.5px;color:var(--muted);flex:1 1 160px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .basicbox-h .caret{color:#94a3b8;font-size:11px;transition:transform .15s;flex:none}
+  .basicbox-h .stag{height:21px;line-height:21px;padding:0 9px;border-radius:11px;background:#eef4ff;color:var(--pri);font-size:12px;white-space:nowrap;flex:none}
+  .basicbox-h .btn.sm{height:24px;padding:0 9px;font-size:12px;flex:none}
+  .basicbox-b{padding:9px 14px 11px;max-height:176px;overflow:auto}
+  .basicbox.collapsed .basicbox-b{display:none}
+  .basicbox.collapsed .basicbox-h{border-bottom:0}
+  .basicbox.collapsed .basicbox-h .caret{transform:rotate(-90deg)}
+
+  .paper{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .secnav{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px;background:#fbfcfe;border-bottom:1px solid var(--line)}
+  .secnav button{
+    height:26px;padding:0 10px;border:1px solid #e0e6f0;border-radius:13px;background:#fff;
+    color:var(--ink2);font-size:12px;
+  }
+  .secnav button:hover{border-color:#b9c6da;color:var(--pri)}
+  .secnav button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+  .secnav button.fx{color:var(--fx);border-color:var(--fx-line);background:#fffbf2}
+  .secnav button.fx.on{background:var(--fx);border-color:var(--fx);color:#fff}
+
+  .scroller{flex:1;min-height:0;overflow:auto;padding:14px 16px 20px;scroll-behavior:smooth}
+  .sec{margin-bottom:16px}
+  .sec>h3{
+    display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;font-size:13px;font-weight:600;color:var(--ink);
+  }
+  .sec>h3:before{content:"";flex:none;width:3px;height:13px;border-radius:2px;background:var(--pri)}
+  .sec.fx>h3:before{background:var(--fx)}
+  .sec>h3 .req{color:#d93f3f;font-weight:700}
+  .sec>h3 .hint{flex:0 0 100%;margin-left:11px;font-weight:400;font-size:12px;line-height:1.5;color:var(--muted)}
+  .card{border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 8px;background:#fff}
+
+  /* 基本信息 */
+  .kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px}
+  .kv .item{min-width:0}
+  .kv .k{font-size:11.5px;color:var(--muted)}
+  .kv .v{font-size:13px;color:var(--ink);line-height:1.55;word-break:break-all;border-bottom:1px dashed #e8ecf4;padding:2px 0 3px;min-height:26px}
+  .kv .v.mono{font-variant-numeric:tabular-nums;letter-spacing:.2px}
+  .span2{grid-column:span 2}
+  .span3{grid-column:span 3}
+  .span4{grid-column:span 4}
+
+  /* 重点问询 */
+  .fxc{border:1px solid var(--fx-line);border-radius:var(--r);background:var(--fx-bg);padding:10px 12px;margin-bottom:10px}
+  .fxc-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .fxc-h b{font-size:13px;color:#8a4b00}
+  .fxc-h .code{font-size:11.5px;color:#a1752f;font-variant-numeric:tabular-nums}
+  .fxc-h .lnk{margin-left:auto;border:0;background:none;color:#a1752f;font-size:12px}
+  .fxc p{margin:0 0 6px;font-size:12.5px;line-height:1.75;color:#7c5618;white-space:pre-wrap}
+  .fxc .hits{display:flex;flex-wrap:wrap;gap:6px}
+  .fxc .hit{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 9px;border-radius:12px;background:#fff;border:1px solid var(--fx-line);color:#8a4b00;font-size:12px;font-weight:700}
+  .fxc .hit i{font-style:normal;color:var(--fx);font-size:11px}
+  .nomatch{font-size:12px;color:#a1752f}
+
+  /* 单选 / 复选 */
+  .opts{display:flex;flex-wrap:wrap;gap:8px 18px}
+  .opt{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);cursor:pointer;user-select:none}
+  .opt input{width:14px;height:14px;accent-color:var(--pri);cursor:pointer}
+  .opt.pill{border:1px solid #dfe5f0;border-radius:13px;height:26px;padding:0 11px;background:#fff}
+  .opt.pill.on{border-color:var(--pri);background:var(--pri-weak);color:var(--pri);font-weight:600}
+  .opt.pill input{display:none}
+  .sub{font-size:12px;color:var(--muted);margin:8px 0 5px}
+
+  /* 表格式录入 */
+  .tbl-wrap{border:1px solid var(--line);border-radius:var(--r);overflow:auto}
+  .tbl{min-width:100%;border-collapse:collapse}
+  .tbl th{
+    background:#f4f8fd;color:#2b4767;font-weight:600;font-size:12px;text-align:left;
+    padding:7px 8px;border-bottom:1px solid #dfe8f4;white-space:nowrap;
+  }
+  .tbl td{padding:5px 6px;border-bottom:1px solid var(--line2);vertical-align:middle}
+  .tbl tr:last-child td{border-bottom:0}
+  .tbl input,.tbl select{
+    width:100%;height:28px;padding:0 7px;border:1px solid #dfe5f0;border-radius:4px;background:#fff;outline:none;font-size:12.5px;
+  }
+  .tbl input:focus,.tbl select:focus{border-color:var(--pri)}
+  .tbl .c-op{width:74px;text-align:center;white-space:nowrap}
+  .iact{width:24px;height:24px;border:1px solid #d7dde8;border-radius:4px;background:#fff;color:var(--ink2);line-height:1;font-size:15px}
+  .iact.add{color:var(--pri);border-color:#bcd4f7;background:#f5f9ff}
+  .iact.del{color:#d93f3f;border-color:#f3cdcd;background:#fff6f6}
+  .iact+.iact{margin-left:4px}
+
+  /* 症状 */
+  .grp{border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+  .grp-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#f4f8fd;border-bottom:1px solid #e6eef8}
+  .grp-h b{font-size:12.5px;color:#27476f}
+  .grp-h b .fxn{font-weight:600;color:var(--fx)}
+  .grp-h .lnk{border:0;background:none;color:var(--pri);font-size:12px;padding:0}
+  .grp-b{padding:6px 10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:2px 18px}
+  .sx{display:flex;align-items:center;gap:8px;padding:2px 0 2px 4px;min-width:0;border-radius:4px;border-left:2px solid transparent}
+  .sx .nm{flex:1;min-width:0;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sx .nm .star{display:none;color:var(--fx);font-weight:700;margin-right:3px;font-size:11px}
+  .sx.focus{border-left-color:#f0b429;background:var(--fx-bg)}
+  .sx.focus .nm{font-weight:700;color:#7c3f00}
+  .sx.focus .nm .star{display:inline}
+  .sev{display:inline-flex;flex:none}
+  .sev>button{
+    width:27px;height:22px;border:1px solid #dfe5f0;background:#fff;color:#8b95a6;font-size:12px;
+    line-height:1;padding:0;
+  }
+  .sev>button:first-child{border-radius:4px 0 0 4px}
+  .sev>button:last-child{border-radius:0 4px 4px 0}
+  .sev>button+button{border-left:0}
+  .sev>button:hover{background:#f5f9ff;color:var(--pri)}
+  .sev>button.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+  .sev>button.on[data-sev="-"]{background:#8b95a6;border-color:#8b95a6}
+  .sev>button.on[data-sev="+++"],.sev>button.on[data-sev="++"]{background:#d93f3f;border-color:#d93f3f}
+
+  /* 其他 / 签名 */
+  .textarea{width:100%;min-height:72px;border:1px solid #dfe5f0;border-radius:6px;padding:8px 10px;outline:none;line-height:1.7;resize:vertical}
+  .textarea:focus{border-color:var(--pri)}
+  .sign-box{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .pad-wrap{position:relative;flex:1 1 300px;min-width:0;max-width:100%;border:1px dashed #c8d4e6;border-radius:8px;background:#fcfdff;padding:4px}
+  .pad-wrap canvas{display:block;width:100%;max-width:480px;height:auto;border-radius:6px;background:#fff;cursor:crosshair;touch-action:none}
+  .pad-tip{position:absolute;inset:auto 0 50% 0;text-align:center;color:#b8c3d4;font-size:12px;pointer-events:none}
+  .pad-wrap.signed .pad-tip{display:none}
+  .sign-side{display:flex;flex-direction:column;gap:8px}
+  .sign-side .st{font-size:12px;color:var(--muted)}
+  .sign-side .st b{color:var(--ok)}
+
+  /* 底部操作 */
+  .paper-foot{display:flex;align-items:center;gap:8px;padding:9px 14px;border-top:1px solid var(--line);background:#fff}
+  .paper-foot .grow{flex:1}
+  .stat{font-size:12px;color:var(--muted)}
+  .stat b{color:var(--ink);font-weight:600}
+
+  /* 空状态 */
+  .ph{
+    position:absolute;inset:12px;background:#fff;border:1px solid var(--line);border-radius:10px;
+    display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;z-index:5;text-align:center;padding:20px;
+  }
+  .ph.on{display:flex}
+  .ph .big{font-size:15px;font-weight:600;color:var(--ink2)}
+  .ph .sm{font-size:12.5px;color:var(--muted);max-width:520px;line-height:1.8}
+  .ph .kbd{display:inline-block;padding:1px 7px;border:1px solid #d7dde8;border-radius:4px;background:#fafbfe;font-size:11.5px;color:var(--ink2)}
+
+  /* toast / 弹层 */
+  .toast{
+    position:fixed;left:50%;top:18px;transform:translate(-50%,-14px);z-index:99;
+    background:#1f2937;color:#fff;padding:9px 16px;border-radius:6px;font-size:12.5px;
+    opacity:0;transition:all .2s;pointer-events:none;max-width:70vw;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .toast.err{background:#b3261e}
+  .mask{position:fixed;inset:0;background:rgba(17,24,39,.42);display:none;align-items:center;justify-content:center;z-index:60;padding:24px}
+  .mask.on{display:flex}
+  .dlg{width:min(760px,92vw);max-height:86vh;background:#fff;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 48px rgba(15,23,42,.24)}
+  .dlg.wide{width:min(880px,94vw)}
+  .dlg-h{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .dlg-h h3{margin:0;font-size:14.5px;font-weight:600}
+  .dlg-h .x{border:0;background:none;font-size:18px;color:var(--muted);line-height:1}
+  .dlg-b{padding:14px 18px;overflow:auto}
+  .dlg-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+  .doc-line{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e8ecf4;font-size:12.5px}
+  .doc-line span:first-child{color:var(--muted)}
+  .doc-sec{margin-top:12px}
+  .doc-sec h5{margin:0 0 4px;font-size:12.5px;color:#27476f}
+  .doc-sec p{margin:0;font-size:12.5px;line-height:1.8;color:var(--ink2);white-space:pre-wrap}
+  .empty{color:#b8c3d4}
+
+  /* 危害因素选择 */
+  .fsearch{display:flex;gap:8px;margin-bottom:10px}
+  .fsearch input{flex:1;height:32px;border:1px solid #d7dde8;border-radius:4px;padding:0 10px;outline:none}
+  .fsearch input:focus{border-color:var(--pri)}
+  .fbox{border:1px solid var(--line);border-radius:8px;max-height:52vh;overflow:auto}
+  .fscope{position:sticky;top:0;background:#f4f8fd;padding:6px 10px;font-size:12px;font-weight:600;color:#27476f;border-bottom:1px solid #e6eef8;z-index:1}
+  .fitem{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line2);font-size:12.5px;cursor:pointer}
+  .fitem:hover{background:#f8faff}
+  .fitem input{width:14px;height:14px;accent-color:var(--pri)}
+  .fitem .c{color:#98a2b3;font-size:11.5px;font-variant-numeric:tabular-nums;width:44px;flex:none}
+  .fitem.on{background:#eef4ff}
+
+  @media (max-width:1180px){
+    .kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .span2{grid-column:span 2}
+    .span3,.span4{grid-column:span 2}
+    .paper-foot{padding-right:70px}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ===== 检索条 ===== -->
+  <div class="topbar">
+    <label class="fl" style="width:170px"><span>体检号</span><input id="fNo" placeholder="刷入或输入体检号，回车" autocomplete="off" /></label>
+    <button class="btn pri" id="btnLoad">查询</button>
+    <span class="vline"></span>
+    <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6b7280">体检阶段
+      <select id="fStage" style="height:32px;border:1px solid #d7dde8;border-radius:4px;padding:0 6px;background:#fff;min-width:104px">
+        <option>上岗前</option><option>在岗期间</option><option>离岗时</option><option>应急</option>
+      </select>
+    </label>
+    <span class="vline"></span>
+    <div class="hz" id="hzBox"></div>
+    <button class="btn sm ghost" id="btnPickFactor">＋ 选危害因素</button>
+    <div class="grow"></div>
+    <button class="btn ghost" id="btnPreview">预览问卷</button>
+    <button class="btn ghost" id="btnPrint">打印</button>
+  </div>
+
+  <!-- ===== 主体 ===== -->
+  <div class="main">
+    <div class="personbar" id="personbar"></div>
+
+    <!-- 人员信息：刷完体检号就在这一条下方展开，不随问卷滚动 -->
+    <div class="basicbox" id="basicBox">
+      <div class="basicbox-h" id="basicBoxH">
+        <span class="caret">▾</span>
+        <b>人员信息</b>
+        <span class="hint">取自体检登记信息（pe_person），如需更正请到现场登记页修改</span>
+        <span class="grow"></span>
+        <span class="stag" id="basicStage">—</span>
+        <button class="btn sm ghost" id="btnBasicToggle">收起</button>
+      </div>
+      <div class="basicbox-b"><div class="kv" id="kvBasic"></div></div>
+    </div>
+
+    <section class="paper">
+      <nav class="secnav" id="secnav"></nav>
+      <div class="scroller" id="scroller">
+
+        <!-- 重点问询 -->
+        <div class="sec fx" id="s-focus">
+          <h3><span class="req">★</span> 重点问询症状
+            <span class="hint">按本次登记的危害因素 + 体检阶段，从 GBZ188 判读依据的「关联症状」里抽取；下方症状表里对应条目已加 ★ 并加粗</span></h3>
+          <div id="focusBox"></div>
+        </div>
+
+        <!-- 吸烟 / 饮酒 -->
+        <div class="sec" id="s-habit">
+          <h3><span class="req">*</span> 吸烟史 / 饮酒史</h3>
+          <div class="card">
+            <div class="sub" style="margin-top:0">吸烟史</div>
+            <div class="opts" id="opSmoke"></div>
+            <div class="sub">饮酒史</div>
+            <div class="opts" id="opDrink"></div>
+          </div>
+        </div>
+
+        <!-- 过敏史 -->
+        <div class="sec" id="s-allergy">
+          <h3>过敏史 <span class="hint">勾选既往药物过敏，其他情况写在「其他」</span></h3>
+          <div class="card"><div class="opts" id="opAllergy"></div></div>
+        </div>
+
+        <!-- 家族病史 -->
+        <div class="sec" id="s-family">
+          <h3>家族病史</h3>
+          <div class="card" id="familyBox"></div>
+        </div>
+
+        <!-- 婚姻史 -->
+        <div class="sec" id="s-marriage">
+          <h3>婚姻史</h3>
+          <div class="tbl-wrap"><table class="tbl" id="tblMarriage"></table></div>
+        </div>
+
+        <!-- 职业史 -->
+        <div class="sec" id="s-occ">
+          <h3>职业史 <span class="hint">按时间倒序填写，最近一段在最上面</span></h3>
+          <div class="tbl-wrap"><table class="tbl" id="tblOcc"></table></div>
+        </div>
+
+        <!-- 既往病史 -->
+        <div class="sec" id="s-past">
+          <h3>既往病史</h3>
+          <div class="tbl-wrap"><table class="tbl" id="tblPast"></table></div>
+        </div>
+
+        <!-- 职业病史 -->
+        <div class="sec" id="s-occdisease">
+          <h3>职业病史 <span class="hint">既往确诊的职业病及治疗转归</span></h3>
+          <div class="tbl-wrap"><table class="tbl" id="tblOccDisease"></table></div>
+        </div>
+
+        <!-- 症状 -->
+        <div class="sec" id="s-symptom">
+          <h3>症状 <span class="hint">程度：– 无 · ± 偶有 · + 轻 · ++ 中 · +++ 重；★ 为重点问询项（对应本次危害因素）</span></h3>
+          <div id="symptomBox"></div>
+        </div>
+
+        <!-- 其他 -->
+        <div class="sec" id="s-other">
+          <h3>其他</h3>
+          <textarea class="textarea" id="taOther" placeholder="其他需要说明的情况（既往手术、用药、女职工生育史等）"></textarea>
+        </div>
+
+        <!-- 电子签名 -->
+        <div class="sec" id="s-sign">
+          <h3>电子签名 <span class="hint">受检人本人确认以上内容属实</span></h3>
+          <div class="card">
+            <div class="sign-box">
+              <div class="pad-wrap" id="padWrap">
+                <canvas id="signPad" width="960" height="264"></canvas>
+                <div class="pad-tip">在此签名</div>
+              </div>
+              <div class="sign-side">
+                <div class="st" id="signState">未签字</div>
+                <button class="btn sm pri" id="btnConfirmSign">签字</button>
+                <button class="btn sm ghost" id="btnClearSign">重签</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="paper-foot">
+        <span class="stat" id="footStat">—</span>
+        <div class="grow"></div>
+        <button class="btn ghost" id="btnPhoto">拍照</button>
+        <button class="btn ok" id="btnSave">保存问卷</button>
+      </div>
+    </section>
+
+    <div class="ph" id="ph">
+      <div class="big">请先刷入体检号</div>
+      <div class="sm">在左上「体检号」里扫入或输入体检号后按 <span class="kbd">Enter</span>，系统会读取该次登记的基本信息、职业危害因素，并按「危害因素 + 体检阶段」给出关联的重点问询症状。</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="mask" id="mask"><div class="dlg" id="dlg"></div></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 基础数据 ================= */
+  var SEV = ['-', '±', '+', '++', '+++'];
+  var SMOKE = ['从不吸', '现在每天吸', '现在吸，但不是每天吸', '过去吸，现在不吸'];
+  var DRINK = ['不饮酒', '偶饮酒', '经常饮'];
+  var ALLERGY = ['青霉素', '先锋类药物', '磺胺药', '庆大霉素', '链霉素'];
+  var FAMILY = [
+    { k: 'father', t: '父亲患病情况', items: ['糖尿病', '高血压'] },
+    { k: 'mother', t: '母亲患病情况', items: ['糖尿病', '高血压'] },
+    { k: 'sibling', t: '兄弟姐妹患病情况', items: ['多指', '并指'] }
+  ];
+  var SYMPTOM_GROUPS = [
+    { t: '神经系统', items: ['头晕', '头痛', '眩晕', '失眠', '嗜睡', '多梦', '易激动', '疲乏无力', '四肢麻木', '动作不灵活', '肌肉抽搐', '情绪反常', '幻听', '幻视'] },
+    { t: '呼吸系统', items: ['胸痛', '胸闷', '咳嗽', '咳痰', '咯血', '气促', '气短', '呼吸困难', '喘息', '哮喘', '震颤'] },
+    { t: '心血管系统', items: ['心悸', '心前区不适', '心前区疼痛'] },
+    { t: '消化系统', items: ['食欲不振', '恶心', '呕吐', '腹胀', '腹痛', '肝区疼痛', '便秘', '便血', '腹泻'] },
+    { t: '造血系统、内分泌系统', items: ['皮下出血', '月经异常', '低热', '盗汗', '多汗', '口渴', '消瘦', '脱发', '皮疹', '皮肤瘙痒'] },
+    { t: '泌尿生殖系统', items: ['尿少', '尿频', '尿急', '尿痛', '血尿', '浮肿', '性欲减退', '肌肉及四肢关节', '全身酸痛', '肌肉疼痛', '肌无力及关节疼痛', '肢体无力'] },
+    { t: '眼、耳、鼻、咽喉及口腔', items: ['视物模糊', '视力下降', '眼痛', '羞明', '流泪', '嗅觉减退', '鼻干燥', '鼻塞', '流鼻血', '流涕', '耳鸣', '耳聋', '流涎', '牙痛', '牙齿松动', '刷牙出血', '口腔异味', '口腔溃疡', '咽部疼痛', '声嘶'] },
+    { t: '皮肤及附属器', items: ['色素脱失或沉着', '出血点（斑）', '赘生物', '水痘或大疱', '黄疸'] }
+  ];
+  var NAV = [
+    ['s-focus', '重点问询'], ['s-habit', '吸烟饮酒'], ['s-allergy', '过敏史'], ['s-family', '家族病史'],
+    ['s-marriage', '婚姻史'], ['s-occ', '职业史'], ['s-past', '既往病史'], ['s-occdisease', '职业病史'],
+    ['s-symptom', '症状'], ['s-other', '其他'], ['s-sign', '电子签名']
+  ];
+  var LAST_NO_KEY = 'hms_occ_q_last_no';
+
+  /* ================= 状态 ================= */
+  var S = {
+    no: '',
+    stage: '',
+    factors: [],      // 已选危害因素名称
+    data: null,       // 接口返回
+    q: null,          // 问卷作答
+    focusMap: {},     // 症状名 -> [危害因素]
+    navOn: 's-focus',
+    loading: false
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function nowStr() {
+    var d = new Date(); var p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function dash(v) { return v === null || v === undefined || v === '' ? '—' : String(v); }
+
+  var toastTimer = null;
+  function toast(msg, err) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast on' + (err ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = 'toast' + (err ? ' err' : ''); }, 2400);
+  }
+
+  /* ================= 接口 ================= */
+  function token() {
+    try { return localStorage.getItem('hms_token') || localStorage.getItem('token') || ''; } catch (e) { return ''; }
+  }
+  function req(url, opt) {
+    opt = opt || {};
+    var h = {};
+    var t = token();
+    if (t) h.Authorization = 'Bearer ' + t;
+    if (opt.body) h['Content-Type'] = 'application/json';
+    return fetch(url, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined })
+      .then(function (r) {
+        return r.json().catch(function () { throw new Error('返回内容无法解析（HTTP ' + r.status + '）'); });
+      })
+      .then(function (j) {
+        if (j && j.code !== '0') throw new Error((j && (j.message || j.msg)) || '请求失败');
+        return j.data;
+      });
+  }
+  var API = {
+    load: function (no, stage, factors) {
+      var u = '/admin/v2/occ/questionnaire?no=' + encodeURIComponent(no);
+      if (stage) u += '&stage=' + encodeURIComponent(stage);
+      if (factors && factors.length) u += '&factors=' + encodeURIComponent(factors.join(','));
+      return req(u);
+    },
+    factors: function (kw) {
+      return req('/admin/v2/occ/questionnaire/factors' + (kw ? '?keyword=' + encodeURIComponent(kw) : ''));
+    },
+    save: function (body) {
+      return req('/admin/v2/occ/questionnaire/save', { method: 'POST', body: body });
+    }
+  };
+
+  /* ================= 问卷数据 ================= */
+  function blankQ() {
+    var q = {
+      smoke: '', drink: '', allergy: [], family: { father: [], mother: [], sibling: [] },
+      marriage: [{ date: '', rad: '', spouse: '' }],
+      occ: [{ start: '', end: '', years: '', unit: '', dept: '', job: '', hazard: '', protect: '', dose: '' }],
+      past: [{ disease: '', date: '', org: '', treat: '', code: '' }],
+      occDisease: [{ disease: '', date: '', org: '', treat: '', code: '' }],
+      symptom: {}, other: '', sign: '', savedAt: ''
+    };
+    SYMPTOM_GROUPS.forEach(function (g) { g.items.forEach(function (n) { q.symptom[n] = '-'; }); });
+    return q;
+  }
+
+  function mergeSaved(saved) {
+    var q = blankQ();
+    if (!saved) return q;
+    q.savedAt = saved.savedAt || '';
+    q.sign = saved.sign || '';
+    var a = saved.answer;
+    if (a && typeof a === 'object') {
+      ['smoke', 'drink', 'other'].forEach(function (k) { if (typeof a[k] === 'string') q[k] = a[k]; });
+      if (Array.isArray(a.allergy)) q.allergy = a.allergy;
+      if (a.family) ['father', 'mother', 'sibling'].forEach(function (k) { if (Array.isArray(a.family[k])) q.family[k] = a.family[k]; });
+      ['marriage', 'occ', 'past', 'occDisease'].forEach(function (k) {
+        if (Array.isArray(a[k]) && a[k].length) {
+          q[k] = a[k].map(function (r) { var o = {}; Object.keys(r || {}).forEach(function (f) { o[f] = r[f] == null ? '' : String(r[f]); }); return o; });
+        }
+      });
+      if (a.symptom && typeof a.symptom === 'object') {
+        Object.keys(q.symptom).forEach(function (n) {
+          if (typeof a.symptom[n] === 'string' && SEV.indexOf(a.symptom[n]) >= 0) q.symptom[n] = a.symptom[n];
+        });
+      }
+    }
+    return q;
+  }
+
+  function payloadQ() {
+    var q = S.q;
+    return {
+      smoke: q.smoke, drink: q.drink, allergy: q.allergy, family: q.family,
+      marriage: q.marriage, occ: q.occ, past: q.past, occDisease: q.occDisease,
+      symptom: q.symptom, other: q.other
+    };
+  }
+
+  /* ================= 取数 ================= */
+  function load(no, stage, factors, silent) {
+    no = (no || '').trim();
+    if (!no) { toast('请先刷入体检号', true); $('fNo').focus(); return; }
+    S.loading = true;
+    var keep = factors === undefined ? S.factors : factors;
+    API.load(no, stage || '', keep).then(function (d) {
+      S.loading = false;
+      S.no = no;
+      S.data = d;
+      S.stage = d.stage;
+      S.factors = (d.hazards || []).map(function (h) { return h.name; });
+      S.q = mergeSaved(d.saved);
+      S.focusMap = {};
+      (d.focus || []).forEach(function (f) { S.focusMap[f.name] = f.from || []; });
+      try { localStorage.setItem(LAST_NO_KEY, no); } catch (e) { /* ignore */ }
+      $('fNo').value = no;
+      $('fStage').value = d.stage;
+      $('ph').classList.remove('on');
+      renderAll();
+      $('scroller').scrollTop = 0;
+      if (!silent) {
+        var hitN = (d.focus || []).length;
+        toast('已载入 ' + d.person.name + '（' + no + '）' + (hitN ? '，重点问询 ' + hitN + ' 项' : ''));
+      }
+    }).catch(function (e) {
+      S.loading = false;
+      toast(e.message || '取数失败', true);
+      if (!S.data) $('ph').classList.add('on');
+    });
+  }
+
+  /* ================= 渲染 ================= */
+  function renderPersonbar() {
+    var p = S.data.person;
+    var hz = S.factors.length;
+    var html = '<span class="who">' + esc(p.name || '—') +
+      ' <em>' + esc(p.peNo) + ' · ' + esc(dash(p.sex)) + ' · ' + esc(dash(p.age)) + ' 岁</em></span>'
+      + '<span class="tag sign">' + esc(S.stage) + '</span>'
+      + '<span class="tag' + (hz ? ' fx' : '') + '">危害因素 ' + (hz ? hz + ' 项' : '未指定') + '</span>'
+      + '<span class="tag ' + (p.physicalType === '职业病体检' ? 'warn' : '') + '">' + esc(dash(p.physicalType)) + '</span>'
+      + '<span class="kvp"><span>单位</span>' + esc(dash(p.unit)) + '</span>'
+      + '<span class="kvp"><span>部门</span>' + esc(dash(p.deptName)) + '</span>'
+      + '<span class="kvp"><span>工种</span>' + esc(dash(p.job)) + '</span>'
+      + '<span class="kvp"><span>套餐</span>' + esc(dash(p.packageName)) + '</span>';
+    if (S.q && S.q.savedAt) html += '<span class="tag ok">已保存 ' + esc(S.q.savedAt) + '</span>';
+    if (S.q && S.q.sign) html += '<span class="tag sign">已签字</span>';
+    $('personbar').innerHTML = html;
+  }
+
+  function renderHz() {
+    var box = $('hzBox');
+    var html = '<span class="lb">危害因素</span>';
+    if (!S.factors.length) {
+      html += '<span class="chip none">未指定（可用右侧「选危害因素」指定）</span>';
+    } else {
+      html += S.factors.map(function (n, i) {
+        return '<span class="chip" title="' + esc(n) + '"><b>' + esc(n) + '</b><button class="x" data-act="unfactor" data-i="' + i + '" title="移除">×</button></span>';
+      }).join('');
+    }
+    if (S.data && S.data.autoPicked) html += '<span class="tag auto">按岗位/套餐推荐</span>';
+    if (S.data && S.data.hints && S.data.hints.length && !S.data.autoPicked) {
+      html += S.data.hints.map(function (h) {
+        return '<button class="chip" data-act="addfactor" data-n="' + esc(h.name) + '" title="' + esc(h.reason) + '">＋ ' + esc(h.name) + '</button>';
+      }).join('');
+    }
+    box.innerHTML = html;
+  }
+
+  function renderBasic() {
+    var p = S.data.person;
+    var cells = [
+      ['姓名', p.name], ['性别', p.sex], ['年龄（岁）', p.age], ['婚姻', p.marital],
+      ['身份证号', p.idCard, 'span2 mono'], ['联系电话', p.phone],
+      ['体检日期', p.examDate], ['体检类别', S.stage], ['登记时间', p.registerTime],
+      ['职业危害因素', S.factors.length ? S.factors.join('、') : '（本次登记未填写）', 'span2'],
+      ['工种 / 部门', dash(p.job) + ' / ' + dash(p.deptName)],
+      ['工作单位', p.unit, 'span2'], ['体检套餐', p.packageName]
+    ];
+    $('kvBasic').innerHTML = cells.map(function (c) {
+      return '<div class="item ' + (c[2] || '') + '"><div class="k">' + c[0] + '</div><div class="v' + ((c[2] || '').indexOf('mono') >= 0 ? ' mono' : '') + '">' + esc(dash(c[1])) + '</div></div>';
+    }).join('');
+    $('basicStage').textContent = S.stage || '—';
+    $('basicBox').classList.add('on');
+  }
+
+  function renderFocus() {
+    var hs = S.data.hazards || [];
+    var box = $('focusBox');
+    if (!hs.length) {
+      box.innerHTML = '<div class="card"><div class="nomatch" style="color:#6b7280;font-size:12.5px;line-height:1.8">'
+        + '本次登记没有危害因素，无法生成重点问询。点顶部「＋ 选危害因素」从 97 项里挑（如 铅及其无机化合物、噪声、粉尘），系统会立即按当前阶段重新计算。<br/>'
+        + '建议后续在现场登记的「职业危害因素」字段补录后，这里可自动带出。</div></div>';
+      return;
+    }
+    box.innerHTML = hs.map(function (h) {
+      if (!h.found) {
+        return '<div class="fxc"><div class="fxc-h"><b>' + esc(h.name) + '</b><span class="code">危害因素库未匹配</span></div>'
+          + '<div class="nomatch">该名称在主数据 pe_occ_factor 里找不到，无法带出关联症状与判读依据。</div></div>';
+      }
+      var hits = (h.focus || []).map(function (n) { return '<span class="hit"><i>★</i>' + esc(n) + '</span>'; }).join('');
+      return '<div class="fxc">'
+        + '<div class="fxc-h"><b>' + esc(h.name) + '</b><span class="code">GBZ188 ' + esc(h.code) + ' · ' + esc(S.stage) + '</span></div>'
+        + '<p>' + esc(h.symptomsText || '（该阶段无关联症状描述）') + '</p>'
+        + (hits ? '<div class="hits">' + hits + '</div>' : '<div class="nomatch">该阶段关联症状里没有命中问卷条目，建议人工问询。</div>')
+        + '</div>';
+    }).join('');
+  }
+
+  function renderHabits() {
+    var q = S.q;
+    $('opSmoke').innerHTML = SMOKE.map(function (o) {
+      return '<label class="opt pill' + (q.smoke === o ? ' on' : '') + '" data-act="smoke" data-v="' + esc(o) + '">' + esc(o) + '</label>';
+    }).join('');
+    $('opDrink').innerHTML = DRINK.map(function (o) {
+      return '<label class="opt pill' + (q.drink === o ? ' on' : '') + '" data-act="drink" data-v="' + esc(o) + '">' + esc(o) + '</label>';
+    }).join('');
+    $('opAllergy').innerHTML = ALLERGY.map(function (o) {
+      return '<label class="opt"><input type="checkbox" data-act="allergy" data-v="' + esc(o) + '"' + (q.allergy.indexOf(o) >= 0 ? ' checked' : '') + ' />' + esc(o) + '</label>';
+    }).join('');
+  }
+
+  function renderFamily() {
+    var q = S.q;
+    $('familyBox').innerHTML = FAMILY.map(function (f) {
+      return '<div class="sub" style="margin-top:' + (f === FAMILY[0] ? '0' : '10px') + '">' + f.t + '</div>'
+        + '<div class="opts">' + f.items.map(function (o) {
+          var on = q.family[f.k].indexOf(o) >= 0;
+          return '<label class="opt"><input type="checkbox" data-act="family" data-k="' + f.k + '" data-v="' + esc(o) + '"' + (on ? ' checked' : '') + ' />' + esc(o) + '</label>';
+        }).join('') + '</div>';
+    }).join('');
+  }
+
+  var TABLES = {
+    marriage: {
+      el: 'tblMarriage', key: 'marriage',
+      cols: [['date', '结婚日期', 'date'], ['rad', '配偶接触射线情况', 'text'], ['spouse', '配偶职业及健康情况', 'text']]
+    },
+    occ: {
+      el: 'tblOcc', key: 'occ',
+      cols: [['start', '开始日期', 'date'], ['end', '结束日期', 'date'], ['years', '接害工龄', 'text'],
+        ['unit', '工作单位', 'text'], ['dept', '部门车间', 'text'], ['job', '工种', 'text'],
+        ['hazard', '有害因素', 'text'], ['protect', '防护措施', 'text'], ['dose', '（放射）每日工时/工作量', 'text']]
+    },
+    past: {
+      el: 'tblPast', key: 'past',
+      cols: [['disease', '疾病名称', 'text'], ['date', '诊断日期', 'date'], ['org', '诊断机构名称', 'text'],
+        ['treat', '治疗经过', 'text'], ['code', '转归编码', 'text']]
+    },
+    occDisease: {
+      el: 'tblOccDisease', key: 'occDisease',
+      cols: [['disease', '职业病名称', 'text'], ['date', '诊断日期', 'date'], ['org', '诊断机构名称', 'text'],
+        ['treat', '治疗经过', 'text'], ['code', '转归编码', 'text']]
+    }
+  };
+
+  function renderTable(kind) {
+    var cfg = TABLES[kind];
+    var list = S.q[cfg.key];
+    var th = '<tr>' + cfg.cols.map(function (c) { return '<th>' + c[1] + '</th>'; }).join('') + '<th class="c-op">操作</th></tr>';
+    var body = list.map(function (row, i) {
+      return '<tr>' + cfg.cols.map(function (c) {
+        return '<td><input type="' + (c[2] === 'date' ? 'date' : 'text') + '" data-t="' + kind + '" data-i="' + i + '" data-f="' + c[0] + '" value="' + esc(row[c[0]]) + '" /></td>';
+      }).join('')
+        + '<td class="c-op"><button class="iact add" data-act="add" data-t="' + kind + '" title="增加一行">+</button>'
+        + '<button class="iact del" data-act="del" data-t="' + kind + '" data-i="' + i + '" title="删除本行">×</button></td>'
+        + '</tr>';
+    }).join('');
+    if (!list.length) {
+      body = '<tr><td colspan="' + (cfg.cols.length + 1) + '" style="padding:14px;text-align:center;color:#b8c3d4">暂无记录，点「＋」新增</td></tr>';
+    }
+    $(cfg.el).innerHTML = '<thead>' + th + '</thead><tbody>' + body + '</tbody>';
+  }
+
+  function renderSymptoms() {
+    var q = S.q;
+    $('symptomBox').innerHTML = SYMPTOM_GROUPS.map(function (g, gi) {
+      var onCnt = 0, fxCnt = 0;
+      g.items.forEach(function (n) {
+        if (q.symptom[n] && q.symptom[n] !== '-') onCnt++;
+        if (S.focusMap[n]) fxCnt++;
+      });
+      var body = g.items.map(function (n) {
+        var v = q.symptom[n] || '-';
+        var fx = !!S.focusMap[n];
+        var from = fx ? '重点问询 · ' + (S.focusMap[n] || []).join('、') : '';
+        var pills = SEV.map(function (s) {
+          return '<button data-act="sev" data-n="' + esc(n) + '" data-v="' + s + '" data-sev="' + s + '" class="' + (v === s ? 'on' : '') + '">' + s + '</button>';
+        }).join('');
+        return '<div class="sx' + (fx ? ' focus' : '') + '"' + (from ? ' title="' + esc(from) + '"' : '') + '>'
+          + '<span class="nm" title="' + esc(from || n) + '"><i class="star">★</i>' + esc(n) + '</span>'
+          + '<span class="sev">' + pills + '</span></div>';
+      }).join('');
+      return '<div class="grp">'
+        + '<div class="grp-h"><b>' + g.t
+        + ' <span style="font-weight:400;color:#6b7280">（阳性 ' + onCnt + ' 项' + (fxCnt ? '，<span class="fxn">重点 ' + fxCnt + ' 项</span>' : '') + '）</span></b>'
+        + '<button class="lnk" data-act="allnone" data-g="' + gi + '">全部为 –</button></div>'
+        + '<div class="grp-b">' + body + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderSign() {
+    var q = S.q;
+    var cv = $('signPad');
+    var ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    $('padWrap').classList.toggle('signed', !!q.sign);
+    if (q.sign) {
+      var img = new Image();
+      img.onload = function () { ctx.drawImage(img, 0, 0, cv.width, cv.height); };
+      img.src = q.sign;
+    }
+    $('signState').innerHTML = q.sign ? '已签字 <b>' + (q.savedAt || '') + '</b>' : '未签字';
+  }
+
+  function progress() {
+    var q = S.q;
+    var total = 4, done = 0;
+    if (q.smoke) done++; if (q.drink) done++;
+    var pos = 0;
+    SYMPTOM_GROUPS.forEach(function (g) { g.items.forEach(function (n) { if (q.symptom[n] && q.symptom[n] !== '-') pos++; }); });
+    if (pos > 0 || q.savedAt) done++;
+    if (q.sign) done++;
+    return Math.round(done / total * 100);
+  }
+
+  function renderFoot() {
+    var q = S.q;
+    var posCnt = 0;
+    SYMPTOM_GROUPS.forEach(function (g) { g.items.forEach(function (n) { if (q.symptom[n] && q.symptom[n] !== '-') posCnt++; }); });
+    var fxCnt = Object.keys(S.focusMap).length;
+    $('footStat').textContent = '重点问询 ' + fxCnt + ' 项 · 症状阳性 ' + posCnt + ' 项'
+      + (q.sign ? ' · 已签字' : ' · 未签字')
+      + (q.savedAt ? ' · 最近保存 ' + q.savedAt : '');
+  }
+
+  function renderAll() {
+    if (!S.data || !S.q) return;
+    renderPersonbar();
+    renderHz();
+    renderBasic();
+    renderFocus();
+    renderHabits();
+    renderFamily();
+    renderTable('marriage');
+    renderTable('occ');
+    renderTable('past');
+    renderTable('occDisease');
+    renderSymptoms();
+    $('taOther').value = S.q.other || '';
+    renderSign();
+    renderFoot();
+    renderNav();
+  }
+
+  function renderAllLight() { renderPersonbar(); renderFoot(); }
+
+  /* ================= 目录 ================= */
+  function renderNav() {
+    var fxCnt = Object.keys(S.focusMap).length;
+    $('secnav').innerHTML = NAV.map(function (n) {
+      var cls = (S.navOn === n[0] ? 'on' : '') + (n[0] === 's-focus' && fxCnt ? ' fx' : '');
+      var label = n[1] + (n[0] === 's-focus' && fxCnt ? ' ' + fxCnt : '');
+      return '<button data-nav="' + n[0] + '" class="' + cls.trim() + '">' + label + '</button>';
+    }).join('');
+  }
+  function setNav(id) {
+    S.navOn = id;
+    Array.prototype.forEach.call($('secnav').children, function (b) {
+      b.classList.toggle('on', b.getAttribute('data-nav') === id);
+    });
+  }
+
+  /* ================= 签名板 ================= */
+  var drawing = false, lastPt = null, padCtx = null;
+  function padPoint(ev) {
+    var cv = $('signPad');
+    var r = cv.getBoundingClientRect();
+    var scaleX = cv.width / r.width, scaleY = cv.height / r.height;
+    return { x: (ev.clientX - r.left) * scaleX, y: (ev.clientY - r.top) * scaleY };
+  }
+  function padDown(ev) {
+    if (!S.q || S.q.sign) return;
+    drawing = true;
+    lastPt = padPoint(ev);
+    padCtx.strokeStyle = '#1f2937';
+    padCtx.lineWidth = 3.4;
+    padCtx.lineCap = 'round';
+    padCtx.lineJoin = 'round';
+    padCtx.beginPath();
+    padCtx.moveTo(lastPt.x, lastPt.y);
+    ev.preventDefault();
+  }
+  function padMove(ev) {
+    if (!drawing) return;
+    var pt = padPoint(ev);
+    padCtx.lineTo(pt.x, pt.y);
+    padCtx.stroke();
+    lastPt = pt;
+    $('padWrap').classList.add('signed');
+    ev.preventDefault();
+  }
+  function padUp() { drawing = false; }
+
+  /* ================= 弹层 ================= */
+  function openDlg(title, bodyHtml, footHtml, cls) {
+    $('dlg').className = 'dlg' + (cls ? ' ' + cls : '');
+    $('dlg').innerHTML = '<div class="dlg-h"><h3>' + esc(title) + '</h3><button class="x" data-act="closeDlg">×</button></div>'
+      + '<div class="dlg-b">' + bodyHtml + '</div>'
+      + '<div class="dlg-f">' + (footHtml || '<button class="btn ghost" data-act="closeDlg">关闭</button>') + '</div>';
+    $('mask').classList.add('on');
+  }
+  function closeDlg() { $('mask').classList.remove('on'); }
+
+  /* ---- 危害因素选择 ---- */
+  var PICK = { list: [], sel: {} };
+  function openFactorPicker() {
+    if (!S.data) return toast('请先刷入体检号', true);
+    PICK.sel = {};
+    S.factors.forEach(function (n) { PICK.sel[n] = true; });
+    openDlg('选择职业危害因素（可多选）',
+      '<div class="fsearch"><input id="fKw" placeholder="搜索名称 / 编码 / 拼音" autocomplete="off" /></div><div class="fbox" id="fBox">加载中…</div>',
+      '<button class="btn ghost" data-act="closeDlg">取消</button><button class="btn pri" data-act="pickOk">确定并重新取数</button>', 'wide');
+    loadFactorOptions('');
+    $('fKw').focus();
+  }
+  function loadFactorOptions(kw) {
+    if (!$('fBox')) return;
+    API.factors(kw).then(function (list) {
+      PICK.list = list || [];
+      renderFactorOptions();
+    }).catch(function (e) { $('fBox').innerHTML = '<div style="padding:16px;color:#b3261e">' + esc(e.message) + '</div>'; });
+  }
+  function renderFactorOptions() {
+    var groups = {};
+    PICK.list.forEach(function (f) { (groups[f.scope] = groups[f.scope] || []).push(f); });
+    var html = Object.keys(groups).map(function (sc) {
+      return '<div class="fscope">' + esc(sc || '其他') + '</div>' + groups[sc].map(function (f) {
+        var on = !!PICK.sel[f.name];
+        return '<label class="fitem' + (on ? ' on' : '') + '"><input type="checkbox" data-fname="' + esc(f.name) + '"' + (on ? ' checked' : '') + ' />'
+          + '<span class="c">' + esc(f.code) + '</span><span>' + esc(f.name) + '</span></label>';
+      }).join('');
+    }).join('');
+    $('fBox').innerHTML = html || '<div style="padding:16px;color:#98a2b3">没有匹配的危害因素</div>';
+  }
+
+  /* ---- 预览 ---- */
+  function previewDoc() {
+    if (!S.data) return toast('请先刷入体检号', true);
+    var p = S.data.person, q = S.q;
+    var line = function (k, v) {
+      return '<div class="doc-line"><span>' + k + '</span><span>' + (v ? esc(v) : '<span class="empty">—</span>') + '</span></div>';
+    };
+    var pos = [], fx = [];
+    SYMPTOM_GROUPS.forEach(function (g) {
+      g.items.forEach(function (n) {
+        var v = q.symptom[n];
+        if (S.focusMap[n]) fx.push('★' + n + (v && v !== '-' ? ' ' + v : ''));
+        if (v && v !== '-') pos.push(g.t + '·' + n + ' ' + v);
+      });
+    });
+    var body = '<div class="doc-sec"><h5>基本信息</h5>'
+      + line('姓名 / 性别 / 年龄', p.name + ' / ' + dash(p.sex) + ' / ' + dash(p.age))
+      + line('体检号', p.peNo) + line('身份证号', p.idCard) + line('登记时间', p.registerTime)
+      + line('体检类别 / 体检阶段', dash(p.physicalType) + ' / ' + S.stage)
+      + line('职业危害因素', S.factors.join('、'))
+      + line('工作单位 / 工种', dash(p.unit) + ' / ' + dash(p.job)) + '</div>'
+      + '<div class="doc-sec"><h5>重点问询（按危害因素 + 阶段）</h5><p>' + (fx.length ? esc(fx.join('；')) : '<span class="empty">—</span>') + '</p></div>'
+      + '<div class="doc-sec"><h5>吸烟史 / 饮酒史</h5>' + line('吸烟史', q.smoke) + line('饮酒史', q.drink) + '</div>'
+      + '<div class="doc-sec"><h5>过敏史</h5>' + line('药物过敏', q.allergy.join('、')) + '</div>'
+      + '<div class="doc-sec"><h5>家族病史</h5>' + FAMILY.map(function (f) { return line(f.t.replace('患病情况', ''), q.family[f.k].join('、')); }).join('') + '</div>'
+      + '<div class="doc-sec"><h5>职业史（' + q.occ.length + ' 段）</h5>'
+      + (q.occ.length ? q.occ.map(function (r) {
+        return '<p>' + [r.start, r.end, r.years, r.unit, r.job, r.hazard].filter(Boolean).join(' · ') + '</p>';
+      }).join('') : '<p class="empty">—</p>') + '</div>'
+      + '<div class="doc-sec"><h5>既往病史</h5>'
+      + (q.past.length ? q.past.map(function (r) { return '<p>' + [r.disease, r.date, r.org, r.treat].filter(Boolean).join(' · ') + '</p>'; }).join('') : '<p class="empty">—</p>') + '</div>'
+      + '<div class="doc-sec"><h5>症状（阳性 ' + pos.length + ' 项）</h5><p>' + (pos.length ? esc(pos.join('；')) : '<span class="empty">全部为 –（无）</span>') + '</p></div>'
+      + '<div class="doc-sec"><h5>其他</h5><p>' + (q.other ? esc(q.other) : '<span class="empty">—</span>') + '</p></div>'
+      + (q.sign ? '<div class="doc-sec"><h5>电子签名</h5><img src="' + q.sign + '" style="height:56px;border:1px solid #eef1f7;border-radius:6px;background:#fff" /></div>' : '');
+    openDlg('问卷预览 · ' + p.name, body,
+      '<button class="btn ghost" data-act="closeDlg">关闭</button><button class="btn pri" data-act="printDoc">打印</button>');
+  }
+
+  /* ================= 交互 ================= */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest ? ev.target.closest('[data-act],button') : ev.target;
+    if (!t) return;
+    var act = t.getAttribute && t.getAttribute('data-act');
+
+    // 查询 / 刷号
+    if (t.id === 'btnLoad') { load($('fNo').value); return; }
+    // 阶段切换
+    // 危害因素
+    if (act === 'unfactor') {
+      var i = Number(t.getAttribute('data-i'));
+      var arr = S.factors.slice();
+      arr.splice(i, 1);
+      load(S.no, S.stage, arr);
+      return;
+    }
+    if (act === 'addfactor') {
+      var arr2 = S.factors.slice();
+      arr2.push(t.getAttribute('data-n'));
+      load(S.no, S.stage, arr2);
+      return;
+    }
+    if (t.id === 'btnPickFactor') { openFactorPicker(); return; }
+    if (act === 'pickOk') {
+      var picked = Object.keys(PICK.sel).filter(function (k) { return PICK.sel[k]; });
+      closeDlg();
+      load(S.no, S.stage, picked);
+      return;
+    }
+
+    // 目录
+    if (t.hasAttribute && t.hasAttribute('data-nav')) {
+      var id = t.getAttribute('data-nav');
+      setNav(id);
+      var sec = $(id);
+      if (sec) $('scroller').scrollTo({ top: sec.offsetTop - 8, behavior: 'smooth' });
+      return;
+    }
+
+    // 单选胶囊
+    if (act === 'smoke' || act === 'drink') {
+      var v = t.getAttribute('data-v');
+      S.q[act] = S.q[act] === v ? '' : v;
+      renderHabits(); renderFoot(); renderPersonbar();
+      return;
+    }
+    // 症状
+    if (act === 'sev') {
+      S.q.symptom[t.getAttribute('data-n')] = t.getAttribute('data-v');
+      renderSymptoms(); renderFoot();
+      return;
+    }
+    if (act === 'allnone') {
+      var g = SYMPTOM_GROUPS[Number(t.getAttribute('data-g'))];
+      g.items.forEach(function (n) { S.q.symptom[n] = '-'; });
+      renderSymptoms(); renderFoot();
+      return;
+    }
+    // 表格增删
+    if (act === 'add') {
+      var kind = t.getAttribute('data-t'), cfg = TABLES[kind];
+      var row0 = {};
+      cfg.cols.forEach(function (c) { row0[c[0]] = ''; });
+      S.q[cfg.key].push(row0);
+      renderTable(kind);
+      return;
+    }
+    if (act === 'del') {
+      var kind2 = t.getAttribute('data-t'), cfg2 = TABLES[kind2];
+      S.q[cfg2.key].splice(Number(t.getAttribute('data-i')), 1);
+      if (!S.q[cfg2.key].length) {
+        var empty = {}; cfg2.cols.forEach(function (c) { empty[c[0]] = ''; });
+        S.q[cfg2.key].push(empty);
+      }
+      renderTable(kind2);
+      return;
+    }
+
+    // 弹层
+    if (act === 'closeDlg' || (t.classList && t.classList.contains('x'))) { closeDlg(); return; }
+    if (act === 'printDoc') { closeDlg(); toast('已发送打印（原型演示）'); return; }
+    if (t.id === 'btnPreview') { previewDoc(); return; }
+    if (t.id === 'btnPrint') { if (!S.data) return toast('请先刷入体检号', true); toast('已发送打印（原型演示）'); return; }
+
+    // 底部
+    if (t.id === 'btnPhoto') { toast('拍照已接入影像采集（原型演示）'); return; }
+    if (t.id === 'btnSave') { doSave(); return; }
+    if (t.id === 'btnConfirmSign') { doSign(); return; }
+    if (t.id === 'btnClearSign') {
+      S.q.sign = '';
+      renderSign(); renderPersonbar();
+      toast('已清除签名，可重新签字');
+      return;
+    }
+  });
+
+  function doSign() {
+    if (!S.q) return;
+    if (S.q.sign) return toast('已签字，如需修改请点「重签」', true);
+    var cv = $('signPad');
+    var ctx = cv.getContext('2d');
+    var img = ctx.getImageData(0, 0, cv.width, cv.height).data;
+    var painted = false;
+    for (var i = 3; i < img.length; i += 4) { if (img[i] !== 0) { painted = true; break; } }
+    if (!painted) return toast('请先在签名区手写签名', true);
+    S.q.sign = cv.toDataURL('image/png');
+    renderSign(); renderPersonbar();
+    toast('签名已确认');
+  }
+
+  function doSave() {
+    if (!S.data) return toast('请先刷入体检号', true);
+    if (!S.q.smoke) return toast('请填写吸烟史', true);
+    if (!S.q.drink) return toast('请填写饮酒史', true);
+    if (!S.q.sign) return toast('请受检人完成电子签名', true);
+    var btn = $('btnSave');
+    btn.disabled = true;
+    API.save({
+      peNo: S.no,
+      personId: S.data.personId || null,
+      stage: S.stage,
+      hazardNames: S.factors,
+      answer: payloadQ(),
+      sign: S.q.sign
+    }).then(function (d) {
+      btn.disabled = false;
+      S.q.savedAt = (d && d.savedAt) || nowStr();
+      renderPersonbar(); renderFoot(); renderSign();
+      toast('问卷已保存：' + S.data.person.name + '（' + S.q.savedAt + '）');
+    }).catch(function (e) {
+      btn.disabled = false;
+      toast(e.message || '保存失败', true);
+    });
+  }
+
+  document.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t.getAttribute && t.getAttribute('data-t')) {
+      var kind = t.getAttribute('data-t');
+      var cfg = TABLES[kind];
+      if (!cfg) return;
+      var i = Number(t.getAttribute('data-i'));
+      if (S.q[cfg.key][i]) S.q[cfg.key][i][t.getAttribute('data-f')] = t.value;
+      return;
+    }
+    if (t.id === 'taOther') { S.q.other = t.value; return; }
+  });
+
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    var act = t.getAttribute && t.getAttribute('data-act');
+    if (act === 'allergy') {
+      var v = t.getAttribute('data-v');
+      var i = S.q.allergy.indexOf(v);
+      if (t.checked && i < 0) S.q.allergy.push(v);
+      if (!t.checked && i >= 0) S.q.allergy.splice(i, 1);
+      return;
+    }
+    if (act === 'family') {
+      var k = t.getAttribute('data-k'), v2 = t.getAttribute('data-v');
+      var arr = S.q.family[k];
+      var j = arr.indexOf(v2);
+      if (t.checked && j < 0) arr.push(v2);
+      if (!t.checked && j >= 0) arr.splice(j, 1);
+      return;
+    }
+    if (t.id === 'fStage') {
+      if (!S.data) return;
+      load(S.no, t.value, S.factors);
+      return;
+    }
+    // 危害因素选择弹层里的勾选
+    if (t.hasAttribute && t.hasAttribute('data-fname')) {
+      PICK.sel[t.getAttribute('data-fname')] = t.checked;
+      var lb = t.closest('.fitem');
+      if (lb) lb.classList.toggle('on', t.checked);
+    }
+  });
+
+  $('fNo').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); load(this.value); }
+  });
+
+  document.addEventListener('input', function (ev) {
+    if (ev.target.id === 'fKw') {
+      var kw = ev.target.value.trim();
+      clearTimeout(window.__fkwT);
+      window.__fkwT = setTimeout(function () { loadFactorOptions(kw); }, 220);
+    }
+  });
+
+  /* ================= 启动 ================= */
+  function initBasicToggle() {
+    var box = $('basicBox'), btn = $('btnBasicToggle'), open = true;
+    function apply() {
+      box.classList.toggle('collapsed', !open);
+      btn.textContent = open ? '收起' : '展开';
+    }
+    $('basicBoxH').addEventListener('click', function (e) {
+      if (e.target && e.target.id === 'btnBasicToggle') return;
+      open = !open; apply();
+    });
+    btn.addEventListener('click', function () { open = !open; apply(); });
+    apply();
+  }
+
+  function boot() {
+    renderNav();
+    initBasicToggle();
+    var cv = $('signPad');
+    padCtx = cv.getContext('2d');
+    cv.addEventListener('pointerdown', padDown);
+    document.addEventListener('pointermove', padMove);
+    document.addEventListener('pointerup', padUp);
+
+    $('scroller').addEventListener('scroll', function () {
+      var top = $('scroller').scrollTop + 30;
+      var cur = S.navOn;
+      NAV.forEach(function (n) {
+        var el = $(n[0]);
+        if (el && el.offsetTop <= top) cur = n[0];
+      });
+      if (cur !== S.navOn) setNav(cur);
+    }, { passive: true });
+
+    // 支持从外面带体检号打开：?no=TJxxxx
+    var m = /[?&]no=([^&]+)/.exec(location.search);
+    var no = m ? decodeURIComponent(m[1]) : '';
+    if (!no) { try { no = localStorage.getItem(LAST_NO_KEY) || ''; } catch (e) { no = ''; } }
+    if (no) { $('fNo').value = no; load(no, '', undefined, true); }
+    else $('ph').classList.add('on');
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

@@ -30,7 +30,39 @@ export const occApi = {
   addLink: (data) => post('/factors/links/add', { ...ctx('md-occ-factor', 'occ.links.add'), ...data }),
   removeLink: (linkId) => post('/factors/links/remove', { ...ctx('md-occ-factor', 'occ.links.remove'), linkId }),
   toggleMust: (linkId, mustFlag) =>
-    post('/factors/links/must', { ...ctx('md-occ-factor', 'occ.links.must'), linkId, mustFlag })
+    post('/factors/links/must', { ...ctx('md-occ-factor', 'occ.links.must'), linkId, mustFlag }),
+
+  /* 复检项目 */
+  saveReexam: (factorId, items) =>
+    post('/factors/reexam/save', { ...ctx('md-occ-factor', 'occ.reexam.save'), factorId, items }),
+
+  /* 判断标准 */
+  standards: (id) => get('/factors/standards', { id }),
+  itemOptions: (params) => get('/items/options', params),
+  addStandard: (factorId, itemCode, itemName) =>
+    post('/factors/standards/add', { ...ctx('md-occ-factor', 'occ.standard.add'), factorId, itemCode, itemName }),
+  saveStandards: (factorId, items) =>
+    post('/factors/standards/save', { ...ctx('md-occ-factor', 'occ.standard.save'), factorId, items }),
+  removeStandard: (id) => post('/factors/standards/remove', { ...ctx('md-occ-factor', 'occ.standard.remove'), id }),
+  exportStandardsUrl: (id) => `${B}/factors/standards/export?id=${id}`,
+
+  /* 禁忌与疑似 */
+  diseasePage: (params) => get('/diseases/page', params),
+  addDisease: (factorId, diseaseKind, diseaseId) =>
+    post('/factors/diseases/add', { ...ctx('md-occ-factor', 'occ.disease.add'), factorId, diseaseKind, diseaseId }),
+  removeDisease: (linkId) => post('/factors/diseases/remove', { ...ctx('md-occ-factor', 'occ.disease.remove'), linkId }),
+
+  /* 复制 / 删除 */
+  copyFactor: (id) => post('/factors/copy', { ...ctx('md-occ-factor', 'occ.factor.copy'), id }),
+  removeFactor: (id) => post('/factors/remove', { ...ctx('md-occ-factor', 'occ.factor.remove'), id })
+}
+
+/** 职业病处理意见（主数据 → 职业病处理意见） */
+export const occAdviceApi = {
+  page: (params) => get('/advice/page', params),
+  nextCode: () => get('/advice/next-code'),
+  save: (data) => post('/advice/save', { ...ctx('md-occ-advice', 'occ.advice.save'), ...data }),
+  remove: (id) => post('/advice/remove', { ...ctx('md-occ-advice', 'occ.advice.remove'), id })
 }
 
 /** 四个体检类别（顺序与 GBZ188 各节 x.y.1~x.y.4 一致） */

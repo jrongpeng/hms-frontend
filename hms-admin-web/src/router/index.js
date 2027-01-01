@@ -84,7 +84,10 @@ const routes = [
       { path: 'md/operator', name: 'MdOperator', component: () => import('@/views/md/OperatorMaster.vue'), meta: { title: '主数据·操作人员', perms: ['kb:conclusion'] } },
       // 主数据·检查单（检查单主子表：名称/编号/试管颜色/试管价格 + 组合项目明细）
       { path: 'md/check-sheet', name: 'MdCheckSheet', component: () => import('@/views/md/CheckSheet.vue'), meta: { title: '主数据·检查单', perms: ['kb:conclusion'] } },
+      // 主数据·套打模板：8 类打印单据模板统一维护（增删改、默认模板、进设计器）
+      { path: 'md/slip-template', name: 'MdSlipTemplate', component: () => import('@/views/md/SlipTemplate.vue'), meta: { title: '主数据·套打模板', perms: ['kb:conclusion'] } },
       { path: 'md/occ-factor', name: 'MdOccFactor', component: () => import('@/views/md/OccFactor.vue'), meta: { title: '职业病危害因素配置', perms: ['kb:conclusion'] } },
+    { path: 'md/occ-advice', name: 'MdOccAdvice', component: () => import('@/views/md/OccAdvice.vue'), meta: { title: '主数据·职业病处理意见', perms: ['kb:conclusion'] } },
       // 单位登记（受检单位主数据 v1.0）：24 字段两段式页面，供现场登记「选择单位」调用；归属登记管理二级菜单
           // 单位登记1：按「单位登记 v5」原型复刻（九列主表 + 展开子表 + 右侧操作坞 + 四口径结算 + 套餐增删改查）
       { path: 'unit-register-1', name: 'UnitRegister1', component: () => import('@/views/unit/UnitRegister1.vue'), meta: { title: '单位登记1', perms: ['exam:register:list', 'kb:conclusion'] } },
@@ -92,12 +95,16 @@ const routes = [
       { path: 'unit-register/package', name: 'UnitPackageSetup', component: () => import('@/views/unit/UnitPackageSetup.vue'), meta: { title: '单位套餐', perms: ['exam:register:list', 'kb:conclusion'] } },
       // 单位四界面（登记/结算/人员导入/套餐）重设计网页原型：10 版可点原型，顶部标签切换
       { path: 'unit-center-versions', name: 'UnitCenterVersions', component: () => import('@/views/unit/UnitCenterVersions.vue'), meta: { title: '单位界面原型（10版）', perms: ['exam:register:list', 'kb:conclusion'] } },
+      // 单位档案与合同重设计原型（v2 排版）：编辑单位（报告抬头预览/证照识别/字段校验）与单位合同（锚点分区）
+      { path: 'unit-edit-proto', name: 'UnitEditProto', component: () => import('@/views/unit/UnitEditProto.vue'), meta: { title: '编辑单位原型', perms: ['exam:register:list', 'kb:conclusion'] } },
+      { path: 'unit-contract-proto', name: 'UnitContractProto', component: () => import('@/views/unit/UnitContractProto.vue'), meta: { title: '单位合同原型', perms: ['exam:register:list', 'kb:conclusion'] } },
       // 基础数据清单（四份 xlsx 导入数据库）
       { path: 'kb/department', name: 'Department', component: () => import('@/views/kb/Department.vue'), meta: { title: '科室管理', perms: ['kb:conclusion'] } },
       { path: 'kb/diagnosis', name: 'Diagnosis', component: () => import('@/views/kb/Diagnosis.vue'), meta: { title: '诊断管理', perms: ['kb:conclusion'] } },
       // 团体客户与统计、系统设置
       { path: 'enterprise', name: 'Enterprise', component: () => import('@/views/enterprise/Enterprise.vue'), meta: { title: '团体客户', perms: ['ent:employee:export'] } },
       { path: 'group-contract', name: 'GroupContract', component: () => import('@/views/enterprise/GroupContract.vue'), meta: { title: '团体合同', perms: ['ent:employee:export'] } },
+    { path: 'unit-contract-1', name: 'UnitContract1', component: () => import('@/views/enterprise/UnitContract1.vue'), meta: { title: '单位合同1', perms: ['ent:employee:export'] } },
       { path: 'stats', name: 'Stats', component: () => import('@/views/stats/Stats.vue'), meta: { title: '统计报表', perms: ['report:export'] } },
       { path: 'system', name: 'System', component: () => import('@/views/system/System.vue'), meta: { title: '系统参数', perms: ['sys:config'] } },
       { path: 'system/exam-type', name: 'ExamType', component: () => import('@/views/system/ExamType.vue'), meta: { title: '体检类型', perms: ['sys:config'] } },
@@ -118,6 +125,7 @@ const routes = [
       { path: 'medicare/org-combo', name: 'MedicareOrgCombo', component: () => import('@/views/medicare/OrgComboSetup.vue'), meta: { title: '单位套餐建立', perms: ['exam:register:list'] } },
       { path: 'medicare/org-combo-assign', name: 'MedicareOrgComboAssign', component: () => import('@/views/medicare/OrgComboAssign.vue'), meta: { title: '单位套餐分配', perms: ['exam:register:list'] } },
       { path: 'medicare/org-settlement', name: 'MedicareOrgSettlement', component: () => import('@/views/medicare/OrgSettlement.vue'), meta: { title: '合同结算', perms: ['exam:register:list'] } },
+      { path: 'medicare/occ-question', name: 'MedicareOccQuestion', component: () => import('@/views/medicare/OccQuestionnaire.vue'), meta: { title: '职业病问卷', perms: ['exam:register:list'] } },
       // 体检智能关联：人体3D结构图（可复用组件 src/components/body3d）
       { path: 'body3d', name: 'Body3D', component: () => import('@/views/Body3DDemo.vue'), meta: { title: '人体3D结构图' } }
     ]

@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>查看电测听详情 · 网页原型</title>
+<style>
+  :root{
+    --pri:#0f766e; --pri-d:#0b5f58; --pri-s:#e8f4f1; --pri-line:#cfe6e1;
+    --txt:#1f2329; --txt2:#55606e; --txt3:#8f959e;
+    --bd:#e4e9f0; --bd-l:#eef1f5; --bg:#eef1f5; --card:#fff;
+    --red:#dd4a3a; --blue:#1a73e8; --r:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{
+    background:var(--bg);color:var(--txt);
+    font:14px/1.55 "PingFang SC","Microsoft YaHei","Hiragino Sans GB",-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;padding:18px;
+  }
+  input,select,textarea,button{font:inherit;color:inherit;}
+  .shell{max-width:1420px;margin:0 auto;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:0 18px 44px -30px rgba(16,24,40,.35);overflow:hidden;display:flex;flex-direction:column;}
+
+  /* ===== 标题栏 ===== */
+  .hdr{display:flex;align-items:center;gap:10px;padding:12px 18px;background:linear-gradient(135deg,#0f766e,#12857b);color:#fff;}
+  .hdr h1{margin:0;font-size:15px;font-weight:600;letter-spacing:.2px;}
+  .hdr .tag{font-size:11.5px;background:rgba(255,255,255,.18);border-radius:99px;padding:2px 9px;}
+  .hdr .x{margin-left:auto;background:none;border:0;color:#fff;opacity:.9;font-size:17px;cursor:pointer;line-height:1;padding:4px 6px;border-radius:6px;}
+  .hdr .x:hover{background:rgba(255,255,255,.16);}
+
+  /* ===== 患者信息 ===== */
+  .pinfo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 18px;padding:14px 18px;border-bottom:1px solid var(--bd-l);background:#fcfdfd;}
+  .pinfo .kv{display:flex;gap:6px;font-size:13px;min-width:0;}
+  .pinfo .k{color:var(--txt3);flex:none;}
+  .pinfo .v{color:var(--txt);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  /* ===== 页签 ===== */
+  .tabs{display:flex;gap:4px;padding:10px 18px 0;border-bottom:1px solid var(--bd);}
+  .tabs button{border:0;background:none;padding:9px 16px;font-size:13.5px;color:var(--txt2);border-radius:9px 9px 0 0;cursor:pointer;position:relative;}
+  .tabs button:hover{background:#f5f8fa;}
+  .tabs button.on{color:var(--pri);font-weight:600;background:var(--pri-s);}
+  .tabs button.on::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:var(--pri);border-radius:2px;}
+
+  /* ===== 主体 ===== */
+  .body{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:0;align-items:start;}
+  .left{padding:16px 18px 18px;border-right:1px solid var(--bd-l);min-width:0;}
+  .right{padding:16px 18px 18px;min-width:0;background:#fbfcfd;}
+  .sec-t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:0 0 10px;}
+  .sec-t .bar{width:3px;height:14px;border-radius:2px;background:var(--pri);}
+  .sec-t small{font-weight:400;color:var(--txt3);font-size:11.5px;}
+
+  /* 数据录入表 */
+  .tbl{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--bd);border-radius:10px;overflow:hidden;table-layout:fixed;}
+  .tbl th,.tbl td{border-bottom:1px solid var(--bd-l);font-size:12.5px;padding:0;height:36px;}
+  .tbl tr:last-child th,.tbl tr:last-child td{border-bottom:0;}
+  .tbl th{background:#f7f9fb;color:var(--txt2);font-weight:600;text-align:center;}
+  .tbl th.fh{width:104px;text-align:left;padding-left:10px;border-right:1px solid var(--bd-l);}
+  .tbl td.lb{background:#fcfdfe;color:var(--txt3);text-align:left;padding-left:10px;border-right:1px solid var(--bd-l);font-size:12px;}
+  .tbl td.cell{position:relative;}
+  .tbl td.cell input{width:100%;height:100%;border:0;background:none;text-align:center;font-size:13px;outline:none;border-radius:0;}
+  .tbl td.cell input:focus{background:#f2fbf8;box-shadow:inset 0 0 0 1.5px var(--pri);}
+  .tbl td.cell input.zero{color:var(--txt3);}
+  .tbl td.ro{background:#fafcfd;color:var(--txt2);text-align:center;font-variant-numeric:tabular-nums;}
+  .tbl td.ro b{font-weight:600;}
+  .tbl .mk{position:absolute;right:5px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--txt3);pointer-events:none;}
+  .tbl td.cell.airR input{color:var(--red);font-weight:600;}
+  .tbl td.cell.airL input{color:var(--blue);font-weight:600;}
+  .tbl td.cell.boneR input{color:#b08900;font-weight:600;}
+  .tbl td.cell.boneL input{color:var(--pri);font-weight:600;}
+
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--txt2);margin-top:8px;}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px;}
+
+  /* 统计块 */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
+  .stat{border:1px solid var(--bd);border-radius:10px;overflow:hidden;}
+  .stat .h{background:#f7f9fb;padding:7px 11px;font-size:12.5px;font-weight:700;color:var(--txt2);border-bottom:1px solid var(--bd-l);display:flex;align-items:center;gap:6px;}
+  .stat .h i{width:8px;height:8px;border-radius:50%;}
+  .stat .r{display:flex;align-items:center;gap:8px;padding:5px 11px;font-size:12px;border-bottom:1px dashed var(--bd-l);}
+  .stat .r:last-child{border-bottom:0;}
+  .stat .r span{color:var(--txt3);flex:1;min-width:0;}
+  .stat .r b{font-weight:700;font-variant-numeric:tabular-nums;color:var(--txt);}
+  .stat .r b.warn{color:var(--red);}
+
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;align-items:end;}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:12px;color:var(--txt3);}
+  .field .ctl{display:flex;align-items:center;gap:6px;}
+  .inp{height:34px;border:1px solid var(--bd);border-radius:8px;padding:0 10px;background:#fff;outline:none;min-width:0;width:100%;}
+  .inp:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(15,118,110,.12);}
+  .field .u{color:var(--txt3);font-size:12px;flex:none;}
+
+  .res{margin-top:16px;}
+  .res textarea{width:100%;min-height:78px;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;resize:vertical;outline:none;background:#fcfdfd;line-height:1.7;}
+  .res textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(15,118,110,.12);background:#fff;}
+
+  /* 图表 */
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .chart{border:1px solid var(--bd);border-radius:10px;background:#fff;padding:8px 8px 4px;}
+  .chart .ct{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--txt2);padding:0 2px 4px;}
+  .chart .ct .side{font-size:11px;color:var(--txt3);font-weight:500;}
+  .chart .ct .lg{margin-left:auto;display:flex;gap:10px;font-size:11px;color:var(--txt3);font-weight:400;}
+  .chart .ct .lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:-1px;}
+  .chart svg{display:block;width:100%;height:auto;cursor:crosshair;}
+  .chart.ro svg{cursor:default;}
+  .chart .hint{font-size:10.5px;color:var(--txt3);padding:2px 2px 4px;}
+
+  /* 底栏 */
+  .foot{display:flex;align-items:center;gap:10px;padding:11px 18px;border-top:1px solid var(--bd);background:#fff;flex-wrap:wrap;}
+  .foot .meta{font-size:12px;color:var(--txt3);}
+  .foot .meta b{color:var(--red);font-weight:600;}
+  .foot .sp{flex:1;}
+  .btn{height:34px;padding:0 15px;border-radius:8px;border:1px solid var(--bd);background:#fff;cursor:pointer;font-size:13px;color:var(--txt2);transition:.15s;}
+  .btn:hover{border-color:#c8d2de;color:var(--txt);}
+  .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600;}
+  .btn.pri:hover{background:var(--pri-d);border-color:var(--pri-d);}
+  .btn.ghost{border-color:transparent;background:none;}
+  .sel{height:34px;border:1px solid var(--bd);border-radius:8px;padding:0 28px 0 10px;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238f959e' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 9px center;appearance:none;outline:none;font-size:13px;color:var(--txt2);}
+
+  /* toast */
+  .toast{position:fixed;left:50%;top:20px;transform:translate(-50%,-14px);background:#1f2329;color:#fff;font-size:13px;padding:9px 16px;border-radius:9px;opacity:0;pointer-events:none;transition:.22s;z-index:80;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  .panel{display:none;}
+  .panel.on{display:block;}
+
+  @media (max-width:1180px){
+    .body{grid-template-columns:1fr;}
+    .left{border-right:0;border-bottom:1px solid var(--bd-l);}
+    .charts{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width:820px){
+    body{padding:0;}
+    .shell{border-radius:0;border:0;box-shadow:none;}
+    .pinfo{grid-template-columns:1fr 1fr;}
+    .stats,.duo{grid-template-columns:1fr;}
+    .charts{grid-template-columns:1fr;}
+    .tbl th.fh{width:64px;padding-left:6px;font-size:11px;}
+    .tbl th{font-size:11.5px;}
+    .tbl td.lb{padding-left:6px;font-size:11px;}
+    .tbl .hz{display:none;}
+    .tbl td.cell input{font-size:12.5px;padding-right:0;}
+    .tbl .mk{right:2px;font-size:10px;}
+    .foot{gap:8px;}
+    .foot .sp{display:none;}
+    .foot .btn{flex:1 1 auto;min-width:76px;padding:0 6px;font-size:12.5px;white-space:nowrap;}
+    .foot .sel{flex:1 1 110px;font-size:12.5px;padding-left:8px;}
+    .foot .meta{order:9;width:100%;font-size:11.5px;}
+  }
+  @media print{
+    body{background:#fff;padding:0;}
+    .shell{border:0;box-shadow:none;}
+    .foot,.tabs,.hdr .x{display:none;}
+    .panel{display:block !important;}
+    .body{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- ===== 标题栏 ===== -->
+  <div class="hdr">
+    <h1>查看电测听详情</h1>
+    <span class="tag" id="tabTag">气导</span>
+    <button class="x" id="btnClose" title="关闭">✕</button>
+  </div>
+
+  <!-- ===== 患者信息 ===== -->
+  <div class="pinfo">
+    <div class="kv"><span class="k">体检号</span><span class="v">90027160</span></div>
+    <div class="kv"><span class="k">姓名</span><span class="v">陈思康</span></div>
+    <div class="kv"><span class="k">性别</span><span class="v">男</span></div>
+    <div class="kv"><span class="k">年龄</span><span class="v">24 岁</span></div>
+    <div class="kv"><span class="k">体检类别</span><span class="v">在岗期间</span></div>
+    <div class="kv"><span class="k">工种</span><span class="v">纯采掘工</span></div>
+    <div class="kv"><span class="k">联系电话</span><span class="v">17336605707</span></div>
+    <div class="kv"><span class="k">危害因素</span><span class="v">三氯乙醛</span></div>
+    <div class="kv"><span class="k">测试项目</span><span class="v">纯音听阈测试</span></div>
+    <div class="kv"><span class="k">测听室</span><span class="v">本院测听室</span></div>
+  </div>
+
+  <!-- ===== 页签 ===== -->
+  <div class="tabs">
+    <button class="on" data-tab="air">听力测试（气导）</button>
+    <button data-tab="bone">听力测试（骨导）</button>
+  </div>
+
+  <!-- ===== 气导 ===== -->
+  <div class="panel on" id="panel-air">
+    <div class="body">
+      <div class="left">
+        <div class="sec-t"><span class="bar"></span>气导数据信息<small>单位：dB HL，可点表格或右侧图上的点直接改值</small></div>
+
+        <table class="tbl" id="tblAir">
+          <thead>
+            <tr>
+              <th class="fh">项目 / 频率</th>
+              <th>500<span class="hz">Hz</span></th><th>1000<span class="hz">Hz</span></th><th>2000<span class="hz">Hz</span></th><th>3000<span class="hz">Hz</span></th><th>4000<span class="hz">Hz</span></th><th>6000<span class="hz">Hz</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="lb">右耳检测值（○）</td>
+              <td class="cell airR" data-ear="airR" data-f="500"><input type="number" step="5" /><span class="mk">○</span></td>
+              <td class="cell airR" data-ear="airR" data-f="1000"><input type="number" step="5" /><span class="mk">○</span></td>
+              <td class="cell airR" data-ear="airR" data-f="2000"><input type="number" step="5" /><span class="mk">○</span></td>
+              <td class="cell airR" data-ear="airR" data-f="3000"><input type="number" step="5" /><span class="mk">○</span></td>
+              <td class="cell airR" data-ear="airR" data-f="4000"><input type="number" step="5" /><span class="mk">○</span></td>
+              <td class="cell airR" data-ear="airR" data-f="6000"><input type="number" step="5" /><span class="mk">○</span></td>
+            </tr>
+            <tr>
+              <td class="lb">左耳检测值（×）</td>
+              <td class="cell airL" data-ear="airL" data-f="500"><input type="number" step="5" /><span class="mk">×</span></td>
+              <td class="cell airL" data-ear="airL" data-f="1000"><input type="number" step="5" /><span class="mk">×</span></td>
+              <td class="cell airL" data-ear="airL" data-f="2000"><input type="number" step="5" /><span class="mk">×</span></td>
+              <td class="cell airL" data-ear="airL" data-f="3000"><input type="number" step="5" /><span class="mk">×</span></td>
+              <td class="cell airL" data-ear="airL" data-f="4000"><input type="number" step="5" /><span class="mk">×</span></td>
+              <td class="cell airL" data-ear="airL" data-f="6000"><input type="number" step="5" /><span class="mk">×</span></td>
+            </tr>
+            <tr>
+              <td class="lb">年龄修正值</td>
+              <td class="cell" data-ear="age" data-f="500"><input type="number" step="1" /></td>
+              <td class="cell" data-ear="age" data-f="1000"><input type="number" step="1" /></td>
+              <td class="cell" data-ear="age" data-f="2000"><input type="number" step="1" /></td>
+              <td class="cell" data-ear="age" data-f="3000"><input type="number" step="1" /></td>
+              <td class="cell" data-ear="age" data-f="4000"><input type="number" step="1" /></td>
+              <td class="cell" data-ear="age" data-f="6000"><input type="number" step="1" /></td>
+            </tr>
+            <tr>
+              <td class="lb">右耳修正值</td>
+              <td class="ro" id="corrR_500">—</td><td class="ro" id="corrR_1000">—</td><td class="ro" id="corrR_2000">—</td>
+              <td class="ro" id="corrR_3000">—</td><td class="ro" id="corrR_4000">—</td><td class="ro" id="corrR_6000">—</td>
+            </tr>
+            <tr>
+              <td class="lb">左耳修正值</td>
+              <td class="ro" id="corrL_500">—</td><td class="ro" id="corrL_1000">—</td><td class="ro" id="corrL_2000">—</td>
+              <td class="ro" id="corrL_3000">—</td><td class="ro" id="corrL_4000">—</td><td class="ro" id="corrL_6000">—</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="legend">
+          <span><i style="background:#dd4a3a"></i>右耳气导 ○</span>
+          <span><i style="background:#1a73e8"></i>左耳气导 ×</span>
+          <span><i style="background:#0f766e"></i>骨导</span>
+          <span style="margin-left:auto;color:var(--txt3)">修正值 = 检测值 − 年龄修正值</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="h"><i style="background:#1a73e8"></i>左耳</div>
+            <div class="r"><span>左耳平均值</span><b id="sL_avg">—</b></div>
+            <div class="r"><span>左耳语频平均听阈修正值</span><b id="sL_speech">—</b></div>
+            <div class="r"><span>左耳高频最高听阈修正值</span><b id="sL_hfmax">—</b></div>
+            <div class="r"><span>左耳高频平均听阈修正值</span><b id="sL_hfavg">—</b></div>
+            <div class="r"><span>左耳加权听阈修正值</span><b id="sL_wavg">—</b></div>
+            <div class="r"><span>左耳加权值（不修正）</span><b id="sL_wraw">—</b></div>
+            <div class="r"><span>双耳高频平均听阈</span><b id="sL_bi_hf">—</b></div>
+          </div>
+          <div class="stat">
+            <div class="h"><i style="background:#dd4a3a"></i>右耳</div>
+            <div class="r"><span>右耳平均值</span><b id="sR_avg">—</b></div>
+            <div class="r"><span>右耳语频平均听阈修正值</span><b id="sR_speech">—</b></div>
+            <div class="r"><span>右耳高频最高听阈修正值</span><b id="sR_hfmax">—</b></div>
+            <div class="r"><span>右耳高频平均听阈修正值</span><b id="sR_hfavg">—</b></div>
+            <div class="r"><span>右耳加权听阈修正值</span><b id="sR_wavg">—</b></div>
+            <div class="r"><span>右耳加权值（不修正）</span><b id="sR_wraw">—</b></div>
+            <div class="r"><span>双耳语频平均听阈修正值</span><b id="sR_bi_speech">—</b></div>
+          </div>
+        </div>
+
+        <div class="duo">
+          <div class="field">
+            <label>接噪工龄</label>
+            <div class="ctl"><input class="inp" type="number" min="0" step="0.5" id="noiseYears" /><span class="u">年</span></div>
+          </div>
+          <div class="field">
+            <label>中度以上传导性耳聋</label>
+            <div class="ctl"><select class="inp" id="conductive">
+              <option value="">未评定</option>
+              <option>无</option>
+              <option>有（右耳）</option>
+              <option>有（左耳）</option>
+              <option>有（双耳）</option>
+            </select></div>
+          </div>
+        </div>
+
+        <div class="res">
+          <div class="sec-t" style="margin-bottom:6px"><span class="bar"></span>气导分析结果
+            <button class="btn ghost" style="height:24px;padding:0 8px;font-size:12px;margin-left:auto" id="btnRegen">按当前数据重新生成</button>
+          </div>
+          <textarea id="resText" spellcheck="false"></textarea>
+          <div style="font-size:11px;color:var(--txt3);margin-top:5px">自动生成，可手工修改；修改后不再自动刷新，点「重新生成」可覆盖。</div>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="sec-t"><span class="bar"></span>图像数据<small>点图上任意位置可直接改该频率的检测值（修正值图为只读）</small></div>
+        <div class="charts" id="chartsAir"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 骨导 ===== -->
+  <div class="panel" id="panel-bone">
+    <div class="body">
+      <div class="left">
+        <div class="sec-t"><span class="bar"></span>骨导数据信息<small>单位：dB HL，一般测 500 / 1000 / 2000 / 4000Hz</small></div>
+        <table class="tbl" id="tblBone">
+          <thead>
+            <tr><th class="fh">项目 / 频率</th><th>500<span class="hz">Hz</span></th><th>1000<span class="hz">Hz</span></th><th>2000<span class="hz">Hz</span></th><th>4000<span class="hz">Hz</span></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="lb">右耳骨导（△）</td>
+              <td class="cell boneR" data-ear="boneR" data-f="500"><input type="number" step="5" /><span class="mk">△</span></td>
+              <td class="cell boneR" data-ear="boneR" data-f="1000"><input type="number" step="5" /><span class="mk">△</span></td>
+              <td class="cell boneR" data-ear="boneR" data-f="2000"><input type="number" step="5" /><span class="mk">△</span></td>
+              <td class="cell boneR" data-ear="boneR" data-f="4000"><input type="number" step="5" /><span class="mk">△</span></td>
+            </tr>
+            <tr>
+              <td class="lb">左耳骨导（□）</td>
+              <td class="cell boneL" data-ear="boneL" data-f="500"><input type="number" step="5" /><span class="mk">□</span></td>
+              <td class="cell boneL" data-ear="boneL" data-f="1000"><input type="number" step="5" /><span class="mk">□</span></td>
+              <td class="cell boneL" data-ear="boneL" data-f="2000"><input type="number" step="5" /><span class="mk">□</span></td>
+              <td class="cell boneL" data-ear="boneL" data-f="4000"><input type="number" step="5" /><span class="mk">□</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="legend">
+          <span><i style="background:#b08900"></i>右耳骨导 △</span>
+          <span><i style="background:#0f766e"></i>左耳骨导 □</span>
+        </div>
+        <div class="res" style="margin-top:16px">
+          <div class="sec-t" style="margin-bottom:6px"><span class="bar"></span>骨导分析结果</div>
+          <textarea id="resBone" spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div class="right">
+        <div class="sec-t"><span class="bar"></span>图像数据<small>骨导听阈曲线</small></div>
+        <div class="charts" id="chartsBone"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 底栏 ===== -->
+  <div class="foot">
+    <button class="btn pri" id="btnCalc">计算（气导）</button>
+    <button class="btn" id="btnReset">重置示例</button>
+    <button class="btn ghost" id="btnCancel">取消</button>
+    <span class="sp"></span>
+    <span class="meta">总检信息：<b>管理员</b> 2025-04-03 18:11:58</span>
+    <select class="sel" id="doctor">
+      <option>资质医生</option>
+      <option>主检医师</option>
+      <option>职业病诊断医师</option>
+    </select>
+    <button class="btn" id="btnExit">退出</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 基础常量 ================= */
+const FREQ_AIR  = [500,1000,2000,3000,4000,6000];
+const FREQ_BONE = [500,1000,2000,4000];
+const CHART_F   = [125,250,500,1000,2000,3000,4000,6000,8000];
+const CFG = { w:352, h:298, ml:36, mr:10, mt:24, mb:24, top:-10, bottom:120 };
+
+const DEMO = {
+  airR:{500:30,1000:30,2000:35,3000:40,4000:45,6000:50},
+  airL:{500:25,1000:25,2000:30,3000:35,4000:40,6000:45},
+  age:{500:0,1000:0,2000:0,3000:0,4000:0,6000:0},
+  boneR:{500:20,1000:20,2000:20,4000:25},
+  boneL:{500:15,1000:15,2000:20,4000:20},
+  noiseYears:0, conductive:""
+};
+let S = JSON.parse(JSON.stringify(DEMO));
+let resultDirty = false;
+
+const $ = (s, r=document)=> r.querySelector(s);
+const $$ = (s, r=document)=> [...r.querySelectorAll(s)];
+const num = (v)=> (v === "" || v === null || v === undefined || isNaN(+v)) ? null : +v;
+const fmt = (v)=> (v === null || v === undefined) ? "—" : (Math.round(v*10)/10).toString();
+
+/* ================= 数据绑定 ================= */
+function bindInputs(){
+  $$(".tbl input").forEach(inp=>{
+    const td = inp.closest("td");
+    const ear = td.dataset.ear, f = td.dataset.f;
+    inp.value = (S[ear] && S[ear][f] !== undefined && S[ear][f] !== null) ? S[ear][f] : "";
+    inp.classList.toggle("zero", inp.value === "0");
+    inp.addEventListener("input", ()=>{
+      const v = num(inp.value);
+      S[ear][f] = v;
+      inp.classList.toggle("zero", inp.value === "0");
+      update();
+    });
+    inp.addEventListener("keydown", (e)=>{
+      if(e.key === "ArrowUp" || e.key === "ArrowDown"){
+        e.preventDefault();
+        const cur = num(inp.value) ?? 0;
+        inp.value = cur + (e.key === "ArrowUp" ? 5 : -5);
+        inp.dispatchEvent(new Event("input"));
+      }
+    });
+  });
+  $("#noiseYears").value = S.noiseYears;
+  $("#noiseYears").addEventListener("input", (e)=>{ S.noiseYears = num(e.target.value) ?? 0; update(); });
+  $("#conductive").value = S.conductive;
+  $("#conductive").addEventListener("change", (e)=>{ S.conductive = e.target.value; update(); });
+}
+
+/* ================= 统计口径 =================
+   · 修正值 = 检测值 − 年龄修正值
+   · 语频平均 = (500 + 1000 + 2000) / 3
+   · 高频最高 = max(3000, 4000, 6000)；高频平均 = 三者均值
+   · 加权听阈 = (500×1 + 1000×2 + 2000×2 + 3000×1 + 4000×2 + 6000×1) / 9
+   · 双耳值 = 双耳同频率差值的平均
+   （口径集中在 calcEar()，接后端时替换此函数即可） */
+function corr(ear, f){
+  const raw = S[ear][f], age = S.age[f];
+  if(raw === null || raw === undefined) return null;
+  return raw - (num(age) || 0);
+}
+function calcEar(ear){
+  const vals = FREQ_AIR.map(f=> corr(ear, f));
+  const defined = vals.filter(v=>v !== null);
+  const avg = defined.length ? defined.reduce((a,b)=>a+b,0)/defined.length : null;
+  const speechArr = [500,1000,2000].map(f=>corr(ear,f)).filter(v=>v!==null);
+  const speech = speechArr.length ? speechArr.reduce((a,b)=>a+b,0)/speechArr.length : null;
+  const hfArr = [3000,4000,6000].map(f=>corr(ear,f)).filter(v=>v!==null);
+  const hfMax = hfArr.length ? Math.max(...hfArr) : null;
+  const hfAvg = hfArr.length ? hfArr.reduce((a,b)=>a+b,0)/hfArr.length : null;
+  const w = {500:1,1000:2,2000:2,3000:1,4000:2,6000:1};
+  let ws = 0, ww = 0, rs = 0, rw = 0;
+  FREQ_AIR.forEach(f=>{
+    const c = corr(ear,f), raw = S[ear][f];
+    if(c !== null){ ws += c * w[f]; ww += w[f]; }
+    if(raw !== null){ rs += raw * w[f]; rw += w[f]; }
+  });
+  return {
+    avg, speech, hfMax, hfAvg,
+    wavg: ww ? ws/ww : null,
+    wraw: rw ? rs/rw : null,
+    speechArr, hfArr
+  };
+}
+function both(earA, earB, pick){
+  const a = pick(earA), b = pick(earB);
+  if(a === null && b === null) return null;
+  if(a === null) return b;
+  if(b === null) return a;
+  return (a + b) / 2;
+}
+
+/* ================= 图表 ================= */
+const xOf = (f)=>{
+  const i = CHART_F.indexOf(f);
+  const pw = CFG.w - CFG.ml - CFG.mr;
+  return CFG.ml + pw * (i + 0.5) / CHART_F.length;
+};
+const yOf = (db)=>{
+  const ph = CFG.h - CFG.mt - CFG.mb;
+  return CFG.mt + ph * (db - CFG.top) / (CFG.bottom - CFG.top);
+};
+
+function chartSVG({ title, side, ear, kind, bone, editable }){
+  const W = CFG.w, H = CFG.h;
+  let g = "";
+  // 网格
+  for(let db = CFG.top; db <= CFG.bottom; db += 10){
+    const y = yOf(db);
+    g += `<line x1="${CFG.ml}" y1="${y}" x2="${W-CFG.mr}" y2="${y}" stroke="${db===0?"#c9d3de":"#e7edf3"}" stroke-width="1"/>`;
+    g += `<text x="${CFG.ml-6}" y="${y+3.2}" text-anchor="end" font-size="9" fill="#8f959e">${db}</text>`;
+  }
+  CHART_F.forEach(f=>{
+    const x = xOf(f);
+    g += `<line x1="${x}" y1="${CFG.mt}" x2="${x}" y2="${H-CFG.mb}" stroke="#e7edf3" stroke-width="1"/>`;
+  });
+  // 频率标签
+  const lbl = {125:"125",250:"250",500:"500",1000:"1k",2000:"2k",3000:"3k",4000:"4k",6000:"6k",8000:"8k"};
+  CHART_F.forEach(f=>{
+    g += `<text x="${xOf(f)}" y="${H-CFG.mb+13}" text-anchor="middle" font-size="9" fill="#8f959e">${lbl[f]}</text>`;
+  });
+  // 单位
+  g += `<text x="6" y="${CFG.mt-8}" font-size="9" fill="#b3b9c2">dB</text>`;
+
+  // 折线（气导）
+  const airColor = ear === "airR" ? "#dd4a3a" : "#1a73e8";
+  const airPts = FREQ_AIR.map(f=>{
+    const v = kind === "raw" ? S[ear][f] : corr(ear, f);
+    return v === null ? null : { f, v: Math.max(CFG.top, Math.min(CFG.bottom, v)) };
+  }).filter(Boolean);
+  if(airPts.length > 1){
+    g += `<polyline fill="none" stroke="${airColor}" stroke-width="1.6" stroke-linejoin="round" opacity=".8"
+      points="${airPts.map(p=>`${xOf(p.f)},${yOf(p.v)}`).join(" ")}"/>`;
+  }
+  airPts.forEach(p=>{
+    g += `<circle cx="${xOf(p.f)}" cy="${yOf(p.v)}" r="4.2" fill="#fff" stroke="${airColor}" stroke-width="1.8"/>`;
+  });
+
+  // 骨导
+  if(bone !== false){
+    const bonePts = FREQ_BONE.map(f=>{
+      const v = S[ear === "airR" ? "boneR" : "boneL"][f];
+      return v === null || v === undefined ? null : { f, v: Math.max(CFG.top, Math.min(CFG.bottom, v)) };
+    }).filter(Boolean);
+    if(bonePts.length > 1){
+      g += `<polyline fill="none" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="4 3" opacity=".75"
+        points="${bonePts.map(p=>`${xOf(p.f)},${yOf(p.v)}`).join(" ")}"/>`;
+    }
+    bonePts.forEach(p=>{
+      const x = xOf(p.f), y = yOf(p.v);
+      g += `<path d="M${x} ${y-5} L${x+5} ${y} L${x} ${y+5} L${x-5} ${y} Z" fill="#fff" stroke="#0f766e" stroke-width="1.6"/>`;
+    });
+  }
+
+  // 可点击热区
+  if(editable){
+    FREQ_AIR.forEach(f=>{
+      const x = xOf(f);
+      g += `<rect class="hit" data-f="${f}" x="${x-14}" y="${CFG.mt}" width="28" height="${H-CFG.mt-CFG.mb}" fill="transparent" style="cursor:crosshair"/>`;
+    });
+  }
+
+  const lgAir = ear === "airR" ? "#dd4a3a" : "#1a73e8";
+  return `<div class="chart ${editable?"":"ro"}" data-chart="${title}-${kind}">
+    <div class="ct">${title}<span class="side">${side}</span>
+      <span class="lg"><span><i style="background:${lgAir}"></i>气导</span><span><i style="background:#0f766e"></i>骨导</span></span>
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" data-ear="${ear}" data-kind="${kind}" ${editable?'data-editable="1"':""}>${g}</svg>
+    ${editable?'<div class="hint">点一下格子即可设为该频率的听阈</div>':""}
+  </div>`;
+}
+
+function drawCharts(){
+  $("#chartsAir").innerHTML = [
+    chartSVG({ title:"右耳检测值", side:"R", ear:"airR", kind:"raw", editable:true }),
+    chartSVG({ title:"左耳检测值", side:"L", ear:"airL", kind:"raw", editable:true }),
+    chartSVG({ title:"右耳修正值", side:"R", ear:"airR", kind:"corr", editable:false }),
+    chartSVG({ title:"左耳修正值", side:"L", ear:"airL", kind:"corr", editable:false })
+  ].join("");
+  $("#chartsBone").innerHTML = [
+    chartSVG({ title:"右耳骨导", side:"R", ear:"airR", kind:"raw", bone:true, editable:false }),
+    chartSVG({ title:"左耳骨导", side:"L", ear:"airL", kind:"raw", bone:true, editable:false })
+  ].join("");
+  bindChartClicks();
+}
+
+/* 图上点选改值 */
+function bindChartClicks(){
+  $$('#chartsAir svg[data-editable="1"]').forEach(svg=>{
+    svg.addEventListener("click", (e)=>{
+      const hit = e.target.closest(".hit");
+      const ear = svg.dataset.ear;
+      if(!ear) return;
+      const rect = svg.getBoundingClientRect();
+      const scale = CFG.w / rect.width;
+      const yv = (e.clientY - rect.top) * scale;
+      const ph = CFG.h - CFG.mt - CFG.mb;
+      let db = CFG.top + (yv - CFG.mt) / ph * (CFG.bottom - CFG.top);
+      db = Math.round(db / 5) * 5;
+      db = Math.max(CFG.top, Math.min(CFG.bottom, db));
+      let f = hit ? +hit.dataset.f : null;
+      if(!f){
+        const xv = (e.clientX - rect.left) * scale;
+        let best = null, bd = 1e9;
+        FREQ_AIR.forEach(cf=>{ const d = Math.abs(xOf(cf) - xv); if(d < bd){ bd = d; best = cf; } });
+        f = best;
+      }
+      if(!f) return;
+      S[ear][f] = db;
+      const inp = $(`.tbl td[data-ear="${ear}"][data-f="${f}"] input`);
+      if(inp) inp.value = db;
+      resultDirty = false;
+      update();
+      toast(`已将${ear === "airR" ? "右耳" : "左耳"} ${f}Hz 设为 ${db} dB`);
+    });
+  });
+}
+
+/* ================= 结论 ================= */
+function tier(v){
+  if(v === null) return "未测";
+  if(v <= 25) return "正常";
+  if(v <= 40) return "轻度听力损失";
+  if(v <= 55) return "中度听力损失";
+  if(v <= 70) return "中重度听力损失";
+  if(v <= 90) return "重度听力损失";
+  return "极重度听力损失";
+}
+function buildResult(L, R){
+  const ls = L.speech, rs = R.speech;
+  if(ls === null && rs === null) return "尚未录入听阈数据，无法给出结论。";
+  const parts = [];
+  const okBoth = (ls !== null && ls <= 25) && (rs !== null && rs <= 25);
+  if(okBoth){
+    parts.push("双耳听力曲线正常。");
+  } else {
+    parts.push(`右耳语频平均听阈 ${fmt(rs)} dB（${tier(rs)}），左耳语频平均听阈 ${fmt(ls)} dB（${tier(ls)}）。`);
+  }
+  // 高频提示
+  const hfWorse = [];
+  if(R.hfAvg !== null && R.speech !== null && R.hfAvg - R.speech >= 20) hfWorse.push("右耳");
+  if(L.hfAvg !== null && L.speech !== null && L.hfAvg - L.speech >= 20) hfWorse.push("左耳");
+  if(hfWorse.length) parts.push(`${hfWorse.join("、")}高频听阈明显高于语频（高频平均 ${fmt(hfWorse.includes("右耳")?R.hfAvg:L.hfAvg)} dB），符合噪声性听力损失的早期特征，建议复查并加强防护。`);
+  // 传导性判断：骨导正常而气导异常
+  const conductive = [];
+  ["airR","airL"].forEach(ear=>{
+    const boneF = ear === "airR" ? "boneR" : "boneL";
+    const gaps = FREQ_BONE.map(f=>{
+      const a = S[ear][f], b = S[boneF][f];
+      return (a !== null && b !== null) ? a - b : null;
+    }).filter(v=>v !== null);
+    if(gaps.length && gaps.some(g=>g >= 15) && gaps.every(g=>g >= 0)) conductive.push(ear === "airR" ? "右耳" : "左耳");
+  });
+  if(conductive.length) parts.push(`${conductive.join("、")}气导与骨导差值 ≥15 dB，提示传导性因素。`);
+  if(S.conductive) parts.push(`中度以上传导性耳聋：${S.conductive}。`);
+  if(S.noiseYears > 0) parts.push(`接噪工龄 ${S.noiseYears} 年，建议按职业健康监护要求定期复查听力。`);
+  return parts.join("");
+}
+function buildBoneResult(){
+  const parts = [];
+  ["boneR","boneL"].forEach(ear=>{
+    const vals = FREQ_BONE.map(f=>S[ear][f]).filter(v=>v!==null && v!==undefined);
+    const name = ear === "boneR" ? "右耳" : "左耳";
+    if(!vals.length){ parts.push(`${name}骨导未测。`); return; }
+    const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+    parts.push(`${name}骨导平均 ${fmt(avg)} dB（${tier(avg)}）`);
+  });
+  let s = parts.join("；") + "。";
+  s += "骨导听阈基本反映内耳功能，与气导的差值用于区分传导性与感音神经性听力损失。";
+  return s;
+}
+
+/* ================= 刷新 ================= */
+function setB(id, v, warnIf){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = typeof v === "string" ? v : fmt(v);
+  el.classList.toggle("warn", !!(warnIf && v !== null && warnIf(v)));
+}
+
+function update(){
+  const L = calcEar("airL"), R = calcEar("airR");
+  // 修正值单元格
+  FREQ_AIR.forEach(f=>{
+    const cr = corr("airR", f), cl = corr("airL", f);
+    const er = document.getElementById("corrR_" + f), el = document.getElementById("corrL_" + f);
+    if(er) er.innerHTML = cr === null ? "—" : `<b>${fmt(cr)}</b>`;
+    if(el) el.innerHTML = cl === null ? "—" : `<b>${fmt(cl)}</b>`;
+  });
+  // 左耳
+  setB("sL_avg", L.avg);
+  setB("sL_speech", L.speech, v=>v > 25);
+  setB("sL_hfmax", L.hfMax, v=>v > 60);
+  setB("sL_hfavg", L.hfAvg, v=>v > 60);
+  setB("sL_wavg", L.wavg, v=>v > 25);
+  setB("sL_wraw", L.wraw);
+  setB("sL_bi_hf", both("airR","airL", e=>calcEar(e).hfAvg));
+  // 右耳
+  setB("sR_avg", R.avg);
+  setB("sR_speech", R.speech, v=>v > 25);
+  setB("sR_hfmax", R.hfMax, v=>v > 60);
+  setB("sR_hfavg", R.hfAvg, v=>v > 60);
+  setB("sR_wavg", R.wavg, v=>v > 25);
+  setB("sR_wraw", R.wraw);
+  setB("sR_bi_speech", both("airR","airL", e=>calcEar(e).speech));
+
+  drawCharts();
+
+  if(!resultDirty) $("#resText").value = buildResult(L, R);
+  $("#resBone").value = buildBoneResult();
+}
+
+/* ================= 交互 ================= */
+let toastT;
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("show"), 2000);
+}
+
+$$(".tabs button").forEach(b=>b.addEventListener("click", ()=>{
+  $$(".tabs button").forEach(x=>x.classList.toggle("on", x === b));
+  const tab = b.dataset.tab;
+  $("#panel-air").classList.toggle("on", tab === "air");
+  $("#panel-bone").classList.toggle("on", tab === "bone");
+  $("#tabTag").textContent = tab === "air" ? "气导" : "骨导";
+}));
+
+$("#resText").addEventListener("input", ()=>{ resultDirty = true; });
+$("#btnRegen").addEventListener("click", ()=>{
+  resultDirty = false;
+  update();
+  toast("已按当前数据重新生成结论");
+});
+$("#btnCalc").addEventListener("click", ()=>{ resultDirty = false; update(); toast("已按气导数据重算：修正值、平均听阈与结论已刷新"); });
+$("#btnReset").addEventListener("click", ()=>{
+  S = JSON.parse(JSON.stringify(DEMO));
+  bindInputs(); resultDirty = false; update();
+  toast("已恢复示例数据");
+});
+$("#btnCancel").addEventListener("click", ()=>toast("诊段原型：取消将关闭弹窗并放弃本次修改"));
+$("#btnExit").addEventListener("click", ()=>toast("诊段原型：退出将返回到「电测听」列表"));
+$("#btnClose").addEventListener("click", ()=>toast("诊段原型：关闭弹窗"));
+$("#doctor").addEventListener("change", (e)=>toast("资质医生已切换为：" + e.target.value));
+
+/* ================= 启动 ================= */
+bindInputs();
+update();
+</script>
+</body>
+</html>

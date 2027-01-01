@@ -96,7 +96,7 @@
                     </div>
                   </template>
                   <div class="fp-h"><b>筛选 {{ c.t }}</b><span>{{ colMode(c) === 'select' ? '值域 ' + domain(c).length + ' 项 · 下拉' : '自由检索' }}</span></div>
-                  <select v-if="colMode(c) === 'select'" v-model="draft[c.k]" class="fp-sel">
+                  <select v-if="colMode(c) === 'select'" v-model="draft[c.k]" class="fp-sel" @change="applyFilter(c)">
                     <option value="">全部（不过滤）</option>
                     <option v-for="v in domain(c)" :key="v" :value="v">{{ optLabel(c, v) }}</option>
                   </select>
@@ -842,11 +842,17 @@ import { sortCombos, sortTexts, deptOptions } from '@/utils/sortText'
 /* ================= 数据加载（真实接口 /admin/v2/inspect） ================= */
 const rows = reactive([])
 
-/** 真实接口：一次取 500 行，保留页面既有的客户端筛选与分页。 */
+/** 真实接口：按页取全（后端单页上限 200 行）。状态视图切换与统计都基于前端全量，只取首页会漏掉较早登记的人。 */
 async function loadRows() {
   try {
-    const res = await inspectApi.page({ current: 1, size: 500 })
-    const records = res?.records || []
+    const first = await inspectApi.page({ current: 1, size: 200 })
+    const total = Number(first?.total || 0)
+    const records = Array.isArray(first?.records) ? first.records.slice() : []
+    const pages = Math.min(Math.ceil(total / 200), 40)
+    const rest = []
+    for (let c = 2; c <= pages; c++) rest.push(inspectApi.page({ current: c, size: 200 }).catch(() => null))
+    const list = await Promise.all(rest)
+    list.forEach((p) => { if (Array.isArray(p?.records)) records.push(...p.records) })
     rows.splice(0, rows.length)
     records.forEach((r) => {
       rows.push({
@@ -891,6 +897,8 @@ async function ensureItems(r) {
     idx: i + 1,
     name: c.name,
     dept: c.dept || '—',
+    deptSortNo: c.deptSortNo ?? 9999,
+    sortNo: c.sortNo ?? 9999,
     origin: Number(c.origin || 0),
     disc: Number(c.disc || 100),
     final: Number(c.final || 0),
@@ -932,14 +940,20 @@ const page = ref(1)
 const size = ref(500)
 const jump = ref(1)
 
-const domain = (col) => {
-  const set = []
+// 每列唯一值一次性预计算并缓存（rows 变化才算一次），避免在 filteredRows/模板里反复 O(n²) 去重导致 O(n³) 卡死。
+const domainMap = computed(() => {
+  const map = {}
+  COLS.forEach((c) => { map[c.k] = [] })
   rows.forEach((r) => {
-    const v = String(r[col.k] == null ? '' : r[col.k])
-    if (v !== '' && !set.includes(v)) set.push(v)
+    COLS.forEach((c) => {
+      const v = String(r[c.k] == null ? '' : r[c.k])
+      const arr = map[c.k]
+      if (v !== '' && !arr.includes(v)) arr.push(v)
+    })
   })
-  return set
-}
+  return map
+})
+const domain = (col) => domainMap.value[col.k] || []
 const colMode = (col) => (col.type === 'text' ? 'text' : (domain(col).length <= MAX_SELECT ? 'select' : 'text'))
 const optLabel = (col, v) => (col.k === 'total' ? money(v) : (v === '' ? '（空）' : v))
 const fpTip = (col) => {
@@ -1557,7 +1571,7 @@ function addPicked() {
   if (!picked.length) { toast('请先在右侧勾选要加入的项目', 'err'); return }
   picked.forEach((x) => {
     if (!addedList.value.some((a) => a.name === x.name)) {
-      addedList.value.push({ name: x.name, dept: x.dept, price: x.price, disc: 1 })
+      addedList.value.push({ name: x.name, dept: x.dept, price: x.price, disc: 1, sortNo: x.sortNo ?? 9999, deptSortNo: x.deptSortNo ?? 9999 })
     }
     x.used = true
     x.pick = false
@@ -1761,9 +1775,10 @@ table.grid thead th.on .caret { opacity: .9; color: var(--pri); }
 .print-wrap { position: relative; }
 .print-split { display: flex; align-items: stretch; gap: 4px; }
 .print-split > .rb:first-child { flex: 1 1 auto; min-width: 0; }
-.pw-arrow { flex: 0 0 22px; width: 22px; height: 76px; padding: 0; justify-content: center; }
+.pw-arrow { flex: 0 0 22px; width: 22px; height: 76px; padding: 0; justify-content: center; position: relative; }
 .pw-arrow.has-sel { color: var(--pri); border-color: #c9dcfb; background: var(--pri-soft); }
-.cv-zone { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+/* 触发区铺满按钮，避免 flex 行内 span 宽度塌成 0 点不到 */
+.cv-zone { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .cv { width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 3.5px solid currentColor; opacity: .6; }
 .pp-h { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 11px; border-bottom: 1px solid var(--bd-light); background: var(--head); }
 .pp-h b { font-size: 12px; }

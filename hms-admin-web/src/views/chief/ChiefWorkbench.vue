@@ -188,6 +188,18 @@
         </div>
       </div>
     </div>
+
+    <!-- 复检管理：合并原「查看复检项目」与「复检项目选择」两窗，原型页内嵌 -->
+    <el-dialog
+      v-model="reexamOpen"
+      title="复检管理"
+      width="1240px"
+      top="2vh"
+      destroy-on-close
+      class="reexam-dlg"
+    >
+      <iframe v-if="reexamSrc" :src="reexamSrc" class="reexam-frame" frameborder="0"></iframe>
+    </el-dialog>
   </div>
 </template>
 
@@ -219,6 +231,8 @@ const selectedDiags = ref([])
 const resultTab = ref('summary')
 const reportShowAll = ref(true)
 const allChecked = ref(false)
+const reexamOpen = ref(false)
+const reexamSrc = ref('')
 
 const enabledCount = computed(() => positives.value.filter(p => p.enabled).length)
 const allEnabled = computed(() => positives.value.length > 0 && enabledCount.value === positives.value.length)
@@ -260,9 +274,14 @@ async function searchDiag() {
 }
 
 function quick(action) {
-  ElMessage.info(`已触发：${action}（操作已留痕）`)
   logAction(PAGE, 'quick', `${action}：${props.visitNo}`)
   v2Api.generalAction({ ...ctx(), action }).catch(() => {})
+  if (action === '复检管理') {
+    reexamSrc.value = `/prototypes/reexam-1.html?no=${encodeURIComponent(props.visitNo)}&t=${Date.now()}`
+    reexamOpen.value = true
+    return
+  }
+  ElMessage.info(`已触发：${action}（操作已留痕）`)
 }
 
 async function toggleAllPositive() {
@@ -446,4 +465,9 @@ onMounted(async () => {
 .foot-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .abnormal { color: #d9001b; font-weight: 600; }
 @media (max-width: 1400px) { .wb-mid { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; overflow: auto; } .mid-diag { grid-column: span 2; } }
+/* 复检管理弹窗：内嵌原型页，弹窗自身按视口定高，iframe 吃满 body 不留白边 */
+:deep(.reexam-dlg) { display: flex; flex-direction: column; height: calc(100vh - 96px); }
+:deep(.reexam-dlg) .el-dialog__header { padding: 12px 16px; border-bottom: 1px solid #e5e9f0; }
+:deep(.reexam-dlg) .el-dialog__body { flex: 1; min-height: 0; padding: 0; overflow: hidden; }
+.reexam-frame { display: block; width: 100%; height: 100%; border: 0; background: #f3f5f7; }
 </style>

@@ -45,8 +45,12 @@ export const medApi = {
   comboOptions: (keyword) => get('/orgCombo/combo-options', { keyword }),
   comboWithItems: (keyword) => get('/orgCombo/combo-items', { keyword }),
   rosterImport: (data) => post('/orgRoster/import', data),
+  // 职业病名单：导入前按「体检阶段 + 危害因素」预匹配组合项目（只算不落库）
+  rosterOccComboMatch: (data) => post('/orgRoster/occComboMatch', data),
   rosterBatchPage: (params) => get('/orgRoster/batch/page', params),
   rosterPage: (params) => get('/orgRoster/page', params),
+  // 未自动分配套餐的名单人员及原因（导入抽屉里单独一张表）
+  rosterUnassigned: (params) => get('/orgRoster/unassigned', params),
   rosterVoid: (data) => post('/orgRoster/void', data),
   rosterDelete: (data) => post('/orgRoster/delete', data),
   rosterMapping: (params) => get('/orgRoster/mapping', params),

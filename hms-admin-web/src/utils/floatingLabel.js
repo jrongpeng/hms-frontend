@@ -56,6 +56,16 @@ function textOf(el) {
   return t.replace(/[*＊]/g, ' *').replace(/\s+/g, ' ').trim()
 }
 
+/** 标签是不是必填（label 里带 <i>*</i> 或直接写 * / ＊，以文案里是否出现星号为准，避免把图标 <i> 当星号） */
+function hasRequiredStar(el) {
+  if (!el) return false
+  return /[*＊]/.test(el.textContent || '')
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
 function requiredStar(item) {
   const need = item.classList.contains('is-required') && !item.classList.contains('is-no-asterisk')
   return need ? ' *' : ''
@@ -90,12 +100,53 @@ function syncInput(box) {
       box.classList.remove('ff-input', 'ff-labeled')
       box.removeAttribute('data-dup')
       wrapper.removeAttribute('data-ph')
+      const old = box.querySelector(':scope > .ff-lb')
+      if (old) old.remove()
+      const oldTop = box.__ffTopLb
+      if (oldTop) oldTop.remove()
+      box.__ffTopLb = null
+      box.classList.remove('ff-has-top')
     }
     return
   }
   if (wrapper.getAttribute('data-ph') !== text) wrapper.setAttribute('data-ph', text)
   box.classList.add('ff-input')
   box.classList.toggle('ff-labeled', !!labeled)
+
+  // 标签画法：有表单项标签时，用一行真实文字排在输入框正上方（.ff-lb-top）。
+  // 不能再压在输入框边框线上——Chrome 里 <input> 会把它自身矩形范围内的内容盖掉，
+  // 压在边框上的字下半截就没了（用户看到的「字只显示一半」）。放在盒子外面一定是完整的。
+  const content = box.parentElement && box.parentElement.classList.contains('el-form-item__content')
+    ? box.parentElement
+    : null
+  const useTop = !!labeled && !!content
+
+  if (useTop) {
+    let top = box.__ffTopLb
+    if (!top || !top.isConnected || top.parentElement !== content) {
+      top = document.createElement('span')
+      top.className = 'ff-lb ff-lb-top'
+      content.insertBefore(top, box)
+      box.__ffTopLb = top
+    }
+    if (top.textContent !== text) top.textContent = text
+    box.classList.add('ff-has-top')
+    // 盒内那份 span 不再需要
+    const inBox = box.querySelector(':scope > .ff-lb')
+    if (inBox) inBox.remove()
+  } else {
+    const oldTop = box.__ffTopLb
+    if (oldTop) oldTop.remove()
+    box.__ffTopLb = null
+    box.classList.remove('ff-has-top')
+    let lb = box.querySelector(':scope > .ff-lb')
+    if (!lb) {
+      lb = document.createElement('span')
+      lb.className = 'ff-lb'
+      box.appendChild(lb)
+    }
+    if (lb.textContent !== text) lb.textContent = text
+  }
   // 占位文字与标签文案重复（如 标签“姓名”＋占位“姓名”）时，把占位收掉免得一行两遍
   const dup = !!labeled && !!ph && ph.replace(/[*＊\s]/g, '') === labeled.replace(/[*＊\s]/g, '')
   box.toggleAttribute('data-dup', dup)
@@ -306,7 +357,15 @@ function syncNative(input) {
     span.className = 'nff-lb'
     input.after(span)
   }
-  if (span.textContent !== text) span.textContent = text
+  // 必填的标签：字用红色，星号单独一个 <i> 也画成红色（只有文案文字时星号没法单独上色）
+  const req = !!labelText && hasRequiredStar(labelEl)
+  const plain = req ? text.replace(/[*＊]/g, '').replace(/\s+/g, ' ').trim() : text
+  const html = req ? escHtml(plain) + '<i class="nff-star">*</i>' : escHtml(text)
+  if (span.__nffHtml !== html) {
+    span.innerHTML = html
+    span.__nffHtml = html
+  }
+  span.classList.toggle('nff-req', req)
 
   input.classList.toggle('nff-ph', phMode)
 
@@ -397,6 +456,15 @@ export function installFloatingLabel(router) {
         continue
       }
       r.addedNodes.forEach(add)
+      // 标签文案里的『*』是 v-if 切的（如体检类别决定哪些字段必填）：
+      // 增删都发生在已隐藏的 label 里， floated 的 .nff-lb 是另一份文本，必须重同步
+      const t = r.target.nodeType === 1 ? r.target.closest('.nff-host, .el-input, .el-textarea') : null
+      if (t) {
+        const f = t.querySelector('input, textarea, select')
+        if (f) nativePending.add(f)
+        if (t.matches('.el-input')) pending.add(t)
+        if (t.matches('.el-textarea')) pending.add(t)
+      }
     }
     schedule()
   })
@@ -428,6 +496,27 @@ export function installFloatingLabel(router) {
       const box = t.closest && t.closest('.el-input, .el-textarea, .el-select, .el-date-editor')
       if (box) pending.add(box)
       schedule()
+    },
+    true
+  )
+
+  // 鼠标移入时补扫一次：晚渲染/刚展开的输入框先补上浮动标签，hover 抬升才有标签可抬
+  const NEEDS_DECOR = '.el-input:not(.ff-input), .el-textarea:not(.ff-textarea), .el-select:not(.ff-select), .el-date-editor:not(.ff-date)'
+  document.addEventListener(
+    'mouseover',
+    (e) => {
+      const t = e.target
+      if (!t || !t.closest) return
+      const box = t.closest(NEEDS_DECOR)
+      if (box) {
+        pending.add(box)
+        schedule()
+      }
+      const native = t.matches && t.matches('input, textarea') ? t : null
+      if (native && !native.closest('.el-input, .el-textarea')) {
+        nativePending.add(native)
+        schedule()
+      }
     },
     true
   )

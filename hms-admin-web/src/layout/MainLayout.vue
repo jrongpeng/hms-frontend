@@ -120,10 +120,16 @@
         </router-view>
       </div>
     </main>
+
+    <!-- 全局文本框清空按钮：给所有普通文本输入框注入框内 × -->
+    <ClearSuffix />
   </div>
 
-  <!-- 智能客服：悬浮球 + 右侧抽屉（iframe 复用 /prototypes/assistant-bot-panel.html，首次打开才加载） -->
-  <button v-show="!aiOpen" class="ai-fab" title="智能客服：问卷选套餐 · 操作指南 · 主检判读 · 报告排障" @click="openAi">
+  <!-- 智能客服：悬浮球 + 右侧抽屉（iframe 复用 /prototypes/assistant-bot-panel.html，首次打开才加载）
+       悬浮球显示/隐藏由系统参数 ui.ai.float.show 控制；可拖动到任意位置（双击复位） -->
+  <button v-if="aiFabShow" v-show="!aiOpen" class="ai-fab" :class="{ 'is-drag': fabDragging }" :style="fabStyle"
+    title="智能客服：问卷选套餐 · 操作指南 · 主检判读 · 报告排障（可拖动，双击复位）"
+    @pointerdown="fabDown" @click="fabClick" @dblclick="fabReset">
     <span class="ai-pulse"></span>
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H9l-4.2 3.4c-.5.4-.8.1-.8-.4V5.5Z" stroke="#fff" stroke-width="1.7" stroke-linejoin="round" />
@@ -188,13 +194,14 @@ import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from
 import { useRoute, useRouter } from 'vue-router'
 import {
   Document, EditPen, Money, DataAnalysis, Tickets, Collection,
-  Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset
+  Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer
 } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import request from '@/utils/request'
 import { useUserStore } from '@/store/user'
 import MessageCenter from '@/components/MessageCenter.vue'
 import PositiveNoticeStack from '@/components/PositiveNoticeStack.vue'
+import ClearSuffix from '@/components/ui/ClearSuffix.vue'
 import TopRouteTabs from '@/components/TopRouteTabs.vue'
 import { useRouteTabsStore, cacheKeyOfRoute } from '@/store/routeTabs'
 import { v2Api, v2Try, logAction } from '@/utils/v2'
@@ -249,9 +256,117 @@ if (typeof window !== 'undefined') {
 const aiOpen = ref(false)
 const aiLoaded = ref(false)
 function openAi() { aiLoaded.value = true; aiOpen.value = true }
+
+/* --- 悬浮球开关：系统参数 ui.ai.float.show（true 显示 / false 隐藏，参数中心可改） --- */
+const AI_FAB_PARAM = 'ui.ai.float.show'
+const aiFabShow = ref(true)
+async function loadAiFabParam() {
+  const r = await v2Try(v2Api.paramGet(AI_FAB_PARAM), null)
+  const v = r && (r.value ?? r.paramValue ?? r)
+  // 后端未升级（返回 null）时按默认显示，不影响使用
+  aiFabShow.value = !(v === false || String(v).toLowerCase() === 'false')
+  fabClamp()
+}
+
+/* --- 悬浮球拖动：位置存 localStorage（hms.ai.fab.pos = {l,t}），双击回到默认右下角 --- */
+const FAB_POS_KEY = 'hms.ai.fab.pos'
+const FAB_W = 52
+const FAB_H = 52
+const FAB_GAP = 22
+const fabPos = reactive({ l: null, t: null })
+const fabDragging = ref(false)
+let fabMoved = false
+/** 在检管理1 的快捷操作横条贴底时，悬浮球默认位置自动抬高，避免压住横条最右端的按钮 */
+const fabRail = reactive({ mode: 'v', dock: 'top', hh: 0, hb: 11 })
+function onRailState(e) {
+  const d = e && e.detail
+  if (!d) return
+  if (d.mode) fabRail.mode = d.mode
+  if (d.dock) fabRail.dock = d.dock
+  if (Number.isFinite(d.hh)) fabRail.hh = d.hh
+  if (Number.isFinite(d.hb)) fabRail.hb = d.hb
+}
+const fabStyle = computed(() => {
+  if (fabPos.l != null) return { left: fabPos.l + 'px', top: fabPos.t + 'px', right: 'auto', bottom: 'auto' }
+  if (fabRail.mode === 'h' && fabRail.dock === 'bottom' && fabRail.hh) {
+    return { bottom: (fabRail.hb + fabRail.hh + 10) + 'px' }
+  }
+  return null
+})
+function fabClamp() {
+  if (fabPos.l == null || typeof window === 'undefined') return
+  const maxL = Math.max(0, window.innerWidth - FAB_W - 4)
+  const maxT = Math.max(0, window.innerHeight - FAB_H - 4)
+  fabPos.l = Math.min(Math.max(0, fabPos.l), maxL)
+  fabPos.t = Math.min(Math.max(0, fabPos.t), maxT)
+}
+function fabSave() {
+  try {
+    if (fabPos.l == null) localStorage.removeItem(FAB_POS_KEY)
+    else localStorage.setItem(FAB_POS_KEY, JSON.stringify({ l: fabPos.l, t: fabPos.t }))
+  } catch (e) { /* 隐私模式下忽略 */ }
+}
+function fabRestore() {
+  try {
+    const raw = localStorage.getItem(FAB_POS_KEY)
+    if (raw) {
+      const p = JSON.parse(raw)
+      if (Number.isFinite(p?.l) && Number.isFinite(p?.t)) { fabPos.l = p.l; fabPos.t = p.t; fabClamp() }
+    }
+  } catch (e) { /* 脏数据忽略 */ }
+}
+let fabStart = null
+function fabDown(e) {
+  if (e.button !== 0) return
+  const r = e.currentTarget.getBoundingClientRect()
+  fabStart = { x: e.clientX, y: e.clientY, l: r.left, t: r.top }
+  fabMoved = false
+  window.addEventListener('pointermove', fabMove)
+  window.addEventListener('pointerup', fabUp, { once: true })
+}
+function fabMove(e) {
+  if (!fabStart) return
+  const dx = e.clientX - fabStart.x
+  const dy = e.clientY - fabStart.y
+  if (!fabMoved && Math.abs(dx) + Math.abs(dy) < 4) return
+  fabMoved = true
+  fabDragging.value = true
+  fabPos.l = fabStart.l + dx
+  fabPos.t = fabStart.t + dy
+  fabClamp()
+}
+function fabUp() {
+  window.removeEventListener('pointermove', fabMove)
+  fabStart = null
+  if (fabMoved) fabSave()
+  setTimeout(() => { fabDragging.value = false }, 0)
+}
+function fabClick() {
+  // 拖动结束后的点击不打开抽屉
+  if (fabMoved) { fabMoved = false; return }
+  openAi()
+}
+function fabReset() {
+  fabPos.l = null
+  fabPos.t = null
+  fabSave()
+  fabMoved = false
+}
+function fabKeepInView() { fabClamp(); fabSave() }
 function onAiKey(e) { if (e.key === 'Escape' && aiOpen.value) aiOpen.value = false }
-onMounted(() => window.addEventListener('keydown', onAiKey))
-onUnmounted(() => window.removeEventListener('keydown', onAiKey))
+onMounted(() => {
+  window.addEventListener('keydown', onAiKey)
+  fabRestore()
+  loadAiFabParam()
+  window.addEventListener('resize', fabKeepInView)
+  window.addEventListener('hms-rail-state', onRailState)
+})
+onUnmounted(() => {
+  window.removeEventListener('keydown', onAiKey)
+  window.removeEventListener('resize', fabKeepInView)
+  window.removeEventListener('hms-rail-state', onRailState)
+  window.removeEventListener('pointermove', fabMove)
+})
 
 /* 助手抽屉的「照着做」：iframe 里的面板发消息过来，这里负责跳到目标界面并把示范数据交过去 */
 function onAiRun(e) {
@@ -367,7 +482,9 @@ const allMenus = [
     { path: '/dept-exam-tabular', title: '科室体检1（表格式）', icon: FirstAidKit },
     { path: '/settlement', title: '结算与折扣', icon: Money },
     { path: '/unit-register-1', title: '单位登记1', icon: User },
-    { path: '/unit-center-versions', title: '单位界面原型（10版）', icon: User }
+    { path: '/unit-center-versions', title: '单位界面原型（10版）', icon: User },
+    { path: '/unit-edit-proto', title: '编辑单位原型', icon: User },
+    { path: '/unit-contract-proto', title: '单位合同原型', icon: User }
   ] },
   { title: '总检管理', icon: Collection, perms: ['exam:chief:pre'], children: [
     { path: '/pre-chief', title: '预总检', icon: Collection },
@@ -391,17 +508,21 @@ const allMenus = [
     { path: '/md/package', title: '主数据·体检套餐', icon: Box },
     { path: '/md/operator', title: '主数据·操作人员', icon: User },
     { path: '/md/check-sheet', title: '主数据·检查单', icon: Tickets },
+    { path: '/md/slip-template', title: '主数据·套打模板', icon: Printer },
     { path: '/md/occ-factor', title: '职业病危害因素配置', icon: FirstAidKit },
+    { path: '/md/occ-advice', title: '主数据·职业病处理意见', icon: FirstAidKit },
     { path: '/kb/diagnosis', title: '主数据·诊断管理', icon: FirstAidKit }
   ] },
   { title: '团体客户', icon: User, perms: ['ent:employee:export'], children: [
     { path: '/enterprise', title: '团体客户', icon: User },
-    { path: '/group-contract', title: '团体合同', icon: Tickets }
+    { path: '/group-contract', title: '团体合同', icon: Tickets },
+    { path: '/unit-contract-1', title: '单位合同1', icon: Tickets }
   ] },
   { title: '体检扩展业务', icon: Tickets, perms: ['exam:register:list'], children: [
     { path: '/medicare/print', title: '打印工作台', icon: Tickets },
     { path: '/medicare/sample-collect', title: '样本采集', icon: FirstAidKit },
-    { path: '/medicare/sample-confirm', title: '样本确认', icon: FirstAidKit }
+    { path: '/medicare/sample-confirm', title: '样本确认', icon: FirstAidKit },
+    { path: '/medicare/occ-question', title: '职业病问卷', icon: EditPen }
   ] },
   { title: '统计报表', icon: DataAnalysis, perms: ['report:export'], children: [{ path: '/stats', title: '统计报表', icon: DataAnalysis }] },
   { title: '系统设置', icon: Setting, perms: ['sys:config'], children: [
@@ -682,8 +803,9 @@ async function onUserCommand(cmd) {
 .ai-fab, .ai-drawer { --green:#0e8f6e; --green-d:#0a6b54; --green-l:#e9f5f1;
   --line:#e3ebe7; --line2:#d3e0da; --muted:#86988f; }
 .ai-fab { position:fixed; right:22px; bottom:22px; width:52px; height:52px; border-radius:16px; border:0; z-index:4000;
-  background:linear-gradient(135deg,#14b8a6,var(--green-d)); color:#fff; cursor:pointer;
+  background:linear-gradient(135deg,#14b8a6,var(--green-d)); color:#fff; cursor:grab; touch-action:none; user-select:none;
   display:grid; place-items:center; box-shadow:0 10px 24px -8px rgba(15,118,110,.55); transition:.18s; }
+.ai-fab.is-drag { cursor:grabbing; transition:none; transform:none; }
 .ai-fab:hover { transform:translateY(-2px); box-shadow:0 14px 28px -10px rgba(15,118,110,.65); }
 .ai-fab svg { width:23px; height:23px; }
 .ai-fab .ai-pulse { position:absolute; inset:-5px; border-radius:20px; border:2px solid rgba(20,184,166,.35); animation:aiPulse 2.4s infinite; pointer-events:none; }

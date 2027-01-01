@@ -8,13 +8,6 @@
 <template>
   <div class="cd-page">
     <section class="head">
-      <div class="hrow">
-        <div class="hacts">
-          <span class="range"><span class="ri">📅</span>{{ dateFrom }}<i>→</i>{{ dateTo }}</span>
-          <button class="btn" type="button" @click="reload">筛选</button>
-          <button class="btn gh" type="button" @click="refreshAll">刷新</button>
-        </div>
-      </div>
       <div class="kpis">
         <button v-for="c in kpiCards" :key="c.key" class="kpi" type="button" :class="`t-${c.tone}`" @click="openKpi(c.key)">
           <span class="ktop"><i class="dot" />{{ c.label }}<em class="kgo">展开列表 ›</em></span>
@@ -63,6 +56,7 @@
           <div class="who-acts">
             <span class="tag" :class="tone">{{ current.generalStatusText }}</span>
             <button class="btn mini" type="button" @click="openArchiveFull">档案</button>
+            <button class="btn mini" type="button" @click="openReexam">复检</button>
             <button class="btn mini gh" type="button" @click="step(-1)">上一位</button>
             <button class="btn mini gh" type="button" @click="step(1)">下一位</button>
           </div>
@@ -198,6 +192,20 @@
 
     <!-- 人员档案抽屉：与「在检管理1」档案同一套内容 -->
     <ArchiveDrawer v-model="arcOpen" :row="arcRow" />
+
+    <!-- 复检管理抽屉：合并后的「查看复检项目 + 复检项目选择」单页原型 -->
+    <el-drawer
+      v-model="rexOpen"
+      title="复检管理"
+      size="min(1440px, 88vw)"
+      :with-header="true"
+      append-to-body
+      modal-class="rex-overlay"
+      destroy-on-close
+      class="rex-drawer"
+    >
+      <iframe v-if="rexSrc" :src="rexSrc" class="rex-frame" frameborder="0"></iframe>
+    </el-drawer>
   </div>
 </template>
 
@@ -255,6 +263,18 @@ function openArchiveFull() {
     statusText: c.generalStatusText
   }
   arcOpen.value = true
+}
+/* 复检管理（合并「查看复检项目 + 复检项目选择」原型页，右侧抽屉打开） */
+const rexOpen = ref(false)
+const rexSrc = ref('')
+function openReexam() {
+  const c = current.value || {}
+  if (!c.visitNo) {
+    ElMessage.warning('请先选择受检人')
+    return
+  }
+  rexSrc.value = `/prototypes/reexam-1.html?no=${encodeURIComponent(c.visitNo)}&t=${Date.now()}`
+  rexOpen.value = true
 }
 const autoConcl = ref(true)
 const autoAdvice = ref(true)
@@ -684,4 +704,9 @@ async function preview() {
   .work { grid-template-columns: minmax(0, 1fr); }
   .right { min-height: 0; }
 }
+
+/* 复检管理抽屉：内嵌合并后的原型页，抽屉 body 不留内边距 */
+:deep(.rex-drawer) .el-drawer__header { margin-bottom: 0; padding: 13px 18px; border-bottom: 1px solid #e5e9f0; font-size: 15px; font-weight: 600; color: #1f2933; }
+:deep(.rex-drawer) .el-drawer__body { padding: 0; overflow: hidden; }
+.rex-frame { display: block; width: 100%; height: 100%; border: 0; background: #f3f5f7; }
 </style>

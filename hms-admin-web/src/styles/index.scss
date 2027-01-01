@@ -97,6 +97,8 @@ body {
 .el-message { z-index: 6100 !important; }
 .el-notification { z-index: 6100 !important; }
 .el-loading-mask { z-index: 6050 !important; }
+/* 复检管理抽屉：盖住右下角客服悬浮球（球 z-index 约 3000），避免挡住底部按钮 */
+.el-overlay.rex-overlay { z-index: 4000 !important; }
 .el-overlay-message-box { display: flex; align-items: center; justify-content: center; }
 .el-message-box {
   --el-messagebox-width: 470px;
@@ -172,3 +174,40 @@ body {
 .el-message-box:has(.dup-block) .el-message-box__header,
 .el-message-box:has(.dup-block) .el-message-box__btns { flex: none; }
 .el-message-box:has(.dup-block) .el-message-box__content { flex: 1 1 auto; min-height: 0; max-height: 64vh; overflow: auto; padding-right: 4px; }
+
+/* ===== 必填校验失败「闪红框」 =====
+   口径：必填项没填 / 填了但格式不对，保存时给字段容器加 .hms-bad：
+   红边框 + 浅红底 + 连闪三下（0.5s × 3），值一改就自动消失。
+   用法：容器上加 data-k="xxx"，校验时 flashBad(el) / 输入时 clearBad(el)。 */
+@keyframes hmsBadFlash {
+  0%, 100% { border-color: #dd4a3a; box-shadow: 0 0 0 3px rgba(221, 74, 58, .18); }
+  50% { border-color: #f6b3ac; box-shadow: 0 0 0 0 rgba(221, 74, 58, 0); }
+}
+.hms-bad > input,
+.hms-bad > select,
+.hms-bad > textarea,
+input.hms-bad,
+select.hms-bad,
+textarea.hms-bad,
+.el-input.hms-bad .el-input__wrapper,
+.el-select.hms-bad .el-select__wrapper,
+.el-textarea.hms-bad .el-textarea__inner {
+  border-color: #dd4a3a !important;
+  background: #fff6f5 !important;
+  animation: hmsBadFlash .5s ease-in-out 3;
+}
+.hms-bad > label,
+.hms-bad .el-form-item__label { color: #dd4a3a !important; }
+.hms-bad .tip { color: #dd4a3a !important; }
+/* 输入框被「查询 / 校验」按钮包一层（.inl）时，红框要落在里面的输入框上 */
+.hms-bad .inl > input,
+.hms-bad .inl > select,
+.hms-bad .inl > textarea {
+  border-color: #dd4a3a !important;
+  background: #fff6f5 !important;
+  animation: hmsBadFlash .5s ease-in-out 3;
+}
+
+/* 列设置面板：个别渲染环境下进入过渡会停留在透明(enter-from)态导致面板看不见，
+   这里直接保证面板可见、不做淡入淡出；开关显隐仍由 v-show(display) 控制，不受影响 */
+.ins-colset-pop { opacity: 1 !important; transition: none !important; }

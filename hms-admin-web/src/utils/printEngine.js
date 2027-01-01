@@ -162,7 +162,7 @@ async function buildGuideSlipData(row = {}) {
     examDate: row.examDate || row.registerDate || '',
     items: list.map((c, i) => ({
       sortNo: i + 1,
-      dept: c.deptName || '未分科室',
+      dept: c.deptName || '',
       itemName: c.comboName || c.name || '',
       comboName: c.comboName || c.name || '',
       itemCode: c.comboCode || '',

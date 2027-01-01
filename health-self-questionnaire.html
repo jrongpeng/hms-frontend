@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>健康体检自测问卷</title>
+<style>
+  :root{
+    --pri:#0f766e; --pri-d:#0b5f58; --pri-s:#e8f4f1; --pri-line:#cfe6e1;
+    --txt:#1f2329; --txt2:#55606e; --txt3:#8f959e;
+    --bd:#e4e9f0; --bd-l:#eef1f5; --bg:#f4f6f8; --card:#fff;
+    --err:#d64545; --r:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--txt);
+    font:14px/1.55 "PingFang SC","Microsoft YaHei","Hiragino Sans GB",-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  input,select,textarea,button{font:inherit;color:inherit;}
+  .wrap{max-width:1160px;margin:0 auto;padding:22px 24px 96px;}
+
+  /* ===== 顶部 ===== */
+  .hero{
+    background:linear-gradient(135deg,#0f766e,#12857b 55%,#1a9a8c);
+    color:#fff;border-radius:var(--r);padding:20px 24px;display:flex;gap:18px;align-items:center;
+    box-shadow:0 10px 26px -18px rgba(15,118,110,.7);
+  }
+  .hero .ic{width:44px;height:44px;flex:none;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;}
+  .hero .ic svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .hero h1{margin:0;font-size:19px;letter-spacing:.2px;}
+  .hero p{margin:4px 0 0;font-size:12.5px;color:rgba(255,255,255,.85);}
+  .hero .pgs{margin-left:auto;width:230px;flex:none;}
+  .hero .pgs .t{font-size:12px;color:rgba(255,255,255,.85);display:flex;justify-content:space-between;margin-bottom:6px;}
+  .hero .pgs .t b{color:#fff;}
+  .hero .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;}
+  .hero .bar i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .25s;}
+
+  /* ===== 主体两栏 ===== */
+  .cols{display:grid;grid-template-columns:236px 1fr;gap:20px;margin-top:18px;align-items:start;}
+
+  .nav{position:sticky;top:16px;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:10px;box-shadow:0 1px 2px rgba(16,24,40,.04);}
+  .nav .h{font-size:12px;color:var(--txt3);padding:4px 8px 8px;letter-spacing:.4px;}
+  .nav a{
+    display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;color:var(--txt2);
+    text-decoration:none;font-size:13px;transition:.15s;
+  }
+  .nav a span.i{width:20px;height:20px;flex:none;border-radius:50%;background:#f1f3f7;color:var(--txt3);font-size:11px;display:grid;place-items:center;}
+  .nav a b{margin-left:auto;font-weight:500;font-size:11.5px;color:var(--txt3);}
+  .nav a:hover{background:#f7f9fb;color:var(--txt);}
+  .nav a.on{background:var(--pri-s);color:var(--pri);font-weight:600;}
+  .nav a.on span.i{background:var(--pri);color:#fff;}
+  .nav a.done b{color:var(--pri);}
+
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:18px 22px 6px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,24,40,.04);}
+  .card-h{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px dashed var(--bd-l);margin-bottom:4px;}
+  .card-h .n{width:26px;height:26px;flex:none;border-radius:8px;background:var(--pri-s);color:var(--pri);font-size:12.5px;font-weight:700;display:grid;place-items:center;}
+  .card-h h2{margin:0;font-size:15.5px;}
+  .card-h .sub{font-size:12px;color:var(--txt3);}
+
+  .q{padding:15px 0;border-bottom:1px dashed var(--bd-l);}
+  .q:last-child{border-bottom:0;}
+  .q .lb{display:flex;gap:8px;align-items:baseline;font-size:14px;font-weight:600;margin-bottom:10px;}
+  .q .lb .no{font-size:12px;font-weight:700;color:var(--pri);background:var(--pri-s);border-radius:5px;padding:1px 6px;flex:none;}
+  .q .lb .rq{color:var(--err);font-weight:700;}
+  .q .lb small{font-weight:400;color:var(--txt3);font-size:12px;}
+
+  /* 胶囊选项 */
+  .opts{display:flex;flex-wrap:wrap;gap:9px;}
+  .opt{
+    display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:6px 14px;border:1px solid var(--bd);
+    background:#fff;border-radius:99px;cursor:pointer;font-size:13px;color:var(--txt2);transition:.15s;user-select:none;
+  }
+  .opt:hover{border-color:var(--pri-line);background:#fbfdfc;}
+  .opt .dot{width:14px;height:14px;border-radius:50%;border:1.5px solid #c9d2dd;flex:none;transition:.15s;}
+  .opt.sq .dot{border-radius:4px;}
+  .opt.checked{border-color:var(--pri);background:var(--pri-s);color:var(--pri-d);font-weight:600;}
+  .opt.checked .dot{border-color:var(--pri);background:var(--pri);box-shadow:inset 0 0 0 3px #fff;}
+  .opt.sq.checked .dot{box-shadow:inset 0 0 0 3px #fff;border-radius:3px;}
+  .opt.err{border-color:var(--err);background:#fef6f6;}
+
+  /* 输入 */
+  .inp,select.inp,textarea.inp{
+    height:36px;border:1px solid var(--bd);border-radius:9px;padding:0 11px;background:#fff;outline:none;transition:.15s;
+  }
+  .inp:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(15,118,110,.12);}
+  .inp.err{border-color:var(--err);background:#fefafa;}
+  .inp.w160{width:160px;} .inp.w220{width:220px;} .inp.w260{width:260px;} .inp.w320{width:320px;}
+  .inp.num{width:78px;text-align:center;}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--txt2);}
+  .row .u{color:var(--txt3);}
+  .hint{font-size:12px;color:var(--txt3);margin-top:6px;}
+  .detail{margin-top:10px;}
+
+  /* 运动表格 */
+  .tg{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--bd);border-radius:11px;overflow:hidden;margin-top:2px;}
+  .tg th,.tg td{padding:10px 12px;font-size:13px;text-align:left;border-bottom:1px solid var(--bd-l);}
+  .tg th{background:#fafbfd;color:var(--txt2);font-weight:600;font-size:12.5px;white-space:nowrap;}
+  .tg tr:last-child td{border-bottom:0;}
+  .tg td.n{width:34px;color:var(--txt3);font-size:12px;}
+  .tg td.v{white-space:nowrap;}
+
+  /* 五级量表矩阵 */
+  .mx{width:100%;border-collapse:collapse;margin-top:2px;}
+  .mx th{font-size:12px;color:var(--txt2);font-weight:600;padding:0 0 8px;text-align:center;width:96px;}
+  .mx th.s{text-align:left;width:auto;padding-left:2px;}
+  .mx td{padding:9px 4px;border-top:1px solid var(--bd-l);font-size:13.5px;}
+  .mx td.s{font-weight:500;padding-right:12px;}
+  .mx td.s .no{font-size:11.5px;font-weight:700;color:var(--pri);margin-right:6px;}
+  .mx td.c{text-align:center;}
+  .mx .cell{width:20px;height:20px;border-radius:50%;border:1.5px solid #c9d2dd;display:inline-block;cursor:pointer;transition:.15s;position:relative;}
+  .mx .cell:hover{border-color:var(--pri-line);background:#f6fbf9;}
+  .mx .cell.checked{border-color:var(--pri);background:var(--pri);box-shadow:inset 0 0 0 3px #fff;}
+  .mx .cell.err{border-color:var(--err);}
+  .mx-m{display:none;}
+
+  /* 底部 */
+  .foot{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.94);
+    backdrop-filter:saturate(1.4) blur(8px);border-top:1px solid var(--bd);
+  }
+  .foot .in{max-width:1160px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:10px;}
+  .foot .st{font-size:12.5px;color:var(--txt2);}
+  .foot .st b{color:var(--pri);font-size:14px;}
+  .btn{height:36px;padding:0 16px;border-radius:9px;border:1px solid var(--bd);background:#fff;cursor:pointer;font-size:13px;transition:.15s;color:var(--txt2);}
+  .btn:hover{border-color:#c8d2de;color:var(--txt);}
+  .btn.ghost{border-color:transparent;background:none;}
+  .btn.ghost:hover{background:#f4f6f8;}
+  .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600;}
+  .btn.pri:hover{background:var(--pri-d);border-color:var(--pri-d);}
+  .foot .sp{margin-left:auto;}
+
+  /* 提交结果层 */
+  .mask{position:fixed;inset:0;background:rgba(15,24,40,.42);display:none;place-items:center;z-index:60;padding:24px;}
+  .mask.show{display:grid;}
+  .dlg{background:#fff;border-radius:16px;width:min(720px,100%);max-height:86vh;display:flex;flex-direction:column;box-shadow:0 30px 70px -30px rgba(16,24,40,.5);}
+  .dlg-h{padding:16px 20px;border-bottom:1px solid var(--bd-l);display:flex;align-items:center;gap:10px;}
+  .dlg-h .ok{width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:14px;}
+  .dlg-h b{font-size:15px;}
+  .dlg-b{padding:6px 20px 16px;overflow:auto;}
+  .dlg-row{display:flex;gap:12px;padding:7px 0;border-bottom:1px dashed var(--bd-l);font-size:13px;}
+  .dlg-row:last-child{border-bottom:0;}
+  .dlg-row span{color:var(--txt3);flex:none;width:52%;}
+  .dlg-row b{font-weight:600;flex:1;}
+  .dlg-f{padding:12px 20px;border-top:1px solid var(--bd-l);display:flex;justify-content:flex-end;gap:10px;}
+
+  /* 提示条 */
+  .toast{
+    position:fixed;left:50%;top:22px;transform:translate(-50%,-16px);background:#1f2329;color:#fff;font-size:13px;
+    padding:9px 16px;border-radius:9px;opacity:0;pointer-events:none;transition:.22s;z-index:80;box-shadow:0 12px 30px -12px rgba(0,0,0,.4);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .toast.err{background:#b93a3a;}
+
+  /* 响应式 */
+  @media (max-width:880px){
+    .wrap{padding:14px 14px 92px;}
+    .hero{flex-wrap:wrap;padding:16px 18px;}
+    .hero .pgs{width:100%;margin-left:0;}
+    .cols{grid-template-columns:1fr;gap:14px;}
+    .nav{position:static;display:flex;gap:8px;overflow-x:auto;padding:8px;}
+    .nav .h{display:none;}
+    .nav a{white-space:nowrap;border:1px solid var(--bd-l);border-radius:99px;padding:6px 12px;}
+    .nav a b{display:none;}
+    .card{padding:14px 16px 4px;}
+    .mx{display:none;}
+    .mx-m{display:block;}
+    .mx-m .item{border-bottom:1px dashed var(--bd-l);padding:12px 0;}
+    .mx-m .item .st{font-weight:600;font-size:13.5px;margin-bottom:8px;}
+    .mx-m .item .st .no{font-size:11.5px;color:var(--pri);background:var(--pri-s);border-radius:5px;padding:1px 5px;margin-right:6px;}
+    .mx-m .opts{gap:7px;}
+    .mx-m .opt{padding:5px 11px;font-size:12.5px;min-height:32px;}
+    .tg{display:block;border:0;}
+    .tg thead{display:none;}
+    .tg tbody,.tg tr,.tg td{display:block;width:auto;}
+    .tg tr{border:1px solid var(--bd);border-radius:11px;padding:10px 12px;margin-bottom:10px;}
+    .tg td{border:0;padding:3px 0;white-space:normal;}
+    .tg td.n{padding-bottom:4px;}
+    .tg td.v .row{font-size:12.5px;}
+    .tg td.w .row::before{content:"每周";color:var(--txt3);font-size:12px;margin-right:2px;}
+    .tg td.d .row::before{content:"每天";color:var(--txt3);font-size:12px;margin-right:2px;}
+    .tg td.sitrow .row::before{content:"每天";color:var(--txt3);font-size:12px;margin-right:2px;}
+    .foot .in{padding:8px 14px;gap:8px;}
+    .foot .st{display:none;}
+    .foot .btn{flex:1;padding:0 10px;}
+    .foot .sp{margin:0;}
+  }
+  @media print{
+    body{background:#fff;}
+    .nav,.foot,.hero .pgs{display:none;}
+    .cols{display:block;}
+    .card{break-inside:avoid;box-shadow:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/><path d="M8.5 12.5h2l1-2 1.5 3.5 1-1.5h1.5"/></svg></div>
+    <div>
+      <h1>健康体检自测问卷</h1>
+      <p>个人健康状况、家族史与生活方式采集（共 28 题，需填写 20 题，约 4 分钟）</p>
+    </div>
+    <div class="pgs">
+      <div class="t"><span>填写进度</span><span>已填 <b id="doneNum">0</b> / 28</span></div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <nav class="nav" id="nav"><div class="h">问卷目录</div></nav>
+    <div id="form"></div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="in">
+    <span class="st">共 28 题，已完成 <b id="doneNum2">0</b> 项</span>
+    <span class="sp"></span>
+    <button class="btn ghost" id="btnDraft">存草稿</button>
+    <button class="btn" id="btnClear">清空重填</button>
+    <button class="btn pri" id="btnSubmit">提交问卷</button>
+  </div>
+</div>
+
+<div class="mask" id="mask">
+  <div class="dlg">
+    <div class="dlg-h"><span class="ok">✓</span><b>问卷已提交</b></div>
+    <div class="dlg-b" id="dlgBody"></div>
+    <div class="dlg-f"><button class="btn pri" id="dlgOk">知道了</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 数据模型 ================= */
+const LV5 = ["完全不符合","比较不符合","一般","比较符合","完全符合"];
+const SECTIONS = [
+  { id:"basic", no:1, title:"基本信息", sub:"身份、职业与受教育情况", items:[
+    { id:"name", type:"text", label:"姓名", required:true, ph:"请输入姓名", w:"w220" },
+    { id:"birth", type:"ym", label:"出生日期", required:true },
+    { id:"sex", type:"radio", label:"性别", required:true, opts:["男","女"] },
+    { id:"job", type:"text", label:"职业", required:true, ph:"请输入职业", w:"w260" },
+    { id:"phone", type:"tel", label:"联系电话", required:true, ph:"请输入手机号", w:"w220" },
+    { id:"marriage", type:"radio", label:"婚姻", required:true, opts:["未婚","已婚","其他"] },
+    { id:"edu", type:"radio", label:"文化程度", required:true, opts:["文盲","小学","初中","高中及中专","大专及本科","研究生以上"] }
+  ]},
+  { id:"disease", no:2, title:"个人疾病史", sub:"既往确诊疾病情况", items:[
+    { id:"diseaseHis", type:"radio", label:"您是否有疾病史？", required:true, opts:["无","有"],
+      follow:{ on:"有", id:"diseaseDetail", label:"疾病名称（可填写多种）", ph:"如：高血压（2018 年确诊）、2 型糖尿病" } }
+  ]},
+  { id:"family", no:3, title:"疾病家族史", sub:"直系亲属患病情况", items:[
+    { id:"familyHis", type:"radio", label:"您的亲属是否患有疾病？", required:true, opts:["无","有"],
+      follow:{ on:"有", id:"familyDetail", label:"亲属关系与疾病名称", ph:"如：父亲—高血压；母亲—糖尿病" } }
+  ]},
+  { id:"smoke", no:4, title:"吸烟史", sub:"吸烟与被动吸烟暴露", items:[
+    { id:"smoke", type:"radio", label:"吸烟情况", required:true, opts:["吸烟","已戒烟","不吸烟"] },
+    { id:"passive", type:"radio", label:"您是否存在被动吸烟", required:true, opts:["是","否"] }
+  ]},
+  { id:"diet", no:5, title:"膳食", sub:"日常饮食结构（可多选）", items:[
+    { id:"diet", type:"check", label:"饮食情况", note:"可多选", required:true,
+      opts:["正常均衡饮食","喜食油炸及肉、蛋类食品","低盐低脂饮食","喜食水果","素食"] }
+  ]},
+  { id:"alcohol", no:6, title:"饮酒", sub:"饮酒习惯", items:[
+    { id:"drink", type:"radio", label:"您是否饮酒", required:true, opts:["无","有"],
+      follow:{ on:"有", id:"drinkDetail", label:"饮酒种类与频次", ph:"如：白酒 每周 2 次，每次 2 两" } }
+  ]},
+  { id:"activity", no:7, title:"运动情况", sub:"过去一周身体活动（选填）", items:[
+    { id:"act1", type:"pair", label:"重体力活动", note:"如搬运重物、赛跑、游泳或长时间健身操等", required:false },
+    { id:"act2", type:"pair", label:"中等强度体力活动", note:"如骑自行车、乒乓球、羽毛球、交谊舞等", required:false },
+    { id:"act3", type:"pair", label:"轻度体力活动", note:"包括散步、家务劳动、工作和出行时的步行等", required:false },
+    { id:"sit", type:"num", label:"基本处于静坐状态的时间", note:"平均每天", required:false, unit:"小时" }
+  ]},
+  { id:"sleep", no:8, title:"睡眠", sub:"过去一周睡眠情况", items:[
+    { id:"sleepQ", type:"radio", label:"过去一周您自我总体感觉睡眠质量如何？", required:true, opts:["非常好","尚好","不好","非常差"] },
+    { id:"sleepH", type:"num", label:"过去一周您每晚平均的实际睡眠时间", note:"每晚平均", required:false, unit:"小时" },
+    { id:"sleepPill", type:"radio", label:"过去一周，您是否需要服药（包括医生开的处方和自购药物）才能入睡？", required:true,
+      opts:["不用服用","每周平均不足一次","每周平均1或2次","每周平均3次或更多"] }
+  ]},
+  { id:"mental", no:9, title:"心理状况", sub:"请按最近一周的实际感受选择（8 项）", matrix:true, items:[
+    { id:"m1", type:"radio", label:"我很快乐", opts:LV5, required:true },
+    { id:"m2", type:"radio", label:"我对将来充满希望", opts:LV5, required:true },
+    { id:"m3", type:"radio", label:"即使家人或朋友帮助，我也不能摆脱忧伤", opts:LV5, required:true },
+    { id:"m4", type:"radio", label:"我感觉孤独", opts:LV5, required:true },
+    { id:"m5", type:"radio", label:"我经常感觉压抑或沮丧", opts:LV5, required:true },
+    { id:"m6", type:"radio", label:"我容易情绪激动", opts:LV5, required:true },
+    { id:"m7", type:"radio", label:"我生活节奏很紧张", opts:LV5, required:true },
+    { id:"m8", type:"radio", label:"我工作压力很大", opts:LV5, required:true }
+  ]}
+];
+
+/* 题号连续编号 */
+let qi = 0;
+const QNO = {};
+SECTIONS.forEach(s=>s.items.forEach(it=>{ QNO[it.id] = ++qi; }));
+const TOTAL = qi;
+
+/* ================= 状态 ================= */
+const state = { birthY:"", birthM:"", act1d:"", act1h:"", act2d:"", act2h:"", act3d:"", act3h:"", sit:"", sleepH:"" };
+const KEY = "hms_health_self_questionnaire_v1";
+
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(_){} }
+
+/* ================= 渲染 ================= */
+const navEl = document.getElementById("nav");
+const formEl = document.getElementById("form");
+const esc = (s)=> String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function optHtml(qid, v, checked, square){
+  return `<span class="opt${square?" sq":""}${checked?" checked":""}" data-q="${qid}" data-val="${esc(v)}"><i class="dot"></i>${esc(v)}</span>`;
+}
+
+function qHead(it){
+  const rq = it.required ? '<span class="rq">*</span>' : '';
+  const note = it.note ? ` <small>（${esc(it.note)}）</small>` : '';
+  return `<div class="lb"><span class="no">Q${QNO[it.id]}</span><span>${esc(it.label)}</span>${rq}${note}</div>`;
+}
+
+function renderItem(it){
+  let body = "";
+  if(it.type === "radio"){
+    body = `<div class="opts">${it.opts.map(v=>optHtml(it.id,v,state[it.id]===v)).join("")}</div>`;
+    if(it.follow){
+      body += `<div class="detail" data-show="${esc(it.follow.on)}" style="display:${state[it.id]===it.follow.on?"block":"none"}">
+        <div class="row"><span>${esc(it.follow.label)}</span></div>
+        <input class="inp w320" data-f="${esc(it.follow.id)}" placeholder="${esc(it.follow.ph)}" value="${esc(state[it.follow.id]||"")}" />
+      </div>`;
+    }
+  } else if(it.type === "check"){
+    const arr = state[it.id] || [];
+    body = `<div class="opts sq">${it.opts.map(v=>optHtml(it.id,v,arr.includes(v),true)).join("")}</div>`;
+  } else if(it.type === "text" || it.type === "tel"){
+    body = `<input class="inp ${it.w||"w220"}" data-f="${it.id}" ${it.type==="tel"?'inputmode="numeric" maxlength="15"':''} placeholder="${esc(it.ph||"")}" value="${esc(state[it.id]||"")}" />`;
+  } else if(it.type === "ym"){
+    body = `<div class="row">
+      <input class="inp num" data-f="birthY" inputmode="numeric" maxlength="4" placeholder="1990" value="${esc(state.birthY)}" /><span class="u">年</span>
+      <input class="inp num" data-f="birthM" inputmode="numeric" maxlength="2" placeholder="11" value="${esc(state.birthM)}" /><span class="u">月</span>
+    </div>`;
+  } else if(it.type === "pair"){
+    body = `<div class="row">
+      <span class="u">每周</span><input class="inp num" data-f="${it.id}d" inputmode="numeric" maxlength="2" value="${esc(state[it.id+"d"]||"")}" /><span class="u">天</span>
+      <span class="u" style="margin-left:6px">每天</span><input class="inp num" data-f="${it.id}h" inputmode="numeric" maxlength="2" value="${esc(state[it.id+"h"]||"")}" /><span class="u">小时</span>
+    </div>`;
+  } else if(it.type === "num"){
+    body = `<div class="row">${it.note?`<span class="u">${esc(it.note)}</span>`:""}<input class="inp num" data-f="${it.id}" inputmode="numeric" maxlength="4" value="${esc(state[it.id]||"")}" /><span class="u">${esc(it.unit||"")}</span></div>`;
+  }
+  return `<div class="q" data-q="${it.id}">${qHead(it)}${body}</div>`;
+}
+
+function render(){
+  navEl.innerHTML = `<div class="h">问卷目录</div>` + SECTIONS.map(s=>
+    `<a href="#sec-${s.id}" data-sec="${s.id}"><span class="i">${s.no}</span>${esc(s.title)}<b data-cnt="${s.id}">0/${s.items.length}</b></a>`).join("");
+
+  formEl.innerHTML = SECTIONS.map(s=>{
+    let inner;
+    if(s.matrix){
+      inner = `<table class="mx">
+        <thead><tr><th class="s">最近一周的感受</th>${LV5.map(v=>`<th>${esc(v)}</th>`).join("")}</tr></thead>
+        <tbody>${s.items.map(it=>`<tr data-q="${it.id}">
+          <td class="s"><span class="no">Q${QNO[it.id]}</span>${esc(it.label)} <span class="rq">*</span></td>
+          ${LV5.map(v=>`<td class="c"><span class="cell${state[it.id]===v?" checked":""}" data-q="${it.id}" data-val="${esc(v)}"></span></td>`).join("")}
+        </tr>`).join("")}</tbody>
+      </table>
+      <div class="mx-m">${s.items.map(it=>`<div class="item" data-q="${it.id}">
+        <div class="st"><span class="no">Q${QNO[it.id]}</span>${esc(it.label)} <span class="rq">*</span></div>
+        <div class="opts">${LV5.map(v=>optHtml(it.id,v,state[it.id]===v)).join("")}</div>
+      </div>`).join("")}</div>`;
+    } else if(s.id === "activity"){
+      inner = `<div class="q" style="padding-top:4px">
+        <div class="hint" style="margin:0 0 10px">请回忆过去一周内的身体活动情况（本栏选填，无相关活动可留空）：</div>
+        <table class="tg">
+          <thead><tr><th></th><th>活动类型</th><th>每周</th><th>每天</th></tr></thead>
+          <tbody>${s.items.filter(it=>it.type === "pair").map((it,i)=>`<tr data-q="${it.id}">
+            <td class="n">${i+1}</td>
+            <td class="s"><div style="font-weight:600">${esc(it.label)}</div><div class="hint" style="margin-top:2px">${esc(it.note||"")}</div></td>
+            <td class="v w"><div class="row"><input class="inp num" data-f="${it.id}d" inputmode="numeric" maxlength="2" value="${esc(state[it.id+"d"]||"")}" /><span class="u">天</span></div></td>
+            <td class="v d"><div class="row"><input class="inp num" data-f="${it.id}h" inputmode="numeric" maxlength="2" value="${esc(state[it.id+"h"]||"")}" /><span class="u">小时</span></div></td>
+          </tr>`).join("")}
+          <tr data-q="sit">
+            <td class="n">4</td>
+            <td class="s"><div style="font-weight:600">基本处于静坐状态</div><div class="hint" style="margin-top:2px">平均每天静坐的时间</div></td>
+            <td class="v sitrow" colspan="2"><div class="row"><input class="inp num" data-f="sit" inputmode="numeric" maxlength="4" value="${esc(state.sit||"")}" /><span class="u">小时 / 天</span></div></td>
+          </tr></tbody>
+        </table>
+      </div>`;
+    } else {
+      inner = s.items.map(renderItem).join("");
+    }
+    return `<section class="card" id="sec-${s.id}">
+      <div class="card-h"><span class="n">${s.no}</span><h2>${esc(s.title)}</h2><span class="sub">${esc(s.sub||"")}</span></div>
+      ${inner}
+    </section>`;
+  }).join("");
+
+  refresh();
+}
+
+/* ================= 交互 ================= */
+document.addEventListener("click", (e)=>{
+  const opt = e.target.closest(".opt");
+  if(opt){
+    e.preventDefault();
+    const qid = opt.dataset.q, val = opt.dataset.val;
+    const it = findItem(qid);
+    const q = opt.closest(".q, .item");
+    if(it && it.type === "check"){
+      const arr = state[qid] || (state[qid] = []);
+      const i = arr.indexOf(val);
+      if(i >= 0) arr.splice(i,1); else arr.push(val);
+      q.querySelectorAll(".opt").forEach(o=>o.classList.toggle("checked", arr.includes(o.dataset.val)));
+    } else {
+      state[qid] = val;
+      q.querySelectorAll(".opt").forEach(o=>o.classList.toggle("checked", o.dataset.val === val));
+      // 跟随题（有 → 展开补充输入）
+      q.querySelectorAll("[data-show]").forEach(d=>{ d.style.display = d.dataset.show === val ? "block" : "none"; });
+      if(it && !it.follow) q.querySelectorAll("[data-show]").forEach(d=>{ d.style.display="none"; });
+    }
+    clearErr(qid);
+    persist(); refresh();
+    return;
+  }
+  const cell = e.target.closest(".mx .cell");
+  if(cell){
+    const qid = cell.dataset.q, val = cell.dataset.val;
+    state[qid] = val;
+    const tr = cell.closest("tr");
+    tr.querySelectorAll(".cell").forEach(c=>c.classList.toggle("checked", c.dataset.val === val));
+    clearErr(qid);
+    persist(); refresh();
+  }
+});
+
+document.addEventListener("input", (e)=>{
+  const el = e.target.closest("[data-f]"); if(!el) return;
+  const k = el.dataset.f;
+  state[k] = el.value;
+  el.classList.remove("err");
+  persist(); refresh();
+});
+
+function findItem(qid){
+  for(const s of SECTIONS) for(const it of s.items) if(it.id === qid) return it;
+  return null;
+}
+function clearErr(qid){
+  document.querySelectorAll(`.q[data-q="${qid}"], .item[data-q="${qid}"], tr[data-q="${qid}"]`).forEach(q=>{
+    q.querySelectorAll(".opt.err,.cell.err").forEach(o=>o.classList.remove("err"));
+    q.querySelectorAll("input.err").forEach(i=>i.classList.remove("err"));
+  });
+}
+
+/* ================= 判定 & 进度 ================= */
+function answered(it){
+  const v = state[it.id];
+  if(it.type === "check") return (Array.isArray(v) ? v : []).length > 0;
+  if(it.type === "ym") return String(state.birthY||"").trim()!=="" && String(state.birthM||"").trim()!=="";
+  if(it.type === "pair") return String(state[it.id+"d"]||"").trim()!=="" || String(state[it.id+"h"]||"").trim()!=="";
+  if(it.type === "num") return String(v||"").trim()!=="";
+  return String(v||"").trim()!=="";
+}
+
+function refresh(){
+  let done = 0;
+  SECTIONS.forEach(s=>{
+    let c = 0;
+    s.items.forEach(it=>{ if(answered(it)) c++; });
+    done += c;
+    const b = navEl.querySelector(`b[data-cnt="${s.id}"]`); if(b) b.textContent = c + "/" + s.items.length;
+    const a = navEl.querySelector(`a[data-sec="${s.id}"]`); if(a) a.classList.toggle("done", c === s.items.length);
+  });
+  document.getElementById("bar").style.width = Math.round(done/TOTAL*100) + "%";
+  document.getElementById("doneNum").textContent = done;
+  document.getElementById("doneNum2").textContent = done;
+}
+
+/* 目录滚动高亮 */
+const secs = () => SECTIONS.map(s=>document.getElementById("sec-"+s.id)).filter(Boolean);
+window.addEventListener("scroll", ()=>{
+  const y = window.scrollY + 120;
+  let cur = null;
+  secs().forEach(el=>{ if(el.offsetTop <= y) cur = el.id.replace("sec-",""); });
+  navEl.querySelectorAll("a").forEach(a=>a.classList.toggle("on", a.dataset.sec === cur));
+}, { passive:true });
+
+/* ================= 草稿 ================= */
+function restore(){
+  try{
+    const raw = localStorage.getItem(KEY); if(!raw) return;
+    applyStateObj(JSON.parse(raw));
+  }catch(_){}
+}
+function applyStateObj(o){
+  if(!o || typeof o !== "object") return;
+  Object.keys(o).forEach(k=>{ state[k] = o[k]; });
+}
+
+/* ================= 提示 ================= */
+let toastT;
+function toast(msg, isErr){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.toggle("err", !!isErr); t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("show"), 2400);
+}
+
+/* ================= 提交 ================= */
+function viewText(it){
+  const v = state[it.id];
+  if(it.type === "check") return (Array.isArray(v) ? v : []).join("、");
+  if(it.type === "ym") return (state.birthY ? state.birthY + " 年" : "") + (state.birthM ? " " + state.birthM + " 月" : "");
+  if(it.type === "pair"){
+    const d = state[it.id+"d"], h = state[it.id+"h"];
+    if(!d && !h) return "";
+    return [d ? `每周 ${d} 天` : "", h ? `每天 ${h} 小时` : ""].filter(Boolean).join("，");
+  }
+  if(it.type === "num") return v ? `${v} ${it.unit || ""}` : "";
+  return v || "";
+}
+
+document.getElementById("btnSubmit").addEventListener("click", ()=>{
+  const missing = [];
+  SECTIONS.forEach(s=>s.items.forEach(it=>{
+    if(!it.required) return;
+    if(answered(it)) return;
+    missing.push(it);
+    const q = document.querySelector(`[data-q="${it.id}"]`);
+    if(q){
+      q.querySelectorAll(".opt").forEach(o=>{ if(!o.classList.contains("checked")) o.classList.add("err"); });
+      q.querySelectorAll(".cell").forEach(c=>{ if(!c.classList.contains("checked")) c.classList.add("err"); });
+      q.querySelectorAll("input").forEach(i=>i.classList.add("err"));
+    }
+  }));
+  if(missing.length){
+    toast(`还有 ${missing.length} 题未填写：「${missing[0].label}」`, true);
+    const first = document.querySelector(`[data-q="${missing[0].id}"]`);
+    first?.scrollIntoView({ behavior:"smooth", block:"center" });
+    return;
+  }
+  document.getElementById("dlgBody").innerHTML = SECTIONS.map(s=>
+    `<div style="font-size:12px;color:#8f959e;padding:10px 0 2px">${s.no}. ${esc(s.title)}</div>` +
+    s.items.map(it=>`<div class="dlg-row"><span>${esc(it.label)}</span><b>${esc(viewText(it)) || "—"}</b></div>`).join("")
+  ).join("");
+  document.getElementById("mask").classList.add("show");
+  persist();
+});
+document.getElementById("dlgOk").addEventListener("click", ()=>document.getElementById("mask").classList.remove("show"));
+document.getElementById("mask").addEventListener("click", (e)=>{ if(e.target.id === "mask") e.currentTarget.classList.remove("show"); });
+
+document.getElementById("btnDraft").addEventListener("click", ()=>{ persist(); toast("草稿已保存到本机"); });
+document.getElementById("btnClear").addEventListener("click", ()=>{
+  if(!confirm("确认清空已填内容？")) return;
+  SECTIONS.forEach(s=>s.items.forEach(it=>{
+    if(it.type === "check") state[it.id] = [];
+    else if(it.type === "pair"){ state[it.id+"d"] = ""; state[it.id+"h"] = ""; }
+    else state[it.id] = "";
+  }));
+  state.birthY = ""; state.birthM = "";
+  try{ localStorage.removeItem(KEY); }catch(_){}
+  render();
+  toast("已清空，可重新填写");
+});
+
+/* ================= 启动 ================= */
+restore();
+render();
+</script>
+</body>
+</html>
