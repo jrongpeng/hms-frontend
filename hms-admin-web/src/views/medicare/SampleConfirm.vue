@@ -14,6 +14,8 @@
             <el-option label="已采集" :value="1" />
             <el-option label="已确认" :value="2" />
             <el-option label="已送检" :value="3" />
+            <el-option label="已上机" :value="4" />
+            <el-option label="已回传" :value="5" />
             <el-option label="已作废" :value="9" />
           </el-select>
         </el-form-item>
@@ -34,6 +36,7 @@
         <el-button type="primary" :icon="Check" :loading="acting" :disabled="!selected.length" @click="act('confirm')">批量确认</el-button>
         <el-button type="warning" :icon="Promotion" :loading="acting" :disabled="!selected.length" @click="act('send')">批量送检</el-button>
         <el-button type="danger" :icon="Delete" :disabled="!selected.length" @click="openCancel">作废</el-button>
+        <el-button :icon="Aim" @click="$router.push('/sample/scan')">去扫码台上机/回传</el-button>
         <el-tag v-if="selected.length" type="primary">已选 {{ selected.length }} 个样本</el-tag>
       </div>
 <el-table :data="rows" border size="small" v-loading="loading" row-key="sampleId"
@@ -93,7 +96,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Search, Refresh, Check, Promotion, Delete } from '@element-plus/icons-vue'
+import { Search, Refresh, Check, Promotion, Delete, Aim } from '@element-plus/icons-vue'
 import { medApi, medTry, logAction, statusTagType } from '@/utils/medicare'
 import { colorOfRow } from '@/utils/personStatus'
 

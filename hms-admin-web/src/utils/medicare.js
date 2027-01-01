@@ -76,6 +76,20 @@ export const medApi = {
 
 export { logAction }
 
+/** 条码与样本流转（/admin/v2/sample）：扫码台用的独立接口层。 */
+const SF = '/admin/v2/sample'
+const sget = (url, params) => request.get(SF + url, { params, silent: true })
+const spost = (url, data) => request.post(SF + url, data, { silent: true })
+
+export const sfApi = {
+  overview: () => sget('/overview'),
+  scan: (code) => sget('/scan', { code }),
+  flow: (data) => spost('/flow', data),
+  page: (params) => sget('/page', params),
+  detail: (id) => sget(`/${id}`),
+  print: (data) => spost('/print', data)
+}
+
 export function money(value) {
   const n = Number(value == null ? 0 : value)
   return Number.isFinite(n) ? n.toFixed(2) : '0.00'

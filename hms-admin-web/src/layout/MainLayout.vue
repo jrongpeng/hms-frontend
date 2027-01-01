@@ -195,7 +195,7 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   Document, EditPen, Money, DataAnalysis, Tickets, Collection,
   Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer, Warning, Calendar, Files, Timer,
-  Connection
+  Connection, Aim
 } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import request from '@/utils/request'
@@ -409,7 +409,7 @@ const router = useRouter()
 watch(() => route.path, (p) => {
   if (['/register', '/inspect', '/inspect-1', '/inspect-2', '/dept-result', '/dept-exam', '/pre-chief', '/chief', '/audit',
     '/report', '/positive', '/critical', '/followup', '/unit-register/roster', '/medicare/print',
-    '/medicare/sample-collect', '/medicare/sample-confirm', '/medicare/roster-import',
+    '/medicare/sample-collect', '/medicare/sample-confirm', '/medicare/roster-import', '/sample/scan',
     '/medicare/org-combo-assign', '/medicare/org-settlement', '/cashier', '/invoice', '/shift', '/appointment'].includes(p)) refreshStatusColors()
 })
 const store = useUserStore()
@@ -535,6 +535,7 @@ const allMenus = [
     { path: '/medicare/print', title: '打印工作台', icon: Tickets },
     { path: '/medicare/sample-collect', title: '样本采集', icon: FirstAidKit },
     { path: '/medicare/sample-confirm', title: '样本确认', icon: FirstAidKit },
+    { path: '/sample/scan', title: '条码与样本流转', icon: Aim },
     { path: '/medicare/occ-question', title: '职业病问卷', icon: EditPen }
   ] },
   { title: '统计报表', icon: DataAnalysis, perms: ['report:export'], children: [{ path: '/stats', title: '统计报表', icon: DataAnalysis }, { path: '/tat', title: 'TAT 时效', icon: Timer }] },

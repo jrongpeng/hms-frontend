@@ -147,6 +147,8 @@ const routes = [
       { path: 'medicare/org-combo-assign', name: 'MedicareOrgComboAssign', component: () => import('@/views/medicare/OrgComboAssign.vue'), meta: { title: '单位套餐分配', perms: ['exam:register:list'] } },
       { path: 'medicare/org-settlement', name: 'MedicareOrgSettlement', component: () => import('@/views/medicare/OrgSettlement.vue'), meta: { title: '合同结算', perms: ['exam:register:list'] } },
       { path: 'medicare/occ-question', name: 'MedicareOccQuestion', component: () => import('@/views/medicare/OccQuestionnaire.vue'), meta: { title: '职业病问卷', perms: ['exam:register:list'] } },
+      // 条码与样本流转（P1-7）：扫码台，采集→确认→送检→上机→回传
+      { path: 'sample/scan', name: 'SampleScan', component: () => import('@/views/sample/SampleScan.vue'), meta: { title: '条码与样本流转', perms: ['exam:register:list'] } },
       // 体检智能关联：人体3D结构图（可复用组件 src/components/body3d）
       { path: 'body3d', name: 'Body3D', component: () => import('@/views/Body3DDemo.vue'), meta: { title: '人体3D结构图' } }
     ]
