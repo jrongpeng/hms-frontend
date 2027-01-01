@@ -123,6 +123,11 @@ const routes = [
       { path: 'system', name: 'System', component: () => import('@/views/system/System.vue'), meta: { title: '系统参数', perms: ['sys:config'] } },
       { path: 'system/exam-type', name: 'ExamType', component: () => import('@/views/system/ExamType.vue'), meta: { title: '体检类型', perms: ['sys:config'] } },
       { path: 'system/oper-log', name: 'OperLog', component: () => import('@/views/system/OperLog.vue'), meta: { title: '操作日志', perms: ['sys:config'] } },
+      // P1-5 用户 / 角色 / 数据权限：三个入口同一页面，页签内切换
+      { path: 'system/user-center', name: 'UserCenter', component: () => import('@/views/system/UserCenter.vue'), meta: { title: '用户与权限', perms: ['sys:config'] } },
+      { path: 'system/user', name: 'SysUser', component: () => import('@/views/system/UserCenter.vue'), meta: { title: '用户管理', perms: ['sys:config'] } },
+      { path: 'system/role', name: 'SysRole', component: () => import('@/views/system/UserCenter.vue'), meta: { title: '角色管理', perms: ['sys:config'] } },
+      { path: 'system/data-scope', name: 'SysDataScope', component: () => import('@/views/system/UserCenter.vue'), meta: { title: '数据权限', perms: ['sys:config'] } },
       // V3 新增：导检单 / 条码单拖拽设计
       { path: 'system/slip-design', name: 'SlipDesign', component: () => import('@/views/system/SlipDesign.vue'), meta: { title: '单据设计', perms: ['sys:config'] } },
       // JimuReport 积木报表工作台：后端 Spring Boot3 Starter 提供 /jmreport/list

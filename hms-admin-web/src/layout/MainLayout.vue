@@ -539,6 +539,7 @@ const allMenus = [
   { title: '统计报表', icon: DataAnalysis, perms: ['report:export'], children: [{ path: '/stats', title: '统计报表', icon: DataAnalysis }, { path: '/tat', title: 'TAT 时效', icon: Timer }] },
   { title: '系统设置', icon: Setting, perms: ['sys:config'], children: [
     { path: '/system', title: '系统参数', icon: Setting },
+    { path: '/system/user-center', title: '用户与权限', icon: User },
     { path: '/system/exam-type', title: '体检类型', icon: Collection },
     { path: '/system/oper-log', title: '操作日志', icon: List },
     { path: '/system/slip-design', title: '单据设计', icon: Tickets },
@@ -815,7 +816,7 @@ async function onUserCommand(cmd) {
 /* 悬浮球/抽屉是 .app 的兄弟节点，主题变量需在本层再声明一次 */
 .ai-fab, .ai-drawer { --green:#0e8f6e; --green-d:#0a6b54; --green-l:#e9f5f1;
   --line:#e3ebe7; --line2:#d3e0da; --muted:#86988f; }
-.ai-fab { position:fixed; right:22px; bottom:22px; width:52px; height:52px; border-radius:16px; border:0; z-index:4000;
+.ai-fab { position:fixed; right:22px; bottom:22px; width:52px; height:52px; border-radius:16px; border:0; z-index:1500;
   background:linear-gradient(135deg,#14b8a6,var(--green-d)); color:#fff; cursor:grab; touch-action:none; user-select:none;
   display:grid; place-items:center; box-shadow:0 10px 24px -8px rgba(15,118,110,.55); transition:.18s; }
 .ai-fab.is-drag { cursor:grabbing; transition:none; transform:none; }

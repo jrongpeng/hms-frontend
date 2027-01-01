@@ -184,6 +184,40 @@ export const tatApi = {
 }
 
 /**
+ * 用户 / 角色 / 数据权限管理（P1-5）。
+ * 权限链路：sys_user → sys_user_role → sys_role_menu → sys_menu.menu_code（即前端 meta.perms）。
+ */
+export const systemApi = {
+  overview: () => request.get('/admin/v2/system/overview', { silent: true }),
+  menuTree: () => request.get('/admin/v2/system/menu/tree'),
+  // 角色
+  roleList: (params) => request.get('/admin/v2/system/role/list', { params }),
+  roleDetail: (id) => request.get(`/admin/v2/system/role/${id}`),
+  roleCreate: (data) => request.post('/admin/v2/system/role', data),
+  roleUpdate: (id, data) => request.put(`/admin/v2/system/role/${id}`, data),
+  roleDelete: (id) => request.delete(`/admin/v2/system/role/${id}`),
+  roleSaveMenus: (id, menuIds) => request.post(`/admin/v2/system/role/${id}/menus`, { menuIds }),
+  // 用户
+  userPage: (params) => request.get('/admin/v2/system/user/page', { params, silent: true }),
+  userDetail: (id) => request.get(`/admin/v2/system/user/${id}`),
+  userCreate: (data) => request.post('/admin/v2/system/user', data),
+  userUpdate: (id, data) => request.put(`/admin/v2/system/user/${id}`, data),
+  userResetPwd: (id, password) => request.post(`/admin/v2/system/user/${id}/reset-password`, { password }),
+  userStatus: (id, status) => request.post(`/admin/v2/system/user/${id}/status`, { status }),
+  userUnlock: (id) => request.post(`/admin/v2/system/user/${id}/unlock`, {}),
+  userDelete: (id) => request.delete(`/admin/v2/system/user/${id}`),
+  // 数据权限
+  scopePage: (params) => request.get('/admin/v2/system/data-scope/page', { params, silent: true }),
+  scopeOfUser: (userId) => request.get(`/admin/v2/system/data-scope/user/${userId}`),
+  scopeSave: (userId, rows) => request.post(`/admin/v2/system/data-scope/user/${userId}`, { rows }),
+  scopeDelete: (id) => request.delete(`/admin/v2/system/data-scope/${id}`),
+  // 参考数据
+  campus: () => request.get('/admin/v2/system/ref/campus'),
+  dept: () => request.get('/admin/v2/system/ref/dept'),
+  dict: () => request.get('/admin/v2/system/ref/dict')
+}
+
+/**
  * 总检三角色工作台（预备总检1 / 总检工作台1 / 审核工作台1）。
  * 全部走 /admin/v7/chief 真实接口，不再回落演示数据：联调时能立刻发现后端异常。
  */

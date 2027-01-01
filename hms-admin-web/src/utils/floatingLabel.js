@@ -414,7 +414,16 @@ export function installFloatingLabel(router) {
   const schedule = () => {
     if (queued) return
     queued = true
-    requestAnimationFrame(flush)
+    // 浏览器在后台标签页 / 抽屉动画期间会暂停 requestAnimationFrame，
+    // 只靠 rAF 会让刚打开的抽屉里的标签一直不浮起来，所以加一个定时器兜底。
+    let done = false
+    const once = () => {
+      if (done) return
+      done = true
+      flush()
+    }
+    requestAnimationFrame(once)
+    setTimeout(once, 60)
   }
 
   const fullScan = () => {
