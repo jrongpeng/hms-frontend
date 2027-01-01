@@ -379,7 +379,8 @@ textarea.nff-ph:hover ~ .nff-lb {
   position: absolute;
   z-index: 9;
   left: 12px;
-  top: 7px;
+  top: 50%;
+  transform: translateY(-50%);
   max-width: calc(100% - 40px);
   overflow: visible;
   white-space: nowrap;
@@ -395,51 +396,39 @@ textarea.nff-ph:hover ~ .nff-lb {
               color .16s ease, padding .16s ease;
 }
 
-/* 有表单项标签：常驻在输入框上边框线正上方。
-   注意：不能压在边框线上——Chrome 里 <input> 会把它自身盒子范围内的东西盖掉，
-   标签落进去就被切掉下半截（「字只显示一半」）。所以标签做成单独一行，排在盒子外面。 */
+/* 有表单项标签：左上角、骑在输入框上边框线上（Material 的缺口式描边），
+   白底盖住那一段边框，形成缺口；左侧对齐，与下拉/日期/多行框完全同一版式。 */
 .el-input.ff-input.ff-labeled > .ff-lb {
   left: 9px;
-  top: auto;
-  bottom: calc(100% + 3px);
+  top: 0;
+  transform: translateY(-50%);
   font-size: 10.5px;
   line-height: 1.4;
   font-weight: 600;
   color: var(--hms-primary, #1668dc);
   padding: 0 5px;
-  background-color: transparent;
+  background-color: var(--el-input-bg-color, var(--el-fill-color-blank, #fff));
 }
 
-/* 有表单项标签时实际用的那行字：排在输入框正上方（流动布局，绝不与输入框重叠） */
+/* 旧版「框外一行」的实现已停用：有表单项标签的输入框现在和占位模式一样，
+   把 span.ff-lb 画在自己盒子里压住上边框线。留这条只为清掉升级瞬间可能残留的旧节点。 */
 .ff-lb-top {
-  display: block;
-  position: static;
-  margin: 0 0 2px;
-  padding: 0 0 0 7px;
-  max-width: 100%;
-  overflow: visible;
-  white-space: nowrap;
-  font-size: 10.5px;
-  line-height: 1.5;
-  font-weight: 600;
-  color: var(--hms-primary, #1668dc);
-  background: transparent;
-  pointer-events: none;
+  display: none !important;
 }
 
-/* 没标签、拿占位文字当标签的：有值或鼠标移入时抬到输入框上边框线正上方 */
+/* 没标签、拿占位文字当标签的：有值或鼠标移入时抬到输入框上边框线上（左上角、骑边框） */
 .el-input.ff-input:not(.ff-labeled) > .el-input__wrapper:has(.el-input__inner:not(:placeholder-shown)) + .ff-lb,
 .el-input.ff-input:not(.ff-labeled) > .el-input__wrapper:hover + .ff-lb,
 .el-input.ff-input:not(.ff-labeled) > .ff-lb.is-up {
   left: 9px;
-  top: auto;
-  bottom: calc(100% + 3px);
+  top: 0;
+  transform: translateY(-50%);
   font-size: 10.5px;
   line-height: 1.4;
   font-weight: 600;
   color: var(--hms-primary, #1668dc);
   padding: 0 5px;
-  background-color: transparent;
+  background-color: var(--el-input-bg-color, var(--el-fill-color-blank, #fff));
 }
 
 .el-input.ff-input.is-disabled > .ff-lb {

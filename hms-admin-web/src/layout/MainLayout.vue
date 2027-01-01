@@ -194,7 +194,7 @@ import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from
 import { useRoute, useRouter } from 'vue-router'
 import {
   Document, EditPen, Money, DataAnalysis, Tickets, Collection,
-  Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer, Warning, Calendar, Files
+  Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer, Warning, Calendar, Files, Timer
 } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import request from '@/utils/request'
@@ -536,7 +536,7 @@ const allMenus = [
     { path: '/medicare/sample-confirm', title: '样本确认', icon: FirstAidKit },
     { path: '/medicare/occ-question', title: '职业病问卷', icon: EditPen }
   ] },
-  { title: '统计报表', icon: DataAnalysis, perms: ['report:export'], children: [{ path: '/stats', title: '统计报表', icon: DataAnalysis }] },
+  { title: '统计报表', icon: DataAnalysis, perms: ['report:export'], children: [{ path: '/stats', title: '统计报表', icon: DataAnalysis }, { path: '/tat', title: 'TAT 时效', icon: Timer }] },
   { title: '系统设置', icon: Setting, perms: ['sys:config'], children: [
     { path: '/system', title: '系统参数', icon: Setting },
     { path: '/system/exam-type', title: '体检类型', icon: Collection },

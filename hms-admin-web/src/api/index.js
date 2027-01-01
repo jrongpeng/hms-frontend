@@ -165,6 +165,25 @@ export const queueApi = {
 }
 
 /**
+ * TAT 时效与质控（P1-4）：五段耗时、科室工作量、超时预警、报告抽检、阈值配置。
+ * 全部走 /admin/v2/tat 真实接口；各段返回体里带 n / missing，前端据此提示数据完整度。
+ */
+export const tatApi = {
+  summary: (params) => request.get('/admin/v2/tat/summary', { params, silent: true }),
+  trend: (params) => request.get('/admin/v2/tat/trend', { params, silent: true }),
+  dept: (params) => request.get('/admin/v2/tat/dept', { params, silent: true }),
+  timeout: (params) => request.get('/admin/v2/tat/timeout', { params, silent: true }),
+  config: () => request.get('/admin/v2/tat/config'),
+  saveConfig: (data) => request.post('/admin/v2/tat/config', data),
+  samplePage: (params) => request.get('/admin/v2/tat/sample/page', { params, silent: true }),
+  sampleStats: (params) => request.get('/admin/v2/tat/sample/stats', { params, silent: true }),
+  sampleAuto: (data) => request.post('/admin/v2/tat/sample/auto', data),
+  sampleAdd: (data) => request.post('/admin/v2/tat/sample', data),
+  sampleJudge: (id, data) => request.post(`/admin/v2/tat/sample/${id}/judge`, data),
+  sampleDel: (id) => request.delete(`/admin/v2/tat/sample/${id}`)
+}
+
+/**
  * 总检三角色工作台（预备总检1 / 总检工作台1 / 审核工作台1）。
  * 全部走 /admin/v7/chief 真实接口，不再回落演示数据：联调时能立刻发现后端异常。
  */

@@ -68,15 +68,15 @@ async function submit() {
 }
 </script>
 <style scoped lang="scss">
-.login-page { display: flex; height: 100vh; min-height: 600px; }
-.login-left { flex: 1; background: linear-gradient(135deg,#0b3d91,#1668dc); color:#fff; padding: 12vh 8%; }
+.login-page { display: flex; height: 100vh; min-height: 600px; background: url('/login-bg.png') center / cover no-repeat fixed; }
+.login-left { flex: 1; background: linear-gradient(90deg, rgba(6,32,76,.5), rgba(6,32,76,0) 62%); color:#fff; padding: 12vh 8%; }
 .login-left .logo-row { display:flex; align-items:center; gap:12px; }
 .login-left .logo-row img { width:48px; height:48px; display:block; }
 .login-left .logo-row .name { font-size:20px; font-weight:800; letter-spacing:1.2px; }
 .login-left h1 { font-size:36px; margin:32px 0 10px; }
 .login-left p { opacity:.85; font-size:16px; }
 .login-left ul { list-style:none; padding:0; margin-top:40px; line-height:2.4; opacity:.9; }
-.login-right { flex: 1; display:flex; align-items:center; justify-content:center; background:#f4f7fb; }
+.login-right { flex: 1; display:flex; align-items:center; justify-content:center; background:transparent; }
 .login-card { width:420px; padding:28px; }
 .login-card h2 { margin:0 0 4px; font-size:24px; }
 .sub { color:#6b7280; margin:0 0 22px; }
