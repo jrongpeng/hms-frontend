@@ -80,6 +80,8 @@ const routes = [
       { path: 'positive', name: 'Positive', component: () => import('@/views/positive/PositiveAlert.vue'), meta: { title: '阳性告警', perms: ['exam:result'] } },
       { path: 'critical', name: 'CriticalValue', component: () => import('@/views/positive/CriticalValue.vue'), meta: { title: '危急值处置', perms: ['exam:result'] } },
       { path: 'followup', name: 'Followup', component: () => import('@/views/followup/FollowupTask.vue'), meta: { title: '随访工单', perms: ['fu:task:assign'] } },
+      // 健康管理与慢病随访（P2-1）：风险分层 / 干预计划 / 随访记录
+      { path: 'chronic', name: 'ChronicCare', component: () => import('@/views/chronic/ChronicCare.vue'), meta: { title: '健康管理·慢病随访', perms: ['fu:task:assign', 'exam:result'] } },
       // 知识库结论
       { path: 'kb', name: 'KnowledgeBase', component: () => import('@/views/kb/KnowledgeBase.vue'), meta: { title: '我的结论', perms: ['kb:conclusion'] } },
       { path: 'kb/audit', name: 'KbAudit', component: () => import('@/views/kb/KbAudit.vue'), meta: { title: '结论审核', perms: ['kb:conclusion:audit'] } },

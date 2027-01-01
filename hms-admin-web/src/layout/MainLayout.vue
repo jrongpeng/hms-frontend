@@ -513,7 +513,10 @@ const allMenus = [
     { path: '/positive', title: '阳性告警', icon: FirstAidKit },
     { path: '/critical', title: '危急值处置', icon: Warning }
   ] },
-  { title: '随访工单', icon: FirstAidKit, perms: ['fu:task:assign'], children: [{ path: '/followup', title: '随访工单', icon: FirstAidKit }] },
+  { title: '健康管理', icon: FirstAidKit, perms: ['fu:task:assign'], children: [
+    { path: '/chronic', title: '慢病随访', icon: FirstAidKit },
+    { path: '/followup', title: '随访工单', icon: Tickets }
+  ] },
   { title: '主数据管理', icon: Box, perms: ['kb:conclusion'], children: [
     { path: '/md/dept', title: '主数据·体检科室', icon: FirstAidKit },
     { path: '/md/item', title: '主数据·体检项目', icon: Grid },
