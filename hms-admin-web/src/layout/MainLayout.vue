@@ -539,6 +539,7 @@ const allMenus = [
     { path: '/unit-contract-1', title: '单位合同1', icon: Tickets }
   ] },
   { title: '体检扩展业务', icon: Tickets, perms: ['exam:register:list'], children: [
+    { path: '/self-service', title: '自助服务', icon: Monitor },
     { path: '/medicare/print', title: '打印工作台', icon: Tickets },
     { path: '/medicare/sample-collect', title: '样本采集', icon: FirstAidKit },
     { path: '/medicare/sample-confirm', title: '样本确认', icon: FirstAidKit },
