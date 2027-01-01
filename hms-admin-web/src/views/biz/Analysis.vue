@@ -52,6 +52,7 @@
           @keyup.enter="tab === 'pkg' ? loadPackages() : loadItems()" />
 
         <div class="bar-right">
+          <el-button :icon="Download" @click="exportTab">导出</el-button>
           <el-button :icon="Coin" @click="openRates">成本率</el-button>
           <el-button :icon="Refresh" @click="reloadAll">刷新</el-button>
         </div>
@@ -62,6 +63,7 @@
         <div class="sum">
           整体毛利率 <b>{{ pkg.grossRate || 0 }}%</b>（收费额 {{ money(pkg.totalRevenue) }} · 估算成本 {{ money(pkg.totalCost) }} · 毛利 {{ money(pkg.totalGross) }}），
           共 {{ pkg.total || 0 }} 个套餐有成交，下表按成交单数排序展示前 {{ (pkg.rows || []).length }} 个。
+          <span v-if="pkg.errMsg" class="warn-t">加载失败：{{ pkg.errMsg }}</span>
           <span class="muted">{{ pkg.costBasis }}</span>
         </div>
         <div class="tbl">
@@ -291,7 +293,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Refresh, Coin } from '@element-plus/icons-vue'
+import { Refresh, Coin, Download } from '@element-plus/icons-vue'
 import { bizApi } from '@/utils/bizAnalysis'
 
 const tab = ref('pkg')
@@ -350,6 +352,7 @@ async function loadPackages () {
     if (r && r.rows) pkg.rows = r.rows
   } catch (e) {
     pkg.rows = []
+    pkg.errMsg = String((e && (e.message || e.msg)) || e).slice(0, 120)
   } finally {
     loading.value = false
   }
@@ -407,6 +410,67 @@ function onTab () {
 function reloadAll () {
   loadOverview()
   onTab()
+}
+
+/* 导出当前页签：CSV（带 BOM，Excel 直接打开不乱码）。续约页签把合同段与单位段合成一个文件 */
+const TAB_NAME = { pkg: '套餐毛利', renew: '客户续约', channel: '渠道ROI', item: '项目盈亏' }
+
+function csvDown (name, blocks) {
+  const esc = (v) => {
+    const s = v === null || v === undefined ? '' : String(v)
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s
+  }
+  const lines = []
+  blocks.forEach((b, i) => {
+    if (i) lines.push('')
+    b.forEach((row) => lines.push(row.map(esc).join(',')))
+  })
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = name
+  a.click()
+  URL.revokeObjectURL(a.href)
+}
+
+function exportTab () {
+  const y = year.value || ''
+  const t = tab.value
+  const nul = (v) => (v === null || v === undefined ? '' : v)
+  if (t === 'pkg') {
+    if (!(pkg.rows || []).length) return ElMessage.warning('当前页签没有数据可导出')
+    csvDown(`套餐毛利_${y}年度.csv`, [[
+      ['套餐编码', '套餐名称', '成交单', '人数', '收费额', '实收', '笔均', '估算成本', '毛利', '毛利率(%)', '成本口径'],
+      ...(pkg.rows || []).map((r) => [r.pkgCode, r.pkgName, r.orderCnt, r.personCnt, r.receivable, r.paid, r.avgPrice, r.cost, r.gross, r.grossRate, r.costKnown ? '有明细' : '无明细'])
+    ]])
+  } else if (t === 'renew') {
+    if (!(rn.rows || []).length && !(rn.unitRows || []).length) return ElMessage.warning('当前页签没有数据可导出')
+    csvDown(`客户续约_${y}年度.csv`, [
+      [
+        ['合同与续签（续约率 ' + nul(rn.rate) + '%，到期 ' + nul(rn.expired) + ' 份，续签 ' + nul(rn.renewed) + ' 份）'],
+        ['合同号', '合同名称', '开始日期', '结束日期', '金额', '人数', '是否到期', '是否续签'],
+        ...(rn.rows || []).map((r) => [r.contractNo, r.contractName, r.startDate, r.endDate, r.amount, r.people, r.expired ? '已到期' : '未到期', r.renewed ? '已续签' : '未续签'])
+      ],
+      [
+        ['单位延续（本年度参检 ' + nul(rn.unitBase) + ' 个，次年仍参检 ' + nul(rn.unitKept) + ' 个）'],
+        ['单位', '当年参检人数', '次年是否参检'],
+        ...(rn.unitRows || []).map((r) => [r.unitName, r.personCnt, r.nextYear ? '有' : '无'])
+      ]
+    ])
+  } else if (t === 'channel') {
+    if (!(ch.rows || []).length) return ElMessage.warning('当前页签没有数据可导出')
+    csvDown(`渠道ROI_${y}年度.csv`, [[
+      ['渠道', '订单', '人数', '应收', '实收', '收款率(%)', '客单价', '服务成本', '获客成本', '渠道毛利', 'ROI'],
+      ...(ch.rows || []).map((r) => [r.channelName || r.channel, r.orderCnt, r.personCnt, r.receivable, r.paid, r.collectRate, r.avgPrice, r.serviceCost, r.acqCost, r.gross, r.roi === null || r.roi === undefined ? '未维护' : r.roi])
+    ]])
+  } else {
+    if (!(item.rows || []).length) return ElMessage.warning('当前页签没有数据可导出')
+    csvDown(`项目盈亏_${y}年度.csv`, [[
+      ['检查项目', '科室', '次数', '收费额', '均价', '让价', '成本率(%)', '估算成本', '毛利', '毛利率(%)', '盈亏'],
+      ...(item.rows || []).map((r) => [r.itemName, r.deptName, r.execCnt, r.amount, r.unitPrice, r.discountLoss, r.costRate, r.cost, r.gross, r.grossRate, r.loss ? '亏损' : '盈利'])
+    ]])
+  }
+  ElMessage.success(`已导出「${TAB_NAME[t]}」${y} 年度数据`)
 }
 
 async function openRates () {
