@@ -195,7 +195,7 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   Document, EditPen, Money, DataAnalysis, Tickets, Collection,
   Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer, Warning, Calendar, Files, Timer,
-  Connection, Aim, TrendCharts
+  Connection, Aim, TrendCharts, MagicStick
 } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import request from '@/utils/request'
@@ -545,6 +545,7 @@ const allMenus = [
     { path: '/medicare/sample-confirm', title: '样本确认', icon: FirstAidKit },
     { path: '/sample/scan', title: '条码与样本流转', icon: Aim },
     { path: '/occ/report', title: '职业健康直报', icon: FirstAidKit },
+    { path: '/ai', title: 'AI 能力中心', icon: MagicStick },
     { path: '/medicare/occ-question', title: '职业病问卷', icon: EditPen }
   ] },
   { title: '统计报表', icon: DataAnalysis, perms: ['report:export'], children: [{ path: '/stats', title: '统计报表', icon: DataAnalysis }, { path: '/tat', title: 'TAT 时效', icon: Timer }] },
