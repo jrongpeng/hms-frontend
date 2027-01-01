@@ -211,3 +211,13 @@ textarea.hms-bad,
 /* 列设置面板：个别渲染环境下进入过渡会停留在透明(enter-from)态导致面板看不见，
    这里直接保证面板可见、不做淡入淡出；开关显隐仍由 v-show(display) 控制，不受影响 */
 .ins-colset-pop { opacity: 1 !important; transition: none !important; }
+
+/* MessageBox / prompt 里的输入框：提示文案改由原生 placeholder 承担。
+   浮动标签（::before 与注入的 .ff-lb）压在这个高度会盖住 message 那行，直接关掉。 */
+.el-message-box__input .el-input__wrapper::before,
+.el-message-box__input .ff-lb { display: none !important; content: none !important; }
+.el-message-box__input .el-input__inner::placeholder {
+  color: var(--el-input-placeholder-color, #a8abb2) !important;
+  opacity: 1 !important;
+}
+

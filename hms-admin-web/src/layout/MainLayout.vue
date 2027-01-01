@@ -194,7 +194,7 @@ import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from
 import { useRoute, useRouter } from 'vue-router'
 import {
   Document, EditPen, Money, DataAnalysis, Tickets, Collection,
-  Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer, Warning
+  Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer, Warning, Calendar
 } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import request from '@/utils/request'
@@ -409,7 +409,7 @@ watch(() => route.path, (p) => {
   if (['/register', '/inspect', '/inspect-1', '/inspect-2', '/dept-result', '/dept-exam', '/pre-chief', '/chief', '/audit',
     '/report', '/positive', '/critical', '/followup', '/unit-register/roster', '/medicare/print',
     '/medicare/sample-collect', '/medicare/sample-confirm', '/medicare/roster-import',
-    '/medicare/org-combo-assign', '/medicare/org-settlement', '/cashier', '/invoice', '/shift'].includes(p)) refreshStatusColors()
+    '/medicare/org-combo-assign', '/medicare/org-settlement', '/cashier', '/invoice', '/shift', '/appointment'].includes(p)) refreshStatusColors()
 })
 const store = useUserStore()
 
@@ -490,6 +490,9 @@ const allMenus = [
     { path: '/cashier', title: '收费台', icon: Money },
     { path: '/invoice', title: '发票管理', icon: Tickets },
     { path: '/shift', title: '班结对账', icon: Printer }
+  ] },
+  { title: '预约与排期', icon: Calendar, perms: ['exam:register:list'], children: [
+    { path: '/appointment', title: '预约与排期', icon: Calendar }
   ] },
   { title: '总检管理', icon: Collection, perms: ['exam:chief:pre'], children: [
     { path: '/pre-chief', title: '预总检', icon: Collection },

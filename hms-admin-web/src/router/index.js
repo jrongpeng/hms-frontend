@@ -52,6 +52,8 @@ const routes = [
       { path: 'cashier', name: 'Cashier', component: () => import('@/views/cashier/Cashier.vue'), meta: { title: '收费台', perms: ['exam:register:list'] } },
       { path: 'invoice', name: 'Invoice', component: () => import('@/views/cashier/Invoice.vue'), meta: { title: '发票管理', perms: ['exam:register:list'] } },
       { path: 'shift', name: 'CashierShift', component: () => import('@/views/cashier/Shift.vue'), meta: { title: '班结对账', perms: ['exam:register:list'] } },
+      // V2.0 预约与排期：号源排期看板 + 预约单（预约/改约/取消/爽约/到检核销）+ 可约日历
+      { path: 'appointment', name: 'Appointment', component: () => import('@/views/appointment/Appointment.vue'), meta: { title: '预约与排期', perms: ['exam:register:list'] } },
       // 总检链路
       { path: 'pre-chief', name: 'PreChief', component: () => import('@/views/chief/PreChief.vue'), meta: { title: '预总检', perms: ['exam:chief:pre'] } },
       { path: 'chief', name: 'Chief', component: () => import('@/views/chief/Chief.vue'), meta: { title: '总检', perms: ['exam:chief'] } },
