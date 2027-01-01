@@ -125,6 +125,8 @@ const routes = [
       { path: 'enterprise-ops', name: 'EnterpriseOps', component: () => import('@/views/enterprise/OpsCenter.vue'), meta: { title: '健康运营', perms: ['ent:employee:export'] } },
       // P2-3 自助服务 C 端（免登录 /open/self）：管理台侧管入口二维码、使用统计与访问留痕
       { path: 'self-service', name: 'SelfService', component: () => import('@/views/self/ServiceEntry.vue'), meta: { title: '自助服务', perms: ['exam:register:list'] } },
+      // P2-4 职业健康直报：疑似职业病 / 职业禁忌证台账 + 上报包（ZIP）
+      { path: 'occ/report', name: 'OccReport', component: () => import('@/views/occ/OccReport.vue'), meta: { title: '职业健康直报', perms: ['exam:register:list'] } },
       { path: 'group-contract', name: 'GroupContract', component: () => import('@/views/enterprise/GroupContract.vue'), meta: { title: '团体合同', perms: ['ent:employee:export'] } },
     { path: 'unit-contract-1', name: 'UnitContract1', component: () => import('@/views/enterprise/UnitContract1.vue'), meta: { title: '单位合同1', perms: ['ent:employee:export'] } },
       { path: 'stats', name: 'Stats', component: () => import('@/views/stats/Stats.vue'), meta: { title: '统计报表', perms: ['report:export'] } },

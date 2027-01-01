@@ -544,6 +544,7 @@ const allMenus = [
     { path: '/medicare/sample-collect', title: '样本采集', icon: FirstAidKit },
     { path: '/medicare/sample-confirm', title: '样本确认', icon: FirstAidKit },
     { path: '/sample/scan', title: '条码与样本流转', icon: Aim },
+    { path: '/occ/report', title: '职业健康直报', icon: FirstAidKit },
     { path: '/medicare/occ-question', title: '职业病问卷', icon: EditPen }
   ] },
   { title: '统计报表', icon: DataAnalysis, perms: ['report:export'], children: [{ path: '/stats', title: '统计报表', icon: DataAnalysis }, { path: '/tat', title: 'TAT 时效', icon: Timer }] },
