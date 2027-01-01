@@ -48,6 +48,10 @@ const routes = [
       { path: 'audiometry', name: 'Audiometry', component: () => import('@/views/register/Audiometry.vue'), meta: { title: '电测听', perms: ['exam:register:list'] } },
       // V2.0 新增：登记结算与折扣审批
       { path: 'settlement', name: 'Settlement', component: () => import('@/views/register/Settlement.vue'), meta: { title: '登记结算', perms: ['exam:register:list'] } },
+      // V2.0 收费与财务：收费台（收费/退费）、发票管理（开票/红冲/台账）、班结对账
+      { path: 'cashier', name: 'Cashier', component: () => import('@/views/cashier/Cashier.vue'), meta: { title: '收费台', perms: ['exam:register:list'] } },
+      { path: 'invoice', name: 'Invoice', component: () => import('@/views/cashier/Invoice.vue'), meta: { title: '发票管理', perms: ['exam:register:list'] } },
+      { path: 'shift', name: 'CashierShift', component: () => import('@/views/cashier/Shift.vue'), meta: { title: '班结对账', perms: ['exam:register:list'] } },
       // 总检链路
       { path: 'pre-chief', name: 'PreChief', component: () => import('@/views/chief/PreChief.vue'), meta: { title: '预总检', perms: ['exam:chief:pre'] } },
       { path: 'chief', name: 'Chief', component: () => import('@/views/chief/Chief.vue'), meta: { title: '总检', perms: ['exam:chief'] } },
