@@ -108,6 +108,20 @@ export const messageCenterApi = {
   blacklistRemove: (id) => request.post(`/admin/v2/message/blacklist/remove/${id}`)
 }
 
+export const reportDeliveryApi = {
+  summary: () => request.get('/admin/v2/report-delivery/summary', { silent: true }),
+  list: (params) => request.get('/admin/v2/report-delivery/list', { params, silent: true }),
+  detail: (id) => request.get(`/admin/v2/report-delivery/detail/${id}`, { silent: true }),
+  logList: (params) => request.get('/admin/v2/report-delivery/log/list', { params, silent: true }),
+  issue: (data) => request.post('/admin/v2/report-delivery/issue', data),
+  revoke: (id, reason) => request.post(`/admin/v2/report-delivery/revoke/${id}`, { reason }),
+  push: (id, data) => request.post(`/admin/v2/report-delivery/push/${id}`, data),
+  qrUrl: (id) => `/admin/v2/report-delivery/qr/${id}`,
+  unitPersons: (params) => request.get('/admin/v2/report-delivery/unit/persons', { params, silent: true }),
+  unitBatch: (data) => request.post('/admin/v2/report-delivery/unit/batch', data),
+  unitResend: (id, data) => request.post(`/admin/v2/report-delivery/unit/resend/${id}`, data)
+}
+
 export const openApi = {
   items: () => request.get('/open/item/list', { silent: true }),
   patients: (params) => request.get('/open/patient/query', { params, silent: true })

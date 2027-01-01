@@ -194,7 +194,7 @@ import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from
 import { useRoute, useRouter } from 'vue-router'
 import {
   Document, EditPen, Money, DataAnalysis, Tickets, Collection,
-  Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer, Warning, Calendar
+  Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer, Warning, Calendar, Files
 } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import request from '@/utils/request'
@@ -543,6 +543,7 @@ const allMenus = [
     { path: '/system/slip-design', title: '单据设计', icon: Tickets },
     { path: '/system/jimu-report', title: '积木报表', icon: DataAnalysis },
     { path: '/system/jimu-drag', title: '积木大屏', icon: Monitor },
+    { path: '/report-delivery', title: '报告交付', icon: Files, perms: ['report:export'] },
     { path: '/message', title: '消息中心', icon: Bell, perms: ['sys:config:message'] },
     { path: '/system/kiosk', title: '自助机配置', icon: Monitor }
   ] }
