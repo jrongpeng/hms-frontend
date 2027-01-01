@@ -195,7 +195,7 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   Document, EditPen, Money, DataAnalysis, Tickets, Collection,
   Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer, Warning, Calendar, Files, Timer,
-  Connection, Aim
+  Connection, Aim, TrendCharts
 } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import request from '@/utils/request'
@@ -533,6 +533,7 @@ const allMenus = [
     { path: '/kb/diagnosis', title: '主数据·诊断管理', icon: FirstAidKit }
   ] },
   { title: '团体客户', icon: User, perms: ['ent:employee:export'], children: [
+    { path: '/enterprise-ops', title: '健康运营', icon: TrendCharts },
     { path: '/enterprise', title: '团体客户', icon: User },
     { path: '/group-contract', title: '团体合同', icon: Tickets },
     { path: '/unit-contract-1', title: '单位合同1', icon: Tickets }

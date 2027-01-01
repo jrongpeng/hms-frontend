@@ -122,6 +122,7 @@ const routes = [
       { path: 'kb/diagnosis', name: 'Diagnosis', component: () => import('@/views/kb/Diagnosis.vue'), meta: { title: '诊断管理', perms: ['kb:conclusion'] } },
       // 团体客户与统计、系统设置
       { path: 'enterprise', name: 'Enterprise', component: () => import('@/views/enterprise/Enterprise.vue'), meta: { title: '团体客户', perms: ['ent:employee:export'] } },
+      { path: 'enterprise-ops', name: 'EnterpriseOps', component: () => import('@/views/enterprise/OpsCenter.vue'), meta: { title: '健康运营', perms: ['ent:employee:export'] } },
       { path: 'group-contract', name: 'GroupContract', component: () => import('@/views/enterprise/GroupContract.vue'), meta: { title: '团体合同', perms: ['ent:employee:export'] } },
     { path: 'unit-contract-1', name: 'UnitContract1', component: () => import('@/views/enterprise/UnitContract1.vue'), meta: { title: '单位合同1', perms: ['ent:employee:export'] } },
       { path: 'stats', name: 'Stats', component: () => import('@/views/stats/Stats.vue'), meta: { title: '统计报表', perms: ['report:export'] } },
