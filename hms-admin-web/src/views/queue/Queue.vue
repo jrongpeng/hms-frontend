@@ -297,7 +297,7 @@
       </div>
       <div class="dlg-row">
         <span class="dl">体检号</span>
-        <el-input v-model="issueForm.peNo" placeholder="填体检号会自动带出姓名/手机" />
+        <el-input v-model="issueForm.peNo" placeholder="体检号（已有档案的填这个更准）" />
       </div>
       <div class="dlg-row">
         <span class="dl">优先</span>
