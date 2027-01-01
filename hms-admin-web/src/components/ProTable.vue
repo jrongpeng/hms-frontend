@@ -216,7 +216,7 @@ const pageKey = computed(() => props.pageCode || route.path.replace(/[^\w-]/g, '
 
 /** 涉及人员信息的页面：姓名文字统一跟随 11 种体检状态色（由后端字典提供）。 */
 const PERSON_PAGES = new Set(['/register', '/inspect', '/dept-result', '/pre-chief', '/chief',
-  '/audit', '/report', '/positive', '/followup', '/personal-register'])
+  '/audit', '/report', '/positive', '/critical', '/followup', '/personal-register'])
 function personCellStyle(row, prop) {
   if (!PERSON_PAGES.has(route.path)) return {}
   if (prop !== 'name' && prop !== 'personName') return {}

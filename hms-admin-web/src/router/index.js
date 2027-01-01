@@ -65,6 +65,7 @@ const routes = [
       { path: 'group-report-1', name: 'GroupReport1', component: () => import('@/views/report/GroupReport1.vue'), meta: { title: '健康团体报告1', perms: ['report:export'] } },
       // 阳性告警与随访
       { path: 'positive', name: 'Positive', component: () => import('@/views/positive/PositiveAlert.vue'), meta: { title: '阳性告警', perms: ['exam:result'] } },
+      { path: 'critical', name: 'CriticalValue', component: () => import('@/views/positive/CriticalValue.vue'), meta: { title: '危急值处置', perms: ['exam:result'] } },
       { path: 'followup', name: 'Followup', component: () => import('@/views/followup/FollowupTask.vue'), meta: { title: '随访工单', perms: ['fu:task:assign'] } },
       // 知识库结论
       { path: 'kb', name: 'KnowledgeBase', component: () => import('@/views/kb/KnowledgeBase.vue'), meta: { title: '我的结论', perms: ['kb:conclusion'] } },

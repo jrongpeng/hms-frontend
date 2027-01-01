@@ -194,7 +194,7 @@ import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from
 import { useRoute, useRouter } from 'vue-router'
 import {
   Document, EditPen, Money, DataAnalysis, Tickets, Collection,
-  Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer
+  Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer, Warning
 } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import request from '@/utils/request'
@@ -407,7 +407,7 @@ const router = useRouter()
 // 进入人员相关页面时刷新状态色映射，保证姓名颜色与最新体检状态同步
 watch(() => route.path, (p) => {
   if (['/register', '/inspect', '/inspect-1', '/inspect-2', '/dept-result', '/dept-exam', '/pre-chief', '/chief', '/audit',
-    '/report', '/positive', '/followup', '/unit-register/roster', '/medicare/print',
+    '/report', '/positive', '/critical', '/followup', '/unit-register/roster', '/medicare/print',
     '/medicare/sample-collect', '/medicare/sample-confirm', '/medicare/roster-import',
     '/medicare/org-combo-assign', '/medicare/org-settlement'].includes(p)) refreshStatusColors()
 })
@@ -499,7 +499,10 @@ const allMenus = [
     { path: '/report-dispatch-1', title: '发放报告1', icon: Document },
     { path: '/group-report-1', title: '健康团体报告1', icon: Collection }
   ] },
-  { title: '阳性告警', icon: FirstAidKit, perms: ['exam:result'], children: [{ path: '/positive', title: '阳性告警', icon: FirstAidKit }] },
+  { title: '阳性告警', icon: FirstAidKit, perms: ['exam:result'], children: [
+    { path: '/positive', title: '阳性告警', icon: FirstAidKit },
+    { path: '/critical', title: '危急值处置', icon: Warning }
+  ] },
   { title: '随访工单', icon: FirstAidKit, perms: ['fu:task:assign'], children: [{ path: '/followup', title: '随访工单', icon: FirstAidKit }] },
   { title: '主数据管理', icon: Box, perms: ['kb:conclusion'], children: [
     { path: '/md/dept', title: '主数据·体检科室', icon: FirstAidKit },
