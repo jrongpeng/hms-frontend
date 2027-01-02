@@ -71,6 +71,38 @@
       </section>
     </div>
 
+    <!-- 微信授权通道 -->
+    <section class="sa-card sa-wx">
+      <header class="sa-card-hd">
+        <span class="sa-card-title">微信授权通道</span>
+        <span class="sa-chip" :class="wx.ready ? 'ok' : 'warn'">{{ wx.ready ? '可授权' : '未配置' }}</span>
+        <span class="sa-chip" :class="wx.devEnabled ? 'bad' : 'plain'">{{ wx.devEnabled ? '联调通道已开启' : '联调通道关闭' }}</span>
+      </header>
+      <dl class="sa-kv sa-kv-4">
+        <div><dt>当前形态</dt><dd>{{ wx.modeText || cend.modeText || '—' }}</dd></div>
+        <div><dt>AppID</dt><dd class="sa-ellip" :title="wx.appid">{{ wx.appidSet ? wx.appid : '未配置' }}</dd></div>
+        <div><dt>AppSecret</dt><dd>{{ wx.secretSet ? '已配置' : '未配置' }}</dd></div>
+        <div><dt>授权接口</dt><dd class="sa-ellip">/c/wx/mp/authorize</dd></div>
+      </dl>
+      <div v-if="wx.missing && wx.missing.length" class="sa-alert">
+        <span class="sa-alert-t">还缺：</span>
+        <span v-for="m in wx.missing" :key="m" class="sa-alert-i">{{ m }}</span>
+      </div>
+      <div class="sa-wx-ops">
+        <el-button size="small" class="sa-btn" @click="genAuthUrl">生成公众号授权链接</el-button>
+        <el-button size="small" @click="toggleDev">{{ wx.devEnabled ? '关闭联调通道' : '开启联调通道' }}</el-button>
+        <span class="sa-hint">小程序走 /c/wx/miniapp/login，工程在 public/wx-miniapp</span>
+      </div>
+      <div v-if="authUrl" class="sa-authurl">
+        <span class="sa-authurl-lb">授权链接</span>
+        <code>{{ authUrl }}</code>
+      </div>
+      <p class="sa-note">
+        公众号网页授权为 <b>snsapi_base</b> 静默授权，仅取 openid 绑定体检号，不弹授权框；需已认证服务号并在公众平台配置「网页授权域名」。
+        联调通道用于没有 AppID 时用模拟 openid 跑通绑定与免验登录，<b>生产环境必须关闭</b>。
+      </p>
+    </section>
+
     <!-- 签名证书与验签 -->
     <section class="sa-card sa-cert">
       <header class="sa-card-hd">
@@ -138,7 +170,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { integrationApi } from '@/api'
 import { v2Api, v2Try } from '@/utils/v2'
 
@@ -152,6 +184,8 @@ const visitNo = ref('')
 const signCert = ref({ ready: false, subject: '', notAfter: null, selfSigned: false, keystore: '', alias: '' })
 const verifyNo = ref('')
 const verifyResult = ref(null)
+const wx = ref({ ready: false, appidSet: false, secretSet: false, devEnabled: false, modeText: '', appid: '', missing: [] })
+const authUrl = ref('')
 
 const signModeOptions = [
   { value: 'GM', label: '国密 SM2/SM3' },
@@ -204,7 +238,47 @@ async function saveParam(key, value) {
 async function refreshAll() {
   await loadSign()
   await loadCend()
+  await loadWx()
   await loadCert()
+}
+
+/** 微信授权通道状态 */
+async function loadWx() {
+  try {
+    const d = await integrationApi.wxStatus()
+    if (d) wx.value = { ...wx.value, ...d }
+  } catch (e) { /* 保持空态 */ }
+}
+
+/** 生成公众号授权链接（回调页固定为对外地址下的报告查询页） */
+async function genAuthUrl() {
+  if (!cend.value.baseUrl) { ElMessage.warning('请先在参数中心配置 C 端对外地址'); return }
+  const redirect = cend.value.baseUrl.replace(/\/+$/, '') + '/c-report.html'
+  try {
+    const d = await integrationApi.wxAuthorize(redirect)
+    authUrl.value = d?.authUrl || ''
+    if (!authUrl.value) ElMessage.warning('未返回授权链接，请检查 AppID / AppSecret')
+  } catch (e) {
+    // 未配置 AppID/AppSecret 时后端返回 40000，这里给出可读提示
+    const msg = e?.response?.data?.message || e?.message || '生成失败'
+    ElMessage.warning(msg)
+    authUrl.value = ''
+  }
+}
+
+/** 联调通道开关：开启前二次确认（生产环境必须关闭） */
+async function toggleDev() {
+  const next = wx.value.devEnabled ? '0' : '1'
+  if (next === '1') {
+    try {
+      await ElMessageBox.confirm(
+        '开启后可用模拟 openid 跑通「微信身份 → 绑定体检号 → 免验登录」整条链路，仅用于本地联调。生产环境必须关闭，确认开启？',
+        '开启微信授权联调通道',
+        { type: 'warning', confirmButtonText: '开启', cancelButtonText: '取消' }
+      )
+    } catch (e) { return }
+  }
+  await saveParam('c.end.dev', next)
 }
 
 /** 证书信息 */
@@ -265,6 +339,14 @@ onMounted(refreshAll)
 .sa-chip { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
 .sa-chip.ok { color: #0f766e; background: #e6f7f4; }
 .sa-chip.warn { color: #b45309; background: #fdf3e3; }
+.sa-chip.bad { color: #b42318; background: #fdecec; }
+.sa-chip.plain { color: #5b6b80; background: #eef3f9; }
+.sa-wx { margin-top: 14px; }
+.sa-wx-ops { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.sa-wx-ops .sa-btn, .sa-wx-ops .sa-btn.el-button { background: #0f766e; border-color: #0f766e; color: #fff; }
+.sa-authurl { margin-top: 12px; padding: 10px 12px; border: 1px dashed #dbe6f2; border-radius: 8px; background: #fafcff; }
+.sa-authurl-lb { display: block; font-size: 11.5px; color: #8896a8; margin-bottom: 4px; }
+.sa-authurl code { font-size: 12px; color: #243b53; word-break: break-all; line-height: 1.7; }
 .sa-modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .sa-mode { padding: 5px 12px; font-size: 12.5px; border-radius: 8px; border: 1px solid #dbe6f2; background: #f7fafd; color: #44576e; cursor: pointer; }
 .sa-mode.active { border-color: #0f766e; background: #0f766e; color: #fff; font-weight: 600; }

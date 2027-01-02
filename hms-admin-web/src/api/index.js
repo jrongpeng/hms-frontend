@@ -278,5 +278,9 @@ export const integrationApi = {
   /** 签名证书信息（密钥库、别名、主体、有效期、是否自签） */
   signCert: () => request.get('/admin/v2/integration/sign/cert', { silent: true }),
   /** 验签：对该体检号的报告做一次签名并校验完整性 */
-  signVerify: (no) => request.get('/admin/v2/integration/sign/verify', { params: { no }, silent: true })
+  signVerify: (no) => request.get('/admin/v2/integration/sign/verify', { params: { no }, silent: true }),
+  /** C 端微信授权通道状态（AppID / AppSecret 是否配置、联调通道是否开启，不返回密钥） */
+  wxStatus: () => request.get('/c/wx/status', { silent: true }),
+  /** 生成公众号网页授权链接（redirect 必须落在 c.end.base_url 之下） */
+  wxAuthorize: (redirect) => request.get('/c/wx/mp/authorize', { params: { redirect }, silent: true })
 }
