@@ -1,0 +1,15 @@
+{
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "hms-c-report",
+  "miniprogramRoot": "./",
+  "libVersion": "3.5.5",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true
+  },
+  "description": "智能体检受检者报告查询小程序；上线前把 appid 换成已备案的小程序 AppID，并在 app.js 里改 baseUrl"
+}

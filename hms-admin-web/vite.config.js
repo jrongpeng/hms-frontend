@@ -17,6 +17,9 @@ export default defineConfig({
       return {
         '/admin': { target, changeOrigin: true },
         '/c/report': { target, changeOrigin: true },
+        // C 端微信授权（公众号网页授权 / 小程序登录 / 绑定）：注意只代理接口前缀，
+        // 不能写成 '/c'，否则 /c-report.html 等静态页也会被转发到后端
+        '/c/wx': { target, changeOrigin: true },
         '/open': { target, changeOrigin: true },
         '/api': { target, changeOrigin: true },
         '/jmreport': { target, changeOrigin: true },

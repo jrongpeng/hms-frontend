@@ -64,6 +64,19 @@
   .muted { color: var(--muted); font-size: 12.5px; }
   .foot { margin-top: auto; padding: 14px 20px 22px; font-size: 11.5px; color: #9aa8ba; text-align: center; }
   .hide { display: none !important; }
+
+  /* 渠道标识：公众号 H5 / 小程序 / 独立 H5 */
+  .chan { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 3px 10px;
+          border-radius: 999px; font-size: 11px; color: #d8ecf7; background: rgba(255,255,255,.12); }
+  .chan i { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); display: inline-block; }
+  .chan.gray i { background: #9ab8cd; }
+  /* 微信静默授权跳转遮罩 */
+  .mask { position: fixed; inset: 0; background: rgba(244,248,252,.96); display: flex; flex-direction: column;
+          align-items: center; justify-content: center; gap: 14px; font-size: 13px; color: var(--muted); z-index: 9; }
+  .spin { width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid #dbe8f3; border-top-color: var(--teal);
+          animation: sp .8s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .wxhint { margin-top: 12px; padding: 10px 12px; border-radius: 9px; background: #eef7ff; color: #1d4f77; font-size: 12px; line-height: 1.7; }
 </style>
 </head>
 <body>
@@ -75,6 +88,12 @@
     </div>
     <h1>体检报告查询</h1>
     <p>凭体检号与手机号后四位验证身份后查看</p>
+    <div class="chan gray" id="chan"><i></i><span>正在识别访问渠道…</span></div>
+  </div>
+
+  <div class="mask hide" id="mask">
+    <div class="spin"></div>
+    <div id="maskTxt">正在获取微信身份…</div>
   </div>
 
   <!-- 登录 / 校验 -->
@@ -89,6 +108,7 @@
     </div>
     <button class="btn" id="go">查 询</button>
     <div class="err hide" id="err"></div>
+    <div class="wxhint hide" id="wxhint"></div>
     <div class="tip">报告一般于体检结束后 1~3 个工作日出具；如手机号有变更，请联系体检中心前台更新登记信息后再查询。</div>
   </div>
 
@@ -110,8 +130,24 @@
 
 <script>
 (function () {
-  var state = { token: '', no: '' };
+  var state = { token: '', no: '', ticket: '', mode: 'H5', wxReady: false, appidSet: false };
+  var q = new URLSearchParams(location.search || '');
+  var manual = q.get('manual') === '1';
   var $ = function (id) { return document.getElementById(id); };
+
+  function mask(on, txt) {
+    var m = $('mask');
+    if (!m) return;
+    if (txt) $('maskTxt').textContent = txt;
+    if (on) show(m); else hide(m);
+  }
+
+  function setChan(text, gray) {
+    var c = $('chan');
+    if (!c) return;
+    c.className = 'chan' + (gray ? ' gray' : '');
+    c.querySelector('span').textContent = text;
+  }
 
   function show(el) { el.classList.remove('hide'); }
   function hide(el) { el.classList.add('hide'); }
@@ -184,15 +220,22 @@
     if (!/^\d{4}$/.test(p4)) { err('请输入手机号后 4 位数字'); return; }
     var btn = $('go');
     btn.disabled = true; btn.textContent = '查询中…';
-    api('/c/report/auth', {
+    // 有微信绑定凭证：先完成「微信身份 ↔ 体检号」绑定；否则走手机号后四位校验
+    var path = state.ticket ? '/c/wx/bind' : '/c/report/auth';
+    var payload = state.ticket
+      ? { ticket: state.ticket, no: no, phone4: p4 }
+      : { no: no, phone4: p4 };
+    api(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ no: no, phone4: p4 })
+      body: JSON.stringify(payload)
     }).then(function (j) {
       btn.disabled = false; btn.textContent = '查 询';
       if (j.code !== '0') { err(j.message || j.msg || '验证失败'); return; }
       state.token = (j.data || {}).token || '';
       state.no = no;
+      state.ticket = '';
+      hide($('wxhint'));
       loadData();
     }).catch(function () {
       btn.disabled = false; btn.textContent = '查 询';
@@ -210,15 +253,110 @@
 
   $('back').addEventListener('click', function () {
     state.token = '';
+    state.ticket = '';
     hide($('result')); show($('login'));
+    hide($('wxhint')); hide($('err'));
     $('phone4').value = '';
   });
 
-  // 支持从二维码带体检号进来：?no=xxx
-  try {
-    var q = new URLSearchParams(location.search);
-    if (q.get('no')) { $('no').value = q.get('no'); $('phone4').focus(); }
-  } catch (e) { /* 忽略 */ }
+  // ---------------------------------------------------------------- 启动
+  // 渠道识别 → 微信回调处理 → 公众号内自动静默授权
+  function loadStatus() {
+    return api('/c/wx/status').then(function (j) {
+      var d = (j.code === '0' && j.data) ? j.data : {};
+      state.mode = d.mode || 'H5';
+      state.appidSet = !!d.appidSet;
+      state.wxReady = d.wxAuthEnabled === true;
+      var label;
+      if (state.mode === 'MINIAPP') {
+        label = '微信小程序' + (state.wxReady ? ' · 微信登录' : ' · 手机号校验');
+      } else if (state.mode === 'MP_H5') {
+        label = '公众号 H5' + (state.wxReady ? ' · 微信授权' : ' · 手机号校验');
+      } else {
+        label = '独立 H5 · 手机号校验';
+      }
+      setChan(label, !state.wxReady);
+      return d;
+    }).catch(function () {
+      setChan('独立 H5 · 手机号校验', true);
+      return {};
+    });
+  }
+
+  // 微信带 code 回来：换 openid → 已绑定直接出结果，未绑定转绑定表单
+  function handleCallback() {
+    var code = q.get('code');
+    var st = q.get('state');
+    if (!code) return Promise.resolve(false);
+    mask(true, '正在获取微信身份…');
+    return api('/c/wx/mp/callback?code=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(st || ''))
+      .then(function (j) {
+        if (j.code !== '0') {
+          mask(false);
+          err(j.message || j.msg || '微信授权失败，请退出重进');
+          return false;
+        }
+        var d = j.data || {};
+        if (d.bound && d.token) {
+          state.token = d.token; state.no = d.no || '';
+          mask(false);
+          clearQuery();
+          loadData();
+          return true;
+        }
+        if (d.needBind) {
+          state.ticket = d.ticket || '';
+          mask(false);
+          show($('wxhint'));
+          $('wxhint').textContent = '已获取微信身份。首次使用请填写体检号与手机号后四位完成绑定，绑定成功后同一微信再次进入无需再填写。';
+          if (d.no) $('no').value = d.no;
+          $('no').focus();
+          return true;
+        }
+        mask(false);
+        return false;
+      }).catch(function () {
+        mask(false);
+        err('微信授权失败，请退出重进');
+        return false;
+      });
+  }
+
+  function clearQuery() {
+    try {
+      var p = location.pathname + (state.no ? '?no=' + encodeURIComponent(state.no) : '');
+      history.replaceState(null, '', p);
+    } catch (e) { /* 忽略 */ }
+  }
+
+  // 微信内 + 公众号形态 + 已配置 AppID：进页面即静默授权（snsapi_base 不弹窗）
+  function autoAuth() {
+    var ua = navigator.userAgent || '';
+    if (manual || state.token || state.ticket) return false;
+    if (state.mode !== 'MP_H5' || !state.wxReady) return false;
+    if (ua.indexOf('MicroMessenger') < 0) return false;
+    var back = location.origin + location.pathname + (q.get('no') ? '?no=' + encodeURIComponent(q.get('no')) : '');
+    mask(true, '正在进入微信授权…');
+    api('/c/wx/mp/authorize?redirect=' + encodeURIComponent(back)).then(function (j) {
+      if (j.code === '0' && j.data && j.data.authUrl) { location.replace(j.data.authUrl); return; }
+      mask(false);
+    }).catch(function () { mask(false); });
+    return true;
+  }
+
+  // 二维码带体检号：?no=xxx
+  if (q.get('no')) $('no').value = q.get('no');
+
+  loadStatus().then(function () {
+    if (q.get('code')) { handleCallback(); return; }
+    if (!autoAuth()) {
+      if (q.get('no')) $('phone4').focus();
+      if (state.mode === 'MINIAPP') {
+        show($('wxhint'));
+        $('wxhint').textContent = '当前为小程序形态：在小程序内打开时由微信自动登录；此处为 H5 兜底入口，可用体检号与手机号后四位查询。';
+      }
+    }
+  });
 })();
 </script>
 </body>

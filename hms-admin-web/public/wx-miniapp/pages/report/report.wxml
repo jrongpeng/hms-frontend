@@ -1,0 +1,52 @@
+<view class="page">
+  <view class="hd">
+    <view class="brand">＋ 智能体检 · 报告查询</view>
+    <view class="sub">SMART HEALTH CHECK</view>
+  </view>
+
+  <view wx:if="{{phase === 'loading'}}" class="tip">正在获取微信身份…</view>
+
+  <view wx:if="{{phase === 'bind'}}" class="card">
+    <view class="msg" wx:if="{{msg}}">{{msg}}</view>
+    <view class="field">
+      <view class="lb">体检号</view>
+      <input class="inp" value="{{no}}" bindinput="onNoInput" placeholder="如 TJ2027000123" />
+    </view>
+    <view class="field">
+      <view class="lb">手机号后四位</view>
+      <input class="inp" type="number" maxlength="4" value="{{phone4}}" bindinput="onPhoneInput" placeholder="登记时预留手机号的后 4 位" />
+    </view>
+    <button class="btn" bindtap="submit">查 询</button>
+    <view class="note">首次使用需绑定，绑定成功后同一微信再次进入无需再填。报告一般于体检结束后 1~3 个工作日出具。</view>
+  </view>
+
+  <view wx:if="{{phase === 'result'}}" class="card">
+    <view class="person">
+      <view class="row"><text class="nm">{{person.nameMasked}}　{{person.sex}}　{{person.age}} 岁</text><text class="chip">{{reportStatusName}}</text></view>
+      <view class="row"><text class="k">体检号</text><text class="v">{{person.no}}</text></view>
+      <view class="row"><text class="k">体检日期</text><text class="v">{{person.examDate || '—'}}</text></view>
+      <view class="row" wx:if="{{person.unit}}"><text class="k">所属单位</text><text class="v">{{person.unit}}</text></view>
+    </view>
+
+    <view class="sec">检查项目</view>
+    <view class="list">
+      <view class="it" wx:for="{{items}}" wx:key="itemName">
+        <text>{{item.itemName}}</text><text class="dept">{{item.dept}}</text>
+      </view>
+      <view class="it" wx:if="{{!items.length}}"><text class="dept">暂无检查项目</text></view>
+    </view>
+
+    <view class="sec">总检结论</view>
+    <view class="concl">{{conclusion}}</view>
+
+    <button class="btn" bindtap="download" disabled="{{!reportReady}}">{{reportReady ? '下载报告 PDF' : '报告未出，暂不可下载'}}</button>
+    <button class="btn ghost" bindtap="onBack">重新查询</button>
+  </view>
+
+  <view wx:if="{{phase === 'error'}}" class="card">
+    <view class="msg">{{msg}}</view>
+    <button class="btn" bindtap="login">重新登录</button>
+  </view>
+
+  <view class="foot">本页仅展示本人报告信息，请勿截图转发他人</view>
+</view>

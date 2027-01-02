@@ -1,0 +1,32 @@
+page { background: #f4f8fc; }
+.page { min-height: 100vh; display: flex; flex-direction: column; }
+.hd { background: linear-gradient(135deg, #0b2340, #123a63 60%, #0f766e); color: #fff; padding: 40rpx 40rpx 34rpx; }
+.brand { font-size: 34rpx; font-weight: 600; }
+.sub { margin-top: 6rpx; font-size: 20rpx; color: #86a8c4; letter-spacing: 2rpx; }
+
+.card { background: #fff; margin: -18rpx 24rpx 0; border-radius: 22rpx; padding: 32rpx 30rpx 36rpx; box-shadow: 0 6rpx 24rpx rgba(11,35,64,.06); }
+.msg { margin-bottom: 20rpx; padding: 16rpx 20rpx; border-radius: 12rpx; background: #eef7ff; color: #1d4f77; font-size: 24rpx; }
+.field { margin-bottom: 22rpx; }
+.lb { font-size: 24rpx; color: #6b7c93; margin-bottom: 10rpx; }
+.inp { height: 88rpx; padding: 0 24rpx; border: 1rpx solid #e3edf7; border-radius: 14rpx; font-size: 30rpx; color: #0b2340; background: #fff; }
+.btn { height: 90rpx; line-height: 90rpx; border-radius: 14rpx; font-size: 30rpx; font-weight: 600; color: #fff; background: #0f766e; margin-top: 16rpx; }
+.btn[disabled] { opacity: .55; }
+.btn.ghost { background: #fff; color: #0f766e; border: 1rpx solid #0f766e; }
+.note { margin-top: 18rpx; font-size: 22rpx; color: #6b7c93; line-height: 1.8; }
+
+.person { border: 1rpx solid #e3edf7; border-radius: 16rpx; padding: 20rpx 22rpx; background: #fbfdff; }
+.person .row { display: flex; justify-content: space-between; padding: 6rpx 0; font-size: 26rpx; }
+.person .nm { font-weight: 600; }
+.person .k { color: #6b7c93; }
+.person .v { color: #0b2340; }
+.chip { background: #e6f7f4; color: #0f766e; font-size: 22rpx; padding: 2rpx 14rpx; border-radius: 999rpx; }
+
+.sec { margin: 28rpx 0 12rpx; font-size: 26rpx; font-weight: 700; }
+.list { border: 1rpx solid #e3edf7; border-radius: 16rpx; overflow: hidden; }
+.it { display: flex; justify-content: space-between; padding: 20rpx 24rpx; font-size: 26rpx; border-bottom: 1rpx solid #f0f5fa; }
+.it:last-child { border-bottom: 0; }
+.dept { color: #6b7c93; font-size: 22rpx; }
+.concl { border: 1rpx solid #e3edf7; border-radius: 16rpx; padding: 22rpx 24rpx; font-size: 26rpx; line-height: 1.8; background: #fbfdff; }
+
+.tip { padding: 60rpx 40rpx; font-size: 26rpx; color: #6b7c93; }
+.foot { margin-top: auto; padding: 28rpx; text-align: center; font-size: 22rpx; color: #9aa8ba; }
