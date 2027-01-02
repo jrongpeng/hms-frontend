@@ -92,6 +92,7 @@ export const v2Api = {
   discountApplyApprove: (data) => post('/discount-apply/approve', { ...ctx('settlement', 'discount.approve'), ...data }),
   // 团体合同与名单导入配对
   contractList: (params) => get('/group-contract/list', params),
+  contractPage: (params) => get('/group-contract/page', params),
   contractDetail: (id) => get('/group-contract/' + id),
   contractSave: (data) => post('/group-contract/save', { ...ctx('group-contract', 'contract.save'), ...data }),
   contractStatus: (data) => post('/group-contract/status', { ...ctx('group-contract', 'contract.status'), ...data }),

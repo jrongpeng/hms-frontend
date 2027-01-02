@@ -171,8 +171,21 @@ const statusTag = (s) => s === 1 ? 'success' : s === 2 ? 'warning' : 'info'
 const examTypeName = (c) => examTypes.value.find((t) => t.itemCode === c)?.itemName || c || '-'
 
 async function fetchContracts(params = {}) {
+  // S2-P1-1：改服务端分页（列头逐列筛选一并交给后端，分页与筛选不再互相打架）
+  const pn = Number(params.pageNum) || 1
+  const ps = Number(params.pageSize) || 10
+  const clean = (v) => (v === '' || v == null || typeof v === 'object' ? '' : String(v))
+  const query = { current: pn, size: ps }
+  if (clean(params.contractNo)) query.contractNo = clean(params.contractNo)
+  if (clean(params.contractName)) query.contractName = clean(params.contractName)
+  if (clean(params.companyName)) query.companyName = clean(params.companyName)
+  const res = await v2Try(v2Api.contractPage(query), null)
+  if (res && Array.isArray(res.records)) {
+    totalCount.value = Number(res.total) || 0
+    return { list: res.records, total: totalCount.value }
+  }
+  // 接口异常时回退旧全量接口 + 前端切片，保证页面能用
   let rows = await v2Try(v2Api.contractList(), [])
-  // V4：状态等筛选统一由列头双击下拉完成（params 逐列过滤），不再叠加独立筛选控件
   const ignore = new Set(['pageNum', 'pageSize', 'orderBy', 'orderType', '_t'])
   rows = rows.filter((r) => Object.keys(params).every((k) => {
     if (ignore.has(k)) return true
@@ -181,8 +194,6 @@ async function fetchContracts(params = {}) {
     return String(r[k] ?? '').includes(String(v))
   }))
   totalCount.value = rows.length
-  const pn = Number(params.pageNum) || 1
-  const ps = Number(params.pageSize) || 10
   return { list: rows.slice((pn - 1) * ps, pn * ps), total: rows.length }
 }
 
