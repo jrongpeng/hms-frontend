@@ -20,6 +20,7 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" :icon="Search" @click="reloadPending">查询</el-button>
+        <el-button :icon="Download" @click="exportMain">导出</el-button>
           <el-button :icon="Refresh" @click="resetQuery">重置</el-button>
         </el-form-item>
       </el-form>
@@ -35,7 +36,7 @@
         <el-button :icon="View" :disabled="!selected.length" @click="previewSelected">预览选中单据</el-button>
         <span class="text-muted">已选 {{ selected.length }} 人</span>
       </div>
-<el-table :data="pending" border size="small" v-loading="pendingLoading" row-key="orderId"
+<el-table class="exp-main" :data="pending" border size="small" v-loading="pendingLoading" row-key="orderId"
         @selection-change="(rows) => selected = rows">
         <el-table-column type="selection" width="46" />
         <el-table-column prop="peNo" label="体检号" width="170" />
@@ -140,7 +141,14 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search, Refresh, Printer, View } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
+/* 顶部「导出」：按 DOM 导出当前页表格（打印待办） */
+function exportMain () {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '打印待办_当前页' })
+  if (r.ok) ElMessage.success(`已导出当前页 ${r.rows} 行`)
+  else ElMessage.warning(r.msg || '导出失败')
+}
+import { Search, Refresh, Printer, View, Download } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 import { medApi, medTry, logAction, sexText } from '@/utils/medicare'
 import { colorOfRow } from '@/utils/personStatus'

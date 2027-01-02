@@ -3,8 +3,9 @@
     <div class="rc-bar">
       <span class="rc-title"><span :style="{ color: colorOfRow(row) }">{{ row.personName }}</span> · {{ row.comboName || '未指定套餐' }} 的组合项目明细</span>
       <el-button link type="primary" size="small" :loading="loading" @click="load">刷新</el-button>
+        <el-button link type="primary" size="small" :icon="Download" @click="exportMain">导出</el-button>
     </div>
-    <el-table :data="items" border size="small" max-height="260" v-loading="loading">
+    <el-table class="exp-main" :data="items" border size="small" max-height="260" v-loading="loading">
       <el-table-column type="index" label="#" width="44" align="center" />
       <el-table-column prop="comboCode" label="组合编码" width="120" />
       <el-table-column prop="comboName" label="组合项目名称" min-width="180" show-overflow-tooltip />
@@ -26,6 +27,15 @@ import { ref, onMounted } from 'vue'
 import { medApi, medTry, money } from '@/utils/medicare'
 import { colorOfRow } from '@/utils/personStatus'
 import { sortCombos } from '@/utils/sortText'
+import { ElMessage } from 'element-plus'
+import { Download } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
+/* 顶部「导出」：按 DOM 导出当前页表格 */
+function exportMain () {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '单位组合_当前页' })
+  if (r.ok) ElMessage.success(`已导出当前页 ${r.rows} 行`)
+  else ElMessage.warning(r.msg || '导出失败')
+}
 const props = defineProps({ row: { type: Object, required: true } })
 const loading = ref(false)
 const items = ref([])

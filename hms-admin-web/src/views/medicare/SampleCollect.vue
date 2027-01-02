@@ -22,6 +22,7 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" :icon="Search" @click="reload">查询</el-button>
+        <el-button :icon="Download" @click="exportMain">导出</el-button>
           <el-button :icon="Refresh" @click="reset">重置</el-button>
         </el-form-item>
       </el-form>
@@ -33,7 +34,7 @@
         <el-tag v-if="selected.length" type="primary">已选 {{ selected.length }} 项</el-tag>
         <span class="text-muted">同类型同容器将合管生成样本</span>
       </div>
-<el-table :data="rows" border size="small" v-loading="loading" row-key="rowKey"
+<el-table class="exp-main" :data="rows" border size="small" v-loading="loading" row-key="rowKey"
         @selection-change="(v) => selected = v">
         <el-table-column type="selection" width="46" />
         <el-table-column prop="examNo" label="体检号" width="160" />
@@ -62,7 +63,14 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Search, Refresh, Check } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
+/* 顶部「导出」：按 DOM 导出当前页表格 */
+function exportMain () {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '集采样本登记_当前页' })
+  if (r.ok) ElMessage.success(`已导出当前页 ${r.rows} 行`)
+  else ElMessage.warning(r.msg || '导出失败')
+}
+import { Search, Refresh, Check, Download } from '@element-plus/icons-vue'
 import { medApi, medTry, logAction } from '@/utils/medicare'
 import { colorOfRow } from '@/utils/personStatus'
 

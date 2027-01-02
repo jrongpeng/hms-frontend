@@ -77,10 +77,11 @@
         <div class="bar-right">
           <el-button :icon="Search" @click="reload">查询</el-button>
           <el-button :icon="Refresh" @click="loadAll">刷新</el-button>
+        <el-button :icon="Download" @click="exportMain">导出</el-button>
         </div>
       </div>
       <div class="tbl">
-        <el-table :data="logs" size="small" border height="100%" :empty-text="loading ? '加载中…' : '暂无访问记录'">
+        <el-table class="exp-main" :data="logs" size="small" border height="100%" :empty-text="loading ? '加载中…' : '暂无访问记录'">
           <el-table-column prop="createdAt" label="时间" width="150" />
           <el-table-column prop="peNo" label="体检号" width="140" />
           <el-table-column prop="actionName" label="动作" width="96" />
@@ -112,7 +113,14 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Printer, CopyDocument, Search, Refresh, EditPen } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
+/* 顶部「导出」：按 DOM 导出当前页表格 */
+function exportMain () {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '自助访问记录_当前页' })
+  if (r.ok) ElMessage.success(`已导出当前页 ${r.rows} 行`)
+  else ElMessage.warning(r.msg || '导出失败')
+}
+import { Printer, CopyDocument, Search, Refresh, EditPen, Download } from '@element-plus/icons-vue'
 import { selfApi, RESULT_TAG, RESULT_NAME } from '@/utils/self'
 
 const entry = ref({})
