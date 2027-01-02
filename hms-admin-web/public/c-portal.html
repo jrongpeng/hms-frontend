@@ -101,6 +101,11 @@
   .appt .t { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 600; }
   .appt .l { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
   .appt .a { margin-top: 8px; display: flex; gap: 8px; justify-content: flex-end; }
+  .resched { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    margin: 12px 0 4px; padding: 9px 11px; border-radius: 10px; font-size: 12px; line-height: 1.6;
+    background: #fff8e8; border: 1px solid #f3d9a4; color: #8a6a1f; }
+  .resched b { color: #b5751a; }
+  .resched .x { color: #0f766e; cursor: pointer; white-space: nowrap; font-weight: 600; }
 
   .qa { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
   .qa .q { font-size: 13px; }
@@ -224,6 +229,17 @@
              padding: 9px 12px; font-size: 12px; color: #33475f; line-height: 1.8; margin-bottom: 10px; }
   .cmp-sum b { color: var(--teal-d); }
   .cmp-tools { display: flex; gap: 8px; margin-bottom: 10px; }
+  .gap-hd { background: #f4f8fc; border-left: 3px solid var(--teal); border-radius: 8px;
+            padding: 9px 12px; font-size: 12px; color: #33475f; line-height: 1.8; margin-bottom: 10px; }
+  .gap-hd b { color: var(--teal-d); }
+  .gap-list { display: flex; flex-direction: column; gap: 8px; }
+  .gap-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; }
+  .gap-row .h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .gap-row .h span { word-break: break-all; }
+  .gap-row .h em { font-style: normal; color: #8a6a1f; font-size: 11.5px; white-space: nowrap; }
+  .gap-row .s { margin-top: 4px; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+  .gap-row .a { margin-top: 7px; display: flex; justify-content: flex-end; }
+  .gapi { border-color: #e6d3a8 !important; color: #8a6a1f !important; background: #fffaf0 !important; }
   .cmp-tools .tg { font-size: 11.5px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
                    background: #fff; color: var(--muted); cursor: pointer; }
   .cmp-tools .tg.on { border-color: var(--teal); background: #e6f7f4; color: var(--teal-d); font-weight: 600; }
@@ -295,6 +311,8 @@
       <div class="sec-t"><span>1. 选择套餐</span><span class="more" id="pkgRefresh">换一批</span></div>
       <div class="pkgs-hint" id="pkgHint"></div>
       <div class="pkgs" id="pkgs"></div>
+
+      <div class="resched hide" id="reschedBar"></div>
 
       <div class="sec-t"><span>2. 选择日期</span><span class="muted" id="availHint"></span></div>
       <div class="days" id="days"></div>
@@ -429,6 +447,17 @@
     </div>
   </div>
 
+  <!-- 加项推荐 -->
+  <div class="sheet hide" id="sheetGap">
+    <div class="sheet-hd"><button id="gapBack">‹ 返回</button><b>这个套餐够查吗</b><button id="gapClose">关闭</button></div>
+    <div class="sheet-bd">
+      <div class="gap-hd" id="gapHead">正在比对同类套餐…</div>
+      <div class="gap-list" id="gapList"></div>
+      <div class="tip" id="gapNote"></div>
+      <div style="padding:12px 0 4px"><button class="btn" id="gapDone" style="width:100%">知道了，去选日期</button></div>
+    </div>
+  </div>
+
   <div class="foot">本页仅展示本人信息，请勿截图转发他人</div>
 </div>
 
@@ -437,7 +466,7 @@
 (function () {
   var state = {
     token: '', no: '', mode: 'H5', wxReady: false,
-    pkgs: [], pkgsAll: [], pkgPage: 0, pkgSel: null, days: [], daySel: '', slotSel: '', cancelNo: '',
+    pkgs: [], pkgsAll: [], pkgPage: 0, pkgSel: null, days: [], daySel: '', slotSel: '', cancelNo: '', reschedNo: '',
     score: 0, tags: [], ticket: null, reportReady: false,
     quiz: { qs: [], answers: {}, loaded: false, recommend: [] },
     member: null,
@@ -553,7 +582,8 @@
       return '<div class="pkg' + (state.pkgSel && String(p.id) === String(state.pkgSel.id) ? ' on' : '') + '" data-id="' + p.id + '">' +
         '<div class="t"><span>' + esc(p.name) + '</span><em>' + money(p.price) + '</em></div>' +
         '<div class="d">' + esc(p.category || '') + (p.crowd ? ' · ' + esc(p.crowd) : '') + '</div>' +
-        '<div class="pk-foot"><span class="cpick' + (on ? ' on' : '') + '" data-cmp="' + p.id + '">' + (on ? '✓ 已加入对比' : '＋ 加入对比') + '</span></div>' +
+        '<div class="pk-foot"><span class="cpick gapi" data-gap="' + p.id + '">够查吗</span>' +
+        '<span class="cpick' + (on ? ' on' : '') + '" data-cmp="' + p.id + '">' + (on ? '✓ 已加入对比' : '＋ 加入对比') + '</span></div>' +
         '</div>';
     }).join('');
     Array.prototype.forEach.call($('pkgs').querySelectorAll('.pkg'), function (el) {
@@ -563,6 +593,12 @@
         state.pkgSel = hit ? { id: hit.id, name: hit.name, price: hit.price } : { id: id, name: '', price: null };
         hide($('picked'));
         renderPkgs(); syncBook();
+      });
+    });
+    Array.prototype.forEach.call($('pkgs').querySelectorAll('[data-gap]'), function (el) {
+      el.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openGap(el.getAttribute('data-gap'));
       });
     });
     Array.prototype.forEach.call($('pkgs').querySelectorAll('.cpick'), function (el) {
@@ -612,6 +648,56 @@
       renderCmp();
     });
   }
+  // ------------------------------------------------------------ 加项推荐
+  function openGap(id) {
+    show($('mask'));
+    $('maskTxt').textContent = '正在比对同类套餐…';
+    $('gapHead').textContent = '正在比对同类套餐…';
+    $('gapList').innerHTML = '';
+    api('/c/portal/package/gap?pkgId=' + encodeURIComponent(id) + '&limit=6').then(function (j) {
+      hide($('mask'));
+      if (j.code !== '0') { tip2(j.message || '加载失败'); return; }
+      renderGap(j.data || {});
+      show($('sheetGap'));
+    });
+  }
+  function renderGap(d) {
+    var base = d.base || {};
+    $('gapHead').innerHTML = '<b>' + esc(base.name || '') + '</b> ' + money(base.price) +
+      '<br>拿它和「同性别、价格是你 1~' + (2.5) + ' 倍」的 ' + (d.poolSize || 0) + ' 个同类套餐比，下面这些项别人有、你没有。';
+    var list = d.list || [];
+    $('gapList').innerHTML = list.length ? list.map(function (g) {
+      var up = (g.upgradeFrom == null || g.upgradeFrom <= 0) ? '' : '＋' + money(g.upgradeFrom);
+      return '<div class="gap-row"><div class="h"><span>' + esc(g.comboName) + '</span><em>' + up + '</em></div>' +
+        '<div class="s">' + (g.dept ? '科室：' + esc(g.dept) + ' · ' : '') + esc(g.hint || '') + '</div>' +
+        (g.cheapestPkgId ? '<div class="a"><button class="btn small ghost" data-goto="' + g.cheapestPkgId +
+          '" data-name="' + esc(g.cheapestPkg || '') + '" data-price="' + (g.cheapestPrice == null ? '' : g.cheapestPrice) +
+          '">看含这项的套餐</button></div>' : '') +
+        '</div>';
+    }).join('') : '<div class="empty">没有明显缺失项</div>';
+    $('gapNote').textContent = d.note || '';
+    Array.prototype.forEach.call($('gapList').querySelectorAll('[data-goto]'), function (el) {
+      el.addEventListener('click', function () {
+        var id = el.getAttribute('data-goto');
+        var hit = state.pkgsAll.filter(function (x) { return String(x.id) === String(id); })[0];
+        if (hit) {
+          state.pkgSel = { id: hit.id, name: hit.name, price: hit.price };
+        } else {
+          // 该套餐可能不在当前这一批里：用接口返回的名称与全价兜底，保证底部按钮立即生效
+          state.pkgSel = { id: id, name: el.getAttribute('data-name') || '', price: el.getAttribute('data-price') || null };
+        }
+        hide($('picked'));
+        renderPkgs(); syncBook();
+        closeSheet('sheetGap');
+      });
+    });
+  }
+  ['gapBack', 'gapClose', 'gapDone'].forEach(function (k) {
+    var el = $(k);
+    if (el) el.addEventListener('click', function () { closeSheet('sheetGap'); });
+  });
+
+  // ------------------------------------------------------------ 加项推荐 end
   function renderCmp() {
     var d = state.cmpData;
     if (!d) return;
@@ -715,21 +801,53 @@
   function syncBook() {
     var btn = $('bookBtn');
     var p = state.pkgSel;
-    if (p) {
-      var parts = [];
-      if (state.daySel) parts.push(state.daySel);
-      if (state.slotSel) parts.push(state.slotSel);
-      btn.textContent = '提交预约 · ' + (p.name || '已选套餐') + (parts.length ? '（' + parts.join(' ') + '）' : '');
+    var parts = [];
+    if (state.daySel) parts.push(state.daySel);
+    if (state.slotSel) parts.push(state.slotSel);
+    var tail = parts.length ? '（' + parts.join(' ') + '）' : '';
+    if (state.reschedNo) {
+      btn.textContent = '确认改约' + tail;
+    } else if (p) {
+      btn.textContent = '提交预约 · ' + (p.name || '已选套餐') + tail;
     } else {
       btn.textContent = '提交预约';
     }
-    btn.disabled = !(state.pkgSel && state.daySel && state.slotSel);
+    btn.disabled = state.reschedNo
+      ? !(state.daySel && state.slotSel)
+      : !(state.pkgSel && state.daySel && state.slotSel);
+  }
+  function clearResched() {
+    state.reschedNo = '';
+    if ($('reschedBar')) { hide($('reschedBar')); $('reschedBar').innerHTML = ''; }
+    syncBook(); loadMine();
   }
 
   $('bookBtn').addEventListener('click', function () {
     hide($('bookErr')); hide($('bookOk'));
-    if (!state.pkgSel || !state.daySel || !state.slotSel) { tip($('bookErr'), '请先选套餐、日期和时段'); return; }
-    var btn = $('bookBtn'); btn.disabled = true; btn.textContent = '提交中…';
+    var btn = $('bookBtn'); btn.disabled = true;
+    if (state.reschedNo) {
+      if (!state.daySel || !state.slotSel) { tip($('bookErr'), '请先选择新的日期和时段'); syncBook(); return; }
+      btn.textContent = '改约中…';
+      post('/c/appoint/reschedule', {
+        token: state.token, appointmentNo: state.reschedNo,
+        appointDate: state.daySel, timeSlot: state.slotSel
+      }).then(function (j) {
+        if (j.code !== '0') { syncBook(); tip($('bookErr'), j.message || '改约失败'); return; }
+        var dd = j.data || {};
+        tip($('bookOk'), (dd.message || ('改约成功：' + state.daySel + ' ' + state.slotSel)) + '，新单号 ' + dd.appointmentNo);
+        state.reschedNo = '';
+        if ($('reschedBar')) { hide($('reschedBar')); $('reschedBar').innerHTML = ''; }
+        state.slotSel = '';
+        renderSlots(); syncBook();
+        loadMine(); loadAvailable();
+      }).catch(function () {
+        syncBook();
+        tip($('bookErr'), '网络异常，请稍后再试');
+      });
+      return;
+    }
+    if (!state.pkgSel || !state.daySel || !state.slotSel) { tip($('bookErr'), '请先选套餐、日期和时段'); syncBook(); return; }
+    btn.textContent = '提交中…';
     post('/c/appoint/book', {
       token: state.token, packageId: Number(state.pkgSel.id),
       appointDate: state.daySel, timeSlot: state.slotSel, remark: $('remark').value.trim()
@@ -760,7 +878,10 @@
           '<div class="l">' + (a.pkgName ? esc(a.pkgName) : '未选套餐') + ' · 单号 ' + esc(a.appointmentNo) + '</div>' +
           (a.checkinAt ? '<div class="l">到检时间 ' + esc(a.checkinAt) + '</div>' : '') +
           (a.statusName === '已取消' && a.cancelReason ? '<div class="l">取消原因：' + esc(a.cancelReason) + '</div>' : '') +
-          (a.cancellable ? '<div class="a"><button class="btn small danger" data-cancel="' + esc(a.appointmentNo) + '">取消预约</button></div>' : '') +
+          (a.reschedulable ? '<div class="a">' +
+            (state.reschedNo === a.appointmentNo ? '<button class="btn small ghost" data-noresched="1">不改了</button>' : '') +
+            '<button class="btn small" data-resched="' + esc(a.appointmentNo) + '">改约</button>' +
+            '<button class="btn small danger" data-cancel="' + esc(a.appointmentNo) + '">取消预约</button></div>' : '') +
           (state.cancelNo === a.appointmentNo ?
             '<div class="a" style="flex-direction:column;align-items:flex-start;gap:6px">' +
             '<span class="muted">确认放弃这个号源？取消后号源会释放给其他人。</span>' +
@@ -769,6 +890,21 @@
             '<button class="btn small danger" data-docancel="' + esc(a.appointmentNo) + '">确认取消</button></span></div>' : '') +
           '</div>';
       }).join('');
+      Array.prototype.forEach.call($('mine').querySelectorAll('[data-resched]'), function (el) {
+        el.addEventListener('click', function () {
+          state.reschedNo = el.getAttribute('data-resched');
+          $('reschedBar').innerHTML = '<span>正在为 <b>' + esc(state.reschedNo) + '</b> 改约：在上面选好新的日期与时段，再点下面按钮确认。</span>' +
+            '<span class="x" id="reschedOff">退出改约</span>';
+          show($('reschedBar'));
+          $('reschedOff').addEventListener('click', clearResched);
+          syncBook();
+          loadMine();
+          var d = $('days'); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        });
+      });
+      Array.prototype.forEach.call($('mine').querySelectorAll('[data-noresched]'), function (el) {
+        el.addEventListener('click', clearResched);
+      });
       Array.prototype.forEach.call($('mine').querySelectorAll('[data-cancel]'), function (el) {
         el.addEventListener('click', function () {
           state.cancelNo = el.getAttribute('data-cancel');
