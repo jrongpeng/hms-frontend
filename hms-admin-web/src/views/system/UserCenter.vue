@@ -28,6 +28,13 @@
       </div>
     </div>
 
+    <div v-if="myScope" class="uc-mine">
+      <span class="um-label">我的数据范围</span>
+      <span class="um-val" :class="{ danger: myScope.denied }">{{ myScopeText }}</span>
+      <span v-if="myScope.anonymous" class="um-hint">当前无登录上下文，按不限制处理</span>
+      <span v-else class="um-hint">仅影响院区/科室隔离与内容级别，不影响账号本身权限</span>
+    </div>
+
     <el-tabs v-model="tab" class="uc-tabs">
       <!-- ============ 用户管理 ============ -->
       <el-tab-pane label="用户管理" name="user">
@@ -349,7 +356,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref, nextTick } from 'vue'
+import { onMounted, ref, computed, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Refresh, MoreFilled, Download } from '@element-plus/icons-vue'
 import ProTable from '@/components/ProTable.vue'
@@ -378,7 +385,7 @@ const uColumns = [
   { prop: 'username', label: '账号 / 姓名', width: 138 },
   { prop: 'roleNames', label: '角色', minWidth: 96, showOverflowTooltip: true },
   { prop: 'status', label: '状态', width: 78, align: 'center' },
-  { prop: 'scopeCount', label: '数据权限', width: 92, align: 'right' },
+  { prop: 'scopeCount', label: '数据权限', width: 106, align: 'right' },
   { prop: 'orgName', label: '归属', width: 108, defaultHidden: true },
   { prop: 'phone', label: '手机号', width: 110, defaultHidden: true },
   { prop: 'jobNo', label: '工号', width: 84, defaultHidden: true },
@@ -440,7 +447,28 @@ async function loadRefs() {
 }
 
 function refreshAll() {
-  loadKpi(); loadRoles(); reloadUser(); reloadScope()
+  loadKpi(); loadRoles(); reloadUser(); reloadScope(); loadMyScope()
+}
+
+// ---------- 我的数据范围（执行层实际生效值） ----------
+const myScope = ref(null)
+const LEVEL_TEXT = { 1: '完整查看', 2: '仅项目结果', 3: '不可查看' }
+const myScopeText = computed(() => {
+  const s = myScope.value
+  if (!s) return '—'
+  const lv = LEVEL_TEXT[Number(s.dataLevel)] || '完整查看'
+  if (s.denied) return `${lv} · 全部数据不可见`
+  const ids = s.campusIds || []
+  const depts = s.deptNames || []
+  if (Number(s.scopeType) === 2 && ids.length) {
+    const names = ids.map((id) => campusList.value.find((c) => String(c.id) === String(id))?.campusName || String(id))
+    return `${lv} · 院区：${names.join('、')}`
+  }
+  if (Number(s.scopeType) === 3 && depts.length) return `${lv} · 科室：${depts.join('、')}`
+  return `${lv} · 全院`
+})
+async function loadMyScope() {
+  try { myScope.value = await systemApi.scopeEffective() } catch (e) { myScope.value = null }
 }
 
 // ---------- 用户抽屉 ----------
@@ -668,6 +696,7 @@ onMounted(async () => {
   await loadRefs()
   loadKpi()
   loadRoles()
+  loadMyScope()
 })
 </script>
 
@@ -681,6 +710,11 @@ onMounted(async () => {
 .uc-kpis .kpi.hi .kv { color: #0f766e; }
 .uc-kpis .kpi.hot { border-color: #dd4a3a44; background: #fef4f3; }
 .uc-kpis .kpi.hot .kv { color: #dd4a3a; }
+.uc-mine { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 10px; border: 1px dashed #0f766e55; border-radius: 8px; background: #f7fbfa; }
+.uc-mine .um-label { font-size: 11.5px; font-weight: 600; color: #0f766e; }
+.uc-mine .um-val { font-size: 12px; font-weight: 600; color: #111827; }
+.uc-mine .um-val.danger { color: #dd4a3a; }
+.uc-mine .um-hint { font-size: 11px; color: #9ca3af; }
 .uc-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .bar-hint { font-size: 11.5px; color: #9ca3af; }
 .role-table { width: 100%; }

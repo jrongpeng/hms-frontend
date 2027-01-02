@@ -211,6 +211,8 @@ export const systemApi = {
   scopeOfUser: (userId) => request.get(`/admin/v2/system/data-scope/user/${userId}`),
   scopeSave: (userId, rows) => request.post(`/admin/v2/system/data-scope/user/${userId}`, { rows }),
   scopeDelete: (id) => request.delete(`/admin/v2/system/data-scope/${id}`),
+  // 当前登录账号生效的数据范围（来自执行层，用于页面提示与越权排查）
+  scopeEffective: () => request.get('/admin/v2/data-scope/effective', { silent: true }),
   // 参考数据
   campus: () => request.get('/admin/v2/system/ref/campus'),
   dept: () => request.get('/admin/v2/system/ref/dept'),
