@@ -274,5 +274,9 @@ export const lisApi = {
 export const integrationApi = {
   signStatus: () => request.get('/admin/v2/integration/sign/status', { silent: true }),
   cStatus: () => request.get('/admin/v2/integration/c/status', { silent: true }),
-  cQrcode: (target = 'entry', no = '') => request.get('/admin/v2/integration/c/qrcode', { params: { target, no }, silent: true })
+  cQrcode: (target = 'entry', no = '') => request.get('/admin/v2/integration/c/qrcode', { params: { target, no }, silent: true }),
+  /** 签名证书信息（密钥库、别名、主体、有效期、是否自签） */
+  signCert: () => request.get('/admin/v2/integration/sign/cert', { silent: true }),
+  /** 验签：对该体检号的报告做一次签名并校验完整性 */
+  signVerify: (no) => request.get('/admin/v2/integration/sign/verify', { params: { no }, silent: true })
 }

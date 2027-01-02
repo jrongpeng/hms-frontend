@@ -32,7 +32,7 @@
         <dl class="sa-kv">
           <div><dt>当前模式</dt><dd>{{ sign.modeText || '—' }}</dd></div>
           <div><dt>第三方服务商</dt><dd>{{ sign.provider || '未配置' }}</dd></div>
-          <div><dt>证书别名</dt><dd>{{ sign.certAlias || '未配置' }}</dd></div>
+          <div><dt>证书别名</dt><dd>{{ signCert.alias || sign.certAlias || '未配置' }}</dd></div>
         </dl>
         <div v-if="sign.missing && sign.missing.length" class="sa-alert">
           <span class="sa-alert-t">还缺：</span>
@@ -70,6 +70,28 @@
         <p class="sa-note">{{ cend.note }}</p>
       </section>
     </div>
+
+    <!-- 签名证书与验签 -->
+    <section class="sa-card sa-cert">
+      <header class="sa-card-hd">
+        <span class="sa-card-title">签名证书与验签</span>
+        <span class="sa-chip" :class="signCert.ready ? 'ok' : 'warn'">{{ signCert.ready ? '证书可用' : '无证书' }}</span>
+      </header>
+      <dl class="sa-kv sa-kv-4">
+        <div><dt>证书主体</dt><dd class="sa-ellip" :title="signCert.subject">{{ signCert.subject || '—' }}</dd></div>
+        <div><dt>有效期至</dt><dd>{{ fmtDate(signCert.notAfter) }}</dd></div>
+        <div><dt>证书类型</dt><dd>{{ signCert.selfSigned ? '自签（测试用）' : 'CA 签发' }}</dd></div>
+        <div><dt>密钥库</dt><dd class="sa-ellip" :title="signCert.keystore">{{ signCert.alias || '—' }}</dd></div>
+      </dl>
+      <div class="sa-verify">
+        <el-input v-model="verifyNo" size="small" placeholder="体检号" clearable style="width: 200px" />
+        <el-button size="small" class="sa-btn" @click="doVerify">验签测试</el-button>
+        <span v-if="verifyResult" class="sa-verify-r" :class="verifyResult.ok ? 'ok' : 'bad'">
+          {{ verifyResult.text }}
+        </span>
+      </div>
+      <p class="sa-note">验签流程：按体检号生成报告 PDF → 用当前证书做数字签名 → 再反向校验签名完整性（SHA-256 / CADES）。自签证书仅用于内部测试，正式对外需换成 CA 签发证书。</p>
+    </section>
 
     <!-- 入口二维码 -->
     <section class="sa-card sa-qr">
@@ -127,6 +149,9 @@ const entryQr = ref('')
 const reportQr = ref('')
 const reportUrl = ref('')
 const visitNo = ref('')
+const signCert = ref({ ready: false, subject: '', notAfter: null, selfSigned: false, keystore: '', alias: '' })
+const verifyNo = ref('')
+const verifyResult = ref(null)
 
 const signModeOptions = [
   { value: 'GM', label: '国密 SM2/SM3' },
@@ -179,6 +204,45 @@ async function saveParam(key, value) {
 async function refreshAll() {
   await loadSign()
   await loadCend()
+  await loadCert()
+}
+
+/** 证书信息 */
+async function loadCert() {
+  try {
+    const d = await integrationApi.signCert()
+    if (d) signCert.value = { ...signCert.value, ...d }
+  } catch (e) { /* 保持空态 */ }
+}
+
+/** 验签测试：对该体检号生成签名并校验 */
+async function doVerify() {
+  const no = verifyNo.value.trim()
+  if (!no) { ElMessage.warning('请输入体检号'); return }
+  verifyResult.value = { ok: false, text: '验签中…' }
+  try {
+    const d = await integrationApi.signVerify(no)
+    if (!d) { verifyResult.value = { ok: false, text: '验签接口无返回' }; return }
+    if (d.ok) {
+      const first = (d.signatures || [])[0] || {}
+      verifyResult.value = {
+        ok: true,
+        text: `验签通过：${d.count} 个签名域，${first.algorithm || 'SHA-256'}，签署时间 ${first.signDate || '—'}`
+      }
+    } else {
+      verifyResult.value = { ok: false, text: d.message || `验签未通过：共 ${d.count || 0} 个签名域` }
+    }
+  } catch (e) {
+    verifyResult.value = { ok: false, text: '验签失败，请检查后端日志' }
+  }
+}
+
+function fmtDate(ms) {
+  if (!ms) return '—'
+  const d = new Date(Number(ms))
+  if (isNaN(d.getTime())) return '—'
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 function goParam() {
   router.push('/system')
@@ -213,6 +277,14 @@ onMounted(refreshAll)
 .sa-alert-i { margin-right: 10px; }
 .sa-note { margin: 12px 0 0; font-size: 12px; color: #6b7c93; line-height: 1.75; }
 .sa-qr { margin-top: 14px; }
+.sa-cert { margin-top: 14px; }
+.sa-kv-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sa-verify { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.sa-verify-r { font-size: 12.5px; font-weight: 600; }
+.sa-verify-r.ok { color: #0f766e; }
+.sa-verify-r.bad { color: #b42318; }
+.sa-btn, .sa-btn.el-button { background: #0f766e; border-color: #0f766e; color: #fff; }
+.sa-btn:hover, .sa-btn.el-button:hover { background: #0e6d66; border-color: #0e6d66; }
 .sa-hint { font-size: 12px; color: #8896a8; }
 .sa-qr-wrap { display: flex; gap: 26px; flex-wrap: wrap; }
 .sa-qr-box { display: flex; align-items: center; gap: 14px; }
