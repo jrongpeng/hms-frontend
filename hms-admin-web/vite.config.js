@@ -16,6 +16,7 @@ export default defineConfig({
       const target = process.env.VITE_BACKEND || 'http://127.0.0.1:8079'
       return {
         '/admin': { target, changeOrigin: true },
+        '/c/report': { target, changeOrigin: true },
         '/open': { target, changeOrigin: true },
         '/api': { target, changeOrigin: true },
         '/jmreport': { target, changeOrigin: true },
