@@ -395,7 +395,7 @@
       <div id="qaList"></div>
       <div class="sec-t"><span>常见异常怎么看</span><span class="muted">8 条</span></div>
       <div class="faq" id="faq"></div>
-      <div class="tip">以上是通用健康科普，不能替代医生对你的诊断；指标异常请以体检中心总检医师意见为准。</div>
+      <div class="tip" id="faqNote">以上是通用健康科普，不能替代医生对你的诊断；指标异常请以体检中心总检医师意见为准。</div>
 
       <div class="tip">医生一般 1 个工作日内答复；急症或剧烈不适请直接就医，不要等待线上答复。</div>
     </div>
@@ -641,11 +641,21 @@
   ];
   function renderFaq() {
     var box = $('faq');
-    if (!box || box.dataset.done) return;
+    if (!box) return;
+    api('/c/portal/faq').then(function (j) {
+      var items = (j && j.code === '0' && (j.data || {}).list) ? j.data.list : FAQ_ITEMS;
+      paintFaq(box, items);
+      if (j && j.code === '0' && j.data && j.data.note) {
+        var nt = document.getElementById('faqNote');
+        if (nt) nt.textContent = j.data.note;
+      }
+    }).catch(function () { paintFaq(box, FAQ_ITEMS); });
+  }
+  function paintFaq(box, items) {
     box.dataset.done = '1';
-    box.innerHTML = FAQ_ITEMS.map(function (f, i) {
+    box.innerHTML = items.map(function (f, i) {
       return '<div class="q" data-i="' + i + '"><b><span>' + esc(f.q) + '</span><em>展开</em></b>' +
-        '<div class="a">' + f.a + '</div></div>';
+        '<div class="a">' + (f.a || '') + '</div></div>';
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('.q'), function (el) {
       el.addEventListener('click', function () {
