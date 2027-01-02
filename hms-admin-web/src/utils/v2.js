@@ -92,6 +92,10 @@ export const v2Api = {
   contractDetail: (id) => get('/group-contract/' + id),
   contractSave: (data) => post('/group-contract/save', { ...ctx('group-contract', 'contract.save'), ...data }),
   contractStatus: (data) => post('/group-contract/status', { ...ctx('group-contract', 'contract.status'), ...data }),
+  contractPackageList: (contractId) => get('/group-contract/package/list', { contractId }),
+  contractPackageOptions: () => get('/group-contract/package/options'),
+  contractPackageSave: (data) => post('/group-contract/package/save', { ...ctx('group-contract', 'contract.package.save'), ...data }),
+  contractPackageDelete: (data) => post('/group-contract/package/delete', { ...ctx('group-contract', 'contract.package.delete'), ...data }),
   // 主数据·检查单（主子表）
   checkSheetList: (params) => get('/md/check-sheet/list', params),
   checkSheetNextCode: () => get('/md/check-sheet/next-code'),

@@ -9,6 +9,7 @@
         <el-tag :type="statusTag(scope.row.status)" size="small">{{ scope.row.statusName }}</el-tag>
       </template>
       <template #col-examType="scope">{{ examTypeName(scope.row.examType) }}</template>
+      <template #col-period="scope">{{ periodText(scope.row) }}</template>
       <template #actions="scope">
         <el-button link type="primary" size="small" @click="openDetail(scope.row)">详情 / 名单</el-button>
         <el-button link type="warning" size="small" :disabled="scope.row.status === 3" @click="toggleStatus(scope.row, 2)">冻结</el-button>
@@ -51,12 +52,17 @@
         <el-descriptions-item label="有效期止">{{ current?.endDate }}</el-descriptions-item>
         <el-descriptions-item label="体检类型">{{ examTypeName(current?.examType) }}</el-descriptions-item>
       </el-descriptions>
-<div class="card-title">合同套餐 <span class="text-muted">名单套餐名称与此完全一致时自动分配</span></div>
-      <el-table :data="packages" border size="small" class="mb12">
+<div class="card-title">合同套餐 <span class="text-muted">名单套餐名称与此完全一致时自动分配</span>
+        <el-button size="small" type="primary" @click="openAddPackage">＋ 配套餐</el-button>
+      </div>
+      <el-table :data="packages" border size="small" class="mb12" max-height="200">
         <el-table-column prop="packageName" label="套餐名称" min-width="180" />
         <el-table-column prop="examType" label="体检类型" width="120"><template #default="s">{{ examTypeName(s.row.examType) }}</template></el-table-column>
         <el-table-column prop="price" label="价格(¥)" width="110" />
         <el-table-column prop="shareScope" label="共享范围" width="120"><template #default="s">{{ s.row.shareScope === 1 ? '分院独享' : '全院共享' }}</template></el-table-column>
+        <el-table-column label="操作" width="80">
+          <template #default="s"><el-button link type="danger" size="small" @click="removePackage(s.row)">移除</el-button></template>
+        </el-table-column>
       </el-table>
 <div class="card-title">名单与套餐配对
         <div class="inline-actions">
@@ -86,6 +92,29 @@
         </el-table-column>
       </el-table>
     </el-dialog>
+<!-- 合同配套餐 -->
+    <el-dialog v-model="pkgDlg" title="合同配套餐" width="520px" append-to-body>
+      <el-form label-width="96px">
+        <el-form-item label="套餐">
+          <el-select v-model="pkgForm.packageId" filterable clearable style="width:100%" placeholder="从全院套餐选择" @change="onPickPackage">
+            <el-option v-for="p in packageOptions" :key="p.packageId"
+              :label="`${p.packageName}（¥${p.price ?? '-'}）`" :value="p.packageId" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="套餐名称"><el-input v-model="pkgForm.packageName" /></el-form-item>
+        <el-form-item label="价格(¥)"><el-input v-model="pkgForm.price" /></el-form-item>
+        <el-form-item label="共享范围">
+          <el-radio-group v-model="pkgForm.shareScope">
+            <el-radio :label="2">全院共享</el-radio>
+            <el-radio :label="1">分院独享</el-radio>
+          </el-radio-group>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="pkgDlg = false">取消</el-button>
+        <el-button type="primary" @click="savePackage">保存</el-button>
+      </template>
+    </el-dialog>
 <!-- 粘贴名单导入 -->
     <el-dialog v-model="pasteDlg" title="粘贴名单导入（CSV）" width="560px" append-to-body>
       <el-alert type="info" :closable="false" class="mb12" description="每行：姓名,证件号,手机号,部门,套餐名称。套餐名称与合同套餐完全一致时自动分配，不一致进入待配对。" />
@@ -101,8 +130,8 @@
         <el-form-item label="名单姓名">{{ matchRow?.name }}</el-form-item>
         <el-form-item label="名单套餐名">{{ matchRow?.packageName }}</el-form-item>
         <el-form-item label="配对到">
-          <el-select v-model="matchPackage" style="width:100%">
-            <el-option v-for="p in packages" :key="p.id" :label="p.packageName" :value="p.packageName" />
+          <el-select v-model="matchPackage" filterable style="width:100%">
+            <el-option v-for="p in matchOptions()" :key="p" :label="p" :value="p" />
           </el-select>
         </el-form-item>
       </el-form>
@@ -124,14 +153,20 @@ const tableRef = ref()
 const totalCount = ref(0)
 const examTypes = ref([])
 const columns = [
-  { prop: 'contractNo', label: '合同编号', minWidth: 150, search: true },
-  { prop: 'contractName', label: '合同名称', minWidth: 200, search: true },
-  { prop: 'companyName', label: '团体客户', minWidth: 160, search: true },
-  { prop: 'startDate', label: '有效期起', width: 120 },
-  { prop: 'endDate', label: '有效期止', width: 120 },
-  { prop: 'statusName', label: '状态', width: 100 },
-  { prop: 'examType', label: '体检类型', width: 120 }
+  { prop: 'contractNo', label: '合同编号', width: 134, search: true },
+  { prop: 'contractName', label: '合同名称', minWidth: 150, search: true },
+  { prop: 'companyName', label: '团体客户', minWidth: 100, search: true },
+  { prop: 'period', label: '有效期', width: 152 },
+  { prop: 'statusName', label: '状态', width: 70 },
+  { prop: 'examType', label: '体检类型', width: 100 }
 ]
+// 有效期同一年时省略结束年份，避免列内折行
+function periodText(row) {
+  const s = row.startDate || '-'
+  const e = row.endDate || '-'
+  if (s.length >= 10 && e.length >= 10 && s.slice(0, 4) === e.slice(0, 4)) return `${s}~${e.slice(5)}`
+  return `${s}~${e}`
+}
 const statusTag = (s) => s === 1 ? 'success' : s === 2 ? 'warning' : 'info'
 const examTypeName = (c) => examTypes.value.find((t) => t.itemCode === c)?.itemName || c || '-'
 
@@ -185,6 +220,19 @@ const current = ref(null)
 const packages = ref([])
 const rosters = ref([])
 const importResult = ref(null)
+const packageOptions = ref([])
+async function loadPackageOptions() {
+  if (!packageOptions.value.length) {
+    packageOptions.value = await v2Try(v2Api.contractPackageOptions(), [])
+  }
+  return packageOptions.value
+}
+async function refreshDetail() {
+  if (!current.value) return
+  const d = await v2Try(v2Api.contractDetail(current.value.id), null)
+  packages.value = Array.isArray(d?.packages) ? d.packages : []
+  rosters.value = Array.isArray(d?.rosters) ? d.rosters : []
+}
 async function openDetail(row) {
   current.value = row
   const d = await v2Try(v2Api.contractDetail(row.id), null)
@@ -192,7 +240,45 @@ async function openDetail(row) {
   rosters.value = Array.isArray(d?.rosters) ? d.rosters : []
   importResult.value = null
   detailDlg.value = true
+  loadPackageOptions()
   logAction(PAGE, 'contract.detail', `查看合同详情 ${row.contractNo}`)
+}
+
+// 合同配套餐
+const pkgDlg = ref(false)
+const pkgSaving = ref(false)
+const pkgForm = reactive({ packageId: '', packageName: '', price: '', shareScope: 2 })
+function openAddPackage() {
+  pkgForm.packageId = ''; pkgForm.packageName = ''; pkgForm.price = ''; pkgForm.shareScope = 2
+  pkgDlg.value = true
+}
+function onPickPackage(pid) {
+  const hit = packageOptions.value.find((p) => String(p.packageId) === String(pid))
+  if (hit) { pkgForm.packageName = hit.packageName; pkgForm.price = hit.price != null ? String(hit.price) : '' }
+}
+async function savePackage() {
+  if (!pkgForm.packageName) return ElMessage.warning('请选择或填写套餐名称')
+  if (pkgSaving.value) return
+  pkgSaving.value = true
+  // 同名套餐已在该合同里时按覆盖保存，避免重复行
+  const exist = packages.value.find((p) => p.packageName === pkgForm.packageName)
+  const res = await v2Try(v2Api.contractPackageSave({
+    id: exist?.id || '', contractId: current.value.id, packageId: pkgForm.packageId || 0,
+    packageName: pkgForm.packageName, examType: exist?.examType || current.value.examType || 'HEALTH',
+    price: pkgForm.price || 0, shareScope: pkgForm.shareScope
+  }), null)
+  pkgSaving.value = false
+  if (!res) return
+  pkgDlg.value = false
+  await refreshDetail()
+  logAction(PAGE, 'contract.package.save', `合同 ${current.value.contractNo} 配套餐 ${pkgForm.packageName}`)
+  ElMessage.success('套餐已加入合同，名单套餐名与此一致时自动分配')
+}
+async function removePackage(row) {
+  await v2Try(v2Api.contractPackageDelete({ id: row.id }), true)
+  await refreshDetail()
+  logAction(PAGE, 'contract.package.delete', `移除合同套餐 ${row.packageName}`)
+  ElMessage.success('已移除')
 }
 async function downloadTemplate() {
   const tpl = await v2Try(v2Api.rosterTemplate(), {
@@ -231,7 +317,10 @@ const pasteText = ref('')
 async function importFromText() { await doImport(parseCsv(pasteText.value)) }
 async function doImport(rows) {
   if (!rows.length) return ElMessage.warning('未解析到名单行')
-  const names = packages.value.map((p) => p.packageName)
+  await loadPackageOptions()
+  const names = packages.value.length
+    ? packages.value.map((p) => p.packageName)
+    : packageOptions.value.map((p) => p.packageName)
   const existing = rosters.value.slice()
   const cards = new Set(existing.map((r) => r.idCard))
   let auto = 0, pending = 0, reused = 0
@@ -260,7 +349,17 @@ async function doImport(rows) {
 const matchDlg = ref(false)
 const matchRow = ref(null)
 const matchPackage = ref('')
-function openMatch(row) { matchRow.value = row; matchPackage.value = packages.value[0]?.packageName || ''; matchDlg.value = true }
+function matchOptions() {
+  const list = packages.value.map((p) => p.packageName)
+  packageOptions.value.forEach((p) => { if (p.packageName && !list.includes(p.packageName)) list.push(p.packageName) })
+  return list
+}
+async function openMatch(row) {
+  await loadPackageOptions()
+  matchRow.value = row
+  matchPackage.value = matchOptions()[0] || ''
+  matchDlg.value = true
+}
 async function submitMatch() {
   if (!matchPackage.value) return ElMessage.warning('请选择要配对的套餐')
   await v2Try(v2Api.rosterMatch({ contractId: current.value.id, rowId: matchRow.value.id, packageName: matchPackage.value, userName: '管理员' }), null)
