@@ -144,6 +144,8 @@ const routes = [
       { path: 'occ/report', name: 'OccReport', component: () => import('@/views/occ/OccReport.vue'), meta: { title: '职业健康直报', perms: ['exam:register:list'] } },
       { path: 'ai', name: 'AiCenter', component: () => import('@/views/ai/AiCenter.vue'), meta: { title: 'AI 能力中心', perms: ['exam:register:list'] } },
       { path: 'biz/analysis', name: 'BizAnalysis', component: () => import('@/views/biz/Analysis.vue'), meta: { title: '经营分析', perms: ['exam:register:list'] } },
+      // N9 成本模型：项目单位成本 + 套餐实算毛利 + 续签意向
+      { path: 'biz/cost-model', name: 'BizCostModel', component: () => import('@/views/biz/CostModel.vue'), meta: { title: '成本模型', perms: ['exam:register:list'] } },
       { path: 'group-contract', name: 'GroupContract', component: () => import('@/views/enterprise/GroupContract.vue'), meta: { title: '团体合同', perms: ['ent:employee:export'] } },
     { path: 'unit-contract-1', name: 'UnitContract1', component: () => import('@/views/enterprise/UnitContract1.vue'), meta: { title: '单位合同1', perms: ['ent:employee:export'] } },
       { path: 'stats', name: 'Stats', component: () => import('@/views/stats/Stats.vue'), meta: { title: '统计报表', perms: ['report:export'] } },

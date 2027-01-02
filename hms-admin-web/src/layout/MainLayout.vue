@@ -559,6 +559,7 @@ const allMenus = [
     { path: '/qc', title: '室内质控', icon: Histogram },
     { path: '/ai', title: 'AI 能力中心', icon: MagicStick },
     { path: '/biz/analysis', title: '经营分析', icon: Coin },
+    { path: '/biz/cost-model', title: '成本模型', icon: Coin },
     { path: '/medicare/occ-question', title: '职业病问卷', icon: EditPen }
   ] },
   { title: '统计报表', icon: DataAnalysis, perms: ['report:export'], children: [{ path: '/stats', title: '统计报表', icon: DataAnalysis }, { path: '/tat', title: 'TAT 时效', icon: Timer }] },
