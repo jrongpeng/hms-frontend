@@ -15,9 +15,10 @@
           <el-option v-for="c in contractOptions" :key="c.value" :label="c.label" :value="c.value" />
         </el-select>
         <el-button type="primary" :icon="Plus" style="margin-left:8px" @click="openCreate">新增套餐</el-button>
+        <el-button :icon="Download" style="margin-left:8px" @click="exportMain">导出</el-button>
       </div>
-<el-table :data="rows" border size="small" v-loading="loading" row-key="orgComboId"
-        :expand-row-keys="expandedKeys" @expand-change="onExpandChange" class="mt12">
+<el-table class="exp-main mt12" :data="rows" border size="small" v-loading="loading" row-key="orgComboId"
+        :expand-row-keys="expandedKeys" @expand-change="onExpandChange">
         <el-table-column type="expand">
           <template #default="{ row }">
             <div class="detail-wrap">
@@ -144,7 +145,14 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
+/* 顶部「导出」：按 DOM 导出当前页表格 */
+function exportMain () {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '单位套餐_当前页' })
+  if (r.ok) ElMessage.success(`已导出当前页 ${r.rows} 行`)
+  else ElMessage.warning(r.msg || '导出失败')
+}
+import { Plus, Download } from '@element-plus/icons-vue'
 import { medApi, medTry, logAction, money } from '@/utils/medicare'
 import { regApi } from '@/utils/reg'
 import ComboPicker from '@/components/reg/ComboPicker.vue'

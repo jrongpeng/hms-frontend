@@ -64,7 +64,10 @@
         <el-alert type="info" :closable="false" show-icon class="hint-alert"
           title="系统参数中心（sys_param）"
           description="登记必填项、筛选条件记忆、菜单折叠策略、报告下载模式、自助机打印模式、结算与收费模式（settle.charge.mode：结算+收费 / 结算收费分开）、导检单打印方式（print.guide.engine：积木报表 / iText / HTML）、导检单版式（print.guide.layout）、出纸打印机（print.printer.name，留空=虚拟打印存 PDF 到 print.pdf.dir）、体检中心抬头与页脚（print.center.name / nameEn / addr / tel，咨询电话亦在此修改）、导检单重要提示（print.guide.tip）、扫码查报告二维码图片（print.guide.qrcode，可上传图片，留空按体检号自动生成）、关闭标签页是否提示（tab.close.confirm，默认不提示）、智能客服悬浮球显示隐藏（ui.ai.float.show，隐藏后可用该参数再打开；悬浮球本身可拖动、双击复位）、个人最大折扣率均由参数中心统一配置；修改后本地缓存立即刷新并即时生效。" />
-        <el-table :data="paramRows" border size="small">
+                <div style="margin:8px 0">
+          <el-button size="small" :icon="Download" @click="exportMain">导出参数表</el-button>
+        </div>
+<el-table class="exp-main" :data="paramRows" border size="small">
           <el-table-column prop="paramName" label="参数名称" min-width="200" />
           <el-table-column prop="paramKey" label="参数键" min-width="230" />
           <el-table-column prop="groupCode" label="分组" width="100" />
@@ -109,6 +112,14 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { Download } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
+/* 「V2.0 参数中心」页签的导出：按 DOM 导出当前页表格 */
+function exportMain () {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '系统参数_当前页' })
+  if (r.ok) ElMessage.success(`已导出当前页 ${r.rows} 行`)
+  else ElMessage.warning(r.msg || '导出失败')
+}
 import { configApi, safeCall } from '@/api'
 import { v2Api, v2Try, logAction, defaultParams } from '@/utils/v2'
 import { invalidateGuideEngine } from '@/utils/printEngine'
