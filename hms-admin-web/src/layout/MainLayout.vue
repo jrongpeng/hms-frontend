@@ -529,6 +529,7 @@ const allMenus = [
     { path: '/md/occ-advice', title: '主数据·职业病处理意见', icon: FirstAidKit },
     { path: '/md/device', title: '主数据·设备台账', icon: Monitor },
     { path: '/md/device-ops', title: '设备维保工单', icon: Tools },
+    { path: '/md/reagent-doc', title: '试剂出入库', icon: Tickets },
     { path: '/md/reagent', title: '主数据·试剂台账', icon: Box },
     { path: '/md/asset-alert', title: '主数据·临期提醒台账', icon: Bell },
     { path: '/kb/diagnosis', title: '主数据·诊断管理', icon: FirstAidKit }
