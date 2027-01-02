@@ -48,7 +48,7 @@
 </template>
 <script setup>
 import { ref, reactive, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import * as echarts from 'echarts'
+import echarts from '@/utils/echarts'
 import { ElMessage } from 'element-plus'
 import QueryForm from '@/components/QueryForm.vue'
 import ExportButton from '@/components/ExportButton.vue'

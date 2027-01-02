@@ -516,7 +516,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'v
 import { ElMessage } from 'element-plus'
 import { Bell, Download, Printer, Refresh } from '@element-plus/icons-vue'
 import { exportElTableCsv } from '@/utils/exportTable'
-import * as echarts from 'echarts'
+import echarts from '@/utils/echarts'
 import {
   opsApi, ALERT_LEVEL_TAG, HANDLE_STATUS_NAME, RISK_LEVEL_NAME
 } from '@/utils/enterpriseOps'

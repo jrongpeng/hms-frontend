@@ -88,7 +88,6 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import * as echarts from 'echarts'
 import request from '@/utils/request'
 
 const kpis = ref([])
@@ -135,8 +134,16 @@ async function loadDashboard() {
   renderChart(t.map((x) => String(x.date || '').slice(5)), t.map((x) => Number(x.reg || 0)), t.map((x) => Number(x.arr || 0)))
 }
 
-function renderChart(labels, reg, arr) {
+// S2-P1-2：echarts 体积大，改为首屏渲染后再异步加载，避免阻塞控制台首屏
+let echartsLib = null
+async function ensureECharts() {
+  if (!echartsLib) echartsLib = (await import('@/utils/echarts')).default
+  return echartsLib
+}
+
+async function renderChart(labels, reg, arr) {
   if (!trendRef.value) return
+  const echarts = await ensureECharts()
   if (!chart) chart = echarts.init(trendRef.value)
   chart.setOption({
     grid: { left: 38, right: 18, top: 22, bottom: 28 },

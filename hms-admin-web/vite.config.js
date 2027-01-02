@@ -23,5 +23,24 @@ export default defineConfig({
       }
     })()
   },
-  build: { outDir: 'dist', sourcemap: false }
+  build: {
+    outDir: 'dist',
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        // S2-P1-2：大依赖单独成块，首屏只加载 vue 运行时 + 业务代码，其余走缓存
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (id.includes('echarts') || id.includes('zrender')) return 'echarts'
+          if (id.includes('element-plus') || id.includes('@element-plus')) return 'element-plus'
+          if (id.includes('xlsx')) return 'xlsx'
+          if (id.includes('/three/')) return 'three'
+          if (id.includes('pinyin-pro')) return 'pinyin'
+          if (id.includes('vue-router') || id.includes('pinia') || id.includes('/vue/') || id.includes('@vue/')) return 'vue'
+          return 'vendor'
+        }
+      }
+    },
+    chunkSizeWarningLimit: 800
+  }
 })
