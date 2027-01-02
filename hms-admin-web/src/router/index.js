@@ -58,6 +58,8 @@ const routes = [
       { path: 'queue', name: 'Queue', component: () => import('@/views/queue/Queue.vue'), meta: { title: '排队叫号', perms: ['exam:register:list'] } },
       // V2.0 TAT 时效与质控：五段耗时 / 科室工作量 / 超时预警 / 报告抽检 / 阈值配置
       { path: 'tat', name: 'Tat', component: () => import('@/views/tat/Tat.vue'), meta: { title: 'TAT 时效', perms: ['exam:register:list'] } },
+      // V2.0 室内质控（IQC）：质控品维护 / 质控点录入 / Westgard 判读 / L-J 控制图 / 失控处理
+      { path: 'qc', name: 'Qc', component: () => import('@/views/qc/Qc.vue'), meta: { title: '室内质控', perms: ['exam:register:list'] } },
       // V2.0 消息中心：通道配置 / 模板（变量校验）/ 发送与出站记录 / 失败重试 / 黑名单与频次
       { path: 'report-delivery', name: 'ReportDelivery', component: () => import('@/views/report-delivery/ReportDelivery.vue'), meta: { title: '报告交付', perms: ['report:export'] } },
       { path: 'message', name: 'MessageCenter', component: () => import('@/views/message/Message.vue'), meta: { title: '消息中心', perms: ['sys:config:message'] } },
