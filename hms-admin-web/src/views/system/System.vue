@@ -174,6 +174,18 @@ const paramSelects = {
   'settle.charge.mode': [
     { value: 'BOTH', label: '结算+收费（同一界面收款）' },
     { value: 'SEPARATE', label: '结算收费分开（收费台单独收费）' }
+  ],
+  /** 电子签名/签章三模式：国密（SM2/SM3）、RSA、第三方签章服务商 */
+  'sign.mode': [
+    { value: 'GM', label: '国密（SM2/SM3）' },
+    { value: 'RSA', label: 'RSA（SHA-256）' },
+    { value: 'THIRD', label: '第三方签章服务商' }
+  ],
+  /** C 端（受检者自助）交付形态三选一 */
+  'c.end.mode': [
+    { value: 'MINIAPP', label: '微信小程序' },
+    { value: 'MP_H5', label: '公众号 H5' },
+    { value: 'H5', label: '独立 H5（扫码/短信链接）' }
   ]
 }
 const printers = ref([])
