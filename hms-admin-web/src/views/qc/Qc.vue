@@ -1,5 +1,7 @@
 <template>
   <div class="page">
+    <el-tabs v-model="tab" class="qc-tabs">
+      <el-tab-pane label="室内质控" name="iqc">
     <!-- KPI：失控待处理最需要盯 -->
     <div class="qc-kpis">
       <div class="kpi">
@@ -104,15 +106,17 @@
         <el-table-column prop="zScore" label="Z" width="80" />
         <el-table-column label="判读" width="120">
           <template #default="{ row }">
-            <el-tag size="small" :type="statusType(row.status)">{{ statusText(row.status) }}</el-tag>
+            <span class="qc-badge"
+              :class="row.status === 'OUT_OF_CONTROL' ? 'bad' : row.status === 'WARNING' ? 'warn' : 'ok'">
+              {{ statusText(row.status) }}
+            </span>
           </template>
         </el-table-column>
         <el-table-column prop="hitRules" label="命中规则" min-width="140" />
         <el-table-column label="失控处理" min-width="180">
           <template #default="{ row }">
             <template v-if="row.status === 'OUT_OF_CONTROL'">
-              <el-tag v-if="row.handleStatus === 'HANDLED'" size="small" type="success" effect="plain"
-                :title="row.handleAction || ''">已处理</el-tag>
+              <span v-if="row.handleStatus === 'HANDLED'" class="qc-badge ok" :title="row.handleAction || ''">已处理</span>
               <el-button v-else link type="warning" @click="openHandle(row)">登记处理</el-button>
             </template>
             <span v-else class="qc-muted">—</span>
@@ -120,6 +124,191 @@
         </el-table-column>
       </el-table>
     </section>
+      </el-tab-pane>
+
+      <el-tab-pane label="室间质评" name="eqa">
+        <div class="qc-kpis">
+          <div class="kpi">
+            <span class="kv">{{ eqaKpi.batchCount }}</span>
+            <span class="kl">EQA 批次记录</span>
+          </div>
+          <div class="kpi">
+            <span class="kv">{{ eqaKpi.yearCount }}</span>
+            <span class="kl">本年度批次</span>
+          </div>
+          <div class="kpi danger" :class="{ hot: eqaKpi.unsatisfactory > 0 }">
+            <span class="kv">{{ eqaKpi.unsatisfactory }}</span>
+            <span class="kl">不满意</span>
+          </div>
+          <div class="kpi danger" :class="{ hot: eqaKpi.pendingRectify > 0 }">
+            <span class="kv">{{ eqaKpi.pendingRectify }}</span>
+            <span class="kl">不满意待整改</span>
+          </div>
+          <div class="kpi">
+            <span class="kv">{{ eqaKpi.passRate }}<i>%</i></span>
+            <span class="kl">合格率</span>
+          </div>
+          <div class="kpi-note">
+            判定口径：有 TEa 时按「偏差百分比 ≤ TEa」判满意；无 TEa 有 SD 时按 |SDI| ≤ 2 判满意（CAP 口径）；
+            不满意批次须登记整改措施（CAPA）。
+          </div>
+        </div>
+
+        <div class="qc-bar">
+          <el-input
+            v-model="eqaKeyword"
+            placeholder="项目 / 组织单位 / 样本号"
+            clearable
+            style="width: 240px"
+            @keyup.enter="reloadEqa"
+            @clear="reloadEqa"
+          />
+          <el-select v-model="eqaEval" placeholder="全部评价" style="width: 130px" @change="reloadEqa">
+            <el-option label="全部评价" value="" />
+            <el-option label="满意" value="SATISFACTORY" />
+            <el-option label="不满意" value="UNSATISFACTORY" />
+            <el-option label="待评价" value="PENDING" />
+          </el-select>
+          <el-button @click="reloadEqa">查询</el-button>
+          <span class="qc-hint">共 {{ eqaTotal }} 条</span>
+        </div>
+
+        <ProTable
+          ref="eqaTableRef"
+          :columns="eqaColumns"
+          :fetch="fetchEqa"
+          actions
+          :action-width="110"
+          storage-key="hms-cols-qc-eqa"
+          page-code="/qc"
+          hide-export
+        >
+          <template #toolbar>
+            <el-button :icon="Plus" @click="openEqa()">登记 EQA 结果</el-button>
+          </template>
+          <template #col-itemName="{ row }">
+            <el-link type="primary" :underline="false" class="qc-name" @click="openEqa(row)">{{ row.itemName }}</el-link>
+            <span class="qc-sub">
+              {{ row.provider || '未填组织单位' }}<template v-if="row.roundNo"> · 第 {{ row.roundNo }} 轮</template>
+            </span>
+          </template>
+          <template #col-sampleNo="{ row }">
+            <span class="qc-blk">{{ row.sampleNo || '—' }}</span>
+            <span v-if="row.reportDate" class="qc-sub qc-blk">{{ row.reportDate }}</span>
+          </template>
+          <template #col-ptScore="{ row }">
+            <span :class="row.ptScore != null && Number(row.ptScore) < 60 ? 'qc-bad' : ''">{{ row.ptScore != null ? fmt(row.ptScore) : '—' }}</span>
+          </template>
+          <template #col-value="{ row }">
+            <span class="qc-val">{{ fmt(row.myValue) }}</span>
+            <span class="qc-sd">/ 靶值 {{ fmt(row.targetValue) }}</span>
+          </template>
+          <template #col-sdi="{ row }">
+            <span :class="row.sdi != null && Math.abs(Number(row.sdi)) > 2 ? 'qc-bad' : ''">{{ row.sdi != null ? fmt(row.sdi) : '—' }}</span>
+            <span v-if="row.biasPct != null" class="qc-sub qc-blk">偏差 {{ fmt(row.biasPct) }}%</span>
+          </template>
+          <template #col-evaluation="{ row }">
+            <span class="qc-badge"
+              :class="row.evaluation === 'SATISFACTORY' ? 'ok' : row.evaluation === 'UNSATISFACTORY' ? 'bad' : 'info'">
+              {{ evalText(row.evaluation) }}
+            </span>
+            <span v-if="row.rectifyStatus === 'RECTIFIED'" class="qc-badge info qc-ml"
+              :title="row.rectifyAction || ''">已整改</span>
+          </template>
+          <template #actions="{ row }">
+            <el-button v-if="row.evaluation === 'UNSATISFACTORY' && row.rectifyStatus !== 'RECTIFIED'"
+              link type="warning" @click="openRectify(row)">登记整改</el-button>
+            <el-button v-else link @click="openEqa(row)">编辑</el-button>
+          </template>
+        </ProTable>
+      </el-tab-pane>
+
+      <el-tab-pane label="报告质量" name="defect">
+        <div class="qc-kpis">
+          <div class="kpi">
+            <span class="kv">{{ defKpi.total }}</span>
+            <span class="kl">缺陷总数</span>
+          </div>
+          <div class="kpi">
+            <span class="kv">{{ defKpi.monthCount }}</span>
+            <span class="kl">本月登记</span>
+          </div>
+          <div class="kpi danger" :class="{ hot: defKpi.openCount > 0 }">
+            <span class="kv">{{ defKpi.openCount }}</span>
+            <span class="kl">待整改</span>
+          </div>
+          <div class="kpi danger" :class="{ hot: defKpi.criticalCount > 0 }">
+            <span class="kv">{{ defKpi.criticalCount }}</span>
+            <span class="kl">严重待整改</span>
+          </div>
+          <div class="kpi">
+            <span class="kv">{{ defKpi.rectifiedCount }}</span>
+            <span class="kl">已整改</span>
+          </div>
+          <div class="kpi-note">
+            缺陷分类：{{ defTypeLine }}。缺陷按「发现 → 整改 → 关闭」闭环登记，用于科室质量指标与检查前自查。
+          </div>
+        </div>
+
+        <div class="qc-bar">
+          <el-input
+            v-model="defKeyword"
+            placeholder="体检号 / 姓名 / 科室"
+            clearable
+            style="width: 220px"
+            @keyup.enter="reloadDefect"
+            @clear="reloadDefect"
+          />
+          <el-select v-model="defType" placeholder="全部类型" style="width: 140px" @change="reloadDefect">
+            <el-option label="全部类型" value="" />
+            <el-option v-for="t in DEFECT_TYPES" :key="t.value" :label="t.label" :value="t.value" />
+          </el-select>
+          <el-select v-model="defStatus" placeholder="全部状态" style="width: 120px" @change="reloadDefect">
+            <el-option label="全部状态" value="" />
+            <el-option label="待整改" value="OPEN" />
+            <el-option label="已整改" value="RECTIFIED" />
+            <el-option label="已关闭" value="CLOSED" />
+          </el-select>
+          <el-button @click="reloadDefect">查询</el-button>
+          <span class="qc-hint">共 {{ defTotal }} 条</span>
+        </div>
+
+        <ProTable
+          ref="defTableRef"
+          :columns="defColumns"
+          :fetch="fetchDefect"
+          actions
+          :action-width="110"
+          storage-key="hms-cols-qc-defect"
+          page-code="/qc"
+          hide-export
+        >
+          <template #toolbar>
+            <el-button :icon="Plus" @click="openDefect()">登记缺陷</el-button>
+          </template>
+          <template #col-peNo="{ row }">
+            <span class="qc-val qc-blk">{{ row.peNo || '科室级' }}</span>
+            <span v-if="row.personName" class="qc-sub qc-blk">{{ row.personName }}</span>
+          </template>
+          <template #col-defectType="{ row }">
+            <span class="qc-badge"
+              :class="row.defectLevel === 'CRITICAL' ? 'bad' : row.defectLevel === 'MAJOR' ? 'warn' : 'info'">
+              {{ defTypeText(row.defectType) }}
+            </span>
+            <span class="qc-sub qc-blk">{{ levelTextDef(row.defectLevel) }}</span>
+          </template>
+          <template #col-status="{ row }">
+            <span class="qc-badge" :class="row.status === 'OPEN' ? 'bad' : row.status === 'RECTIFIED' ? 'ok' : 'info'">
+              {{ defStatusText(row.status) }}
+            </span>
+          </template>
+          <template #actions="{ row }">
+            <el-button v-if="row.status === 'OPEN'" link type="primary" @click="openDefHandle(row)">登记整改</el-button>
+            <span v-else class="qc-muted" :title="row.action || ''">已整改</span>
+          </template>
+        </ProTable>
+      </el-tab-pane>
+    </el-tabs>
 
     <!-- 质控品新增/编辑 -->
     <el-dialog v-model="mDlg" :title="mForm.id ? '编辑质控品' : '新增质控品'" width="470px" :close-on-click-modal="false">
@@ -221,6 +410,156 @@
         <el-button class="qc-primary" :loading="saving" @click="saveHandle">提交处理</el-button>
       </template>
     </el-dialog>
+
+    <!-- 室间质评登记 -->
+    <el-dialog v-model="eDlg" :title="eForm.id ? '编辑 EQA 结果' : '登记 EQA 结果'" width="470px" :close-on-click-modal="false">
+      <el-form label-position="top" class="qc-form">
+        <div class="qc-row2">
+          <el-form-item label="项目名称" required>
+            <el-input v-model="eForm.itemName" placeholder="如 葡萄糖" />
+          </el-form-item>
+          <el-form-item label="项目编码">
+            <el-input v-model="eForm.itemCode" placeholder="如 GLU" />
+          </el-form-item>
+        </div>
+        <div class="qc-row2">
+          <el-form-item label="组织单位">
+            <el-input v-model="eForm.provider" placeholder="省临检中心 / CAP" />
+          </el-form-item>
+          <el-form-item label="专业组">
+            <el-input v-model="eForm.deptName" placeholder="生化 / 免疫" />
+          </el-form-item>
+        </div>
+        <div class="qc-row2">
+          <el-form-item label="年度">
+            <el-input v-model="eForm.batchYear" placeholder="2027" />
+          </el-form-item>
+          <el-form-item label="轮次">
+            <el-input v-model="eForm.roundNo" placeholder="1" />
+          </el-form-item>
+        </div>
+        <div class="qc-row2">
+          <el-form-item label="样本号">
+            <el-input v-model="eForm.sampleNo" placeholder="调查样本编号" />
+          </el-form-item>
+          <el-form-item label="回报日期">
+            <el-date-picker v-model="eForm.reportDate" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
+          </el-form-item>
+        </div>
+        <div class="qc-row2">
+          <el-form-item label="靶值（参考值）">
+            <el-input v-model="eForm.targetValue" />
+          </el-form-item>
+          <el-form-item label="标准差 SD">
+            <el-input v-model="eForm.sdValue" />
+          </el-form-item>
+        </div>
+        <div class="qc-row2">
+          <el-form-item label="本室结果">
+            <el-input v-model="eForm.myValue" />
+          </el-form-item>
+          <el-form-item label="允许总误差 TEa(%)">
+            <el-input v-model="eForm.tea" placeholder="如 10" />
+          </el-form-item>
+        </div>
+        <div v-if="eqaPreview" class="qc-zprev">
+          {{ eqaPreview }}
+        </div>
+        <el-form-item label="备注">
+          <el-input v-model="eForm.remark" type="textarea" :rows="2" placeholder="不确定度 / 说明" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button v-if="eForm.id" class="qc-del" @click="removeEqa(eForm)">删除</el-button>
+        <el-button @click="eDlg = false">取消</el-button>
+        <el-button class="qc-primary" :loading="saving" @click="saveEqa">保存</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- EQA 整改 -->
+    <el-dialog v-model="rDlg" title="室间质评整改登记" width="470px" :close-on-click-modal="false">
+      <div class="qc-hinfo">
+        {{ rRow.itemName }} · {{ rRow.provider || '—' }} · {{ rRow.batchYear }} 年第 {{ rRow.roundNo || '—' }} 轮 ·
+        SDI {{ fmt(rRow.sdi) }} · 偏差 {{ fmt(rRow.biasPct) }}%
+      </div>
+      <el-form label-position="top" class="qc-form">
+        <el-form-item label="整改措施（原因分析 + 纠正措施）" required>
+          <el-input v-model="rForm.rectifyAction" type="textarea" :rows="4"
+            placeholder="如：核查校准品批号，重新校准后复测满意；加强人员操作培训" />
+        </el-form-item>
+        <el-form-item label="登记人">
+          <el-input v-model="rForm.operator" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="rDlg = false">取消</el-button>
+        <el-button class="qc-primary" :loading="saving" @click="saveRectify">提交整改</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 报告质量缺陷登记 -->
+    <el-dialog v-model="dDlg" title="登记报告质量缺陷" width="470px" :close-on-click-modal="false">
+      <el-form label-position="top" class="qc-form">
+        <div class="qc-row2">
+          <el-form-item label="体检号">
+            <el-input v-model="dForm.peNo" placeholder="选填，如 TJ202612290010" />
+          </el-form-item>
+          <el-form-item label="姓名">
+            <el-input v-model="dForm.personName" />
+          </el-form-item>
+        </div>
+        <div class="qc-row2">
+          <el-form-item label="责任科室">
+            <el-input v-model="dForm.deptName" placeholder="如 生化室" />
+          </el-form-item>
+          <el-form-item label="缺陷类型" required>
+            <el-select v-model="dForm.defectType" style="width: 100%">
+              <el-option v-for="t in DEFECT_TYPES" :key="t.value" :label="t.label" :value="t.value" />
+            </el-select>
+          </el-form-item>
+        </div>
+        <div class="qc-row2">
+          <el-form-item label="严重程度">
+            <el-select v-model="dForm.defectLevel" style="width: 100%">
+              <el-option label="一般" value="MINOR" />
+              <el-option label="较重" value="MAJOR" />
+              <el-option label="严重" value="CRITICAL" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="发现人">
+            <el-input v-model="dForm.foundBy" />
+          </el-form-item>
+        </div>
+        <el-form-item label="备注">
+          <el-input v-model="dForm.remark" type="textarea" :rows="2" placeholder="具体情况说明" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="dDlg = false">取消</el-button>
+        <el-button class="qc-primary" :loading="saving" @click="saveDefect">登记</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 缺陷整改 -->
+    <el-dialog v-model="dfDlg" title="缺陷整改登记" width="470px" :close-on-click-modal="false">
+      <div class="qc-hinfo">
+        {{ dfRow.peNo || '科室级' }}<template v-if="dfRow.personName"> · {{ dfRow.personName }}</template> ·
+        {{ defTypeText(dfRow.defectType) }} · {{ dfRow.deptName || '未填科室' }} · 发现 {{ dfRow.foundTime }}
+      </div>
+      <el-form label-position="top" class="qc-form">
+        <el-form-item label="整改措施" required>
+          <el-input v-model="dfForm.action" type="textarea" :rows="4"
+            placeholder="如：重出报告并作废原报告，已联系受检者；责任人已培训" />
+        </el-form-item>
+        <el-form-item label="整改人">
+          <el-input v-model="dfForm.handleBy" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="dfDlg = false">取消</el-button>
+        <el-button class="qc-primary" :loading="saving" @click="saveDefHandle">提交整改</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -237,6 +576,7 @@ const store = useUserStore()
 const me = computed(() => store.userInfo?.realName || store.userInfo?.username || 'admin')
 
 const tableRef = ref()
+const tab = ref('iqc')
 const total = ref(0)
 const keyword = ref('')
 const kpi = reactive({ materialCount: 0, monthPoints: 0, monthOut: 0, pendingHandle: 0, inControlRate: 0 })
@@ -454,6 +794,230 @@ async function saveHandle() {
   loadSummary()
 }
 
+// ---------------- 室间质评 EQA ----------------
+const eqaTableRef = ref()
+const eqaTotal = ref(0)
+const eqaKeyword = ref('')
+const eqaEval = ref('')
+const eqaKpi = reactive({ batchCount: 0, yearCount: 0, unsatisfactory: 0, pendingRectify: 0, passRate: 0 })
+
+const eqaColumns = [
+  { prop: 'itemName', label: '项目', minWidth: 150 },
+  { prop: 'batchYear', label: '年度', width: 70 },
+  { prop: 'sampleNo', label: '样本号', width: 130 },
+  { prop: 'value', label: '本室 / 靶值', width: 130 },
+  { prop: 'sdi', label: 'SDI / 偏差', width: 108 },
+  { prop: 'ptScore', label: 'PT 成绩', width: 96 },
+  { prop: 'evaluation', label: '评价', width: 110 }
+]
+
+function fetchEqa(params) {
+  return fetchList('/admin/v2/qc/eqa/list', {
+    keyword: eqaKeyword.value || undefined,
+    evaluation: eqaEval.value || undefined,
+    page: params.pageNum,
+    size: params.pageSize
+  }).then((r) => {
+    eqaTotal.value = r.total
+    return r
+  })
+}
+
+function reloadEqa() {
+  eqaTableRef.value?.reload?.()
+  loadEqaSummary()
+}
+
+async function loadEqaSummary() {
+  const d = await safeCall(request.get('/admin/v2/qc/eqa/summary', { silent: true }), null)
+  if (d) Object.assign(eqaKpi, d)
+}
+
+const eDlg = ref(false)
+const eForm = reactive({
+  id: null, itemName: '', itemCode: '', deptName: '', provider: '', batchYear: '', roundNo: '',
+  sampleNo: '', targetValue: '', sdValue: '', myValue: '', tea: '', reportDate: '', remark: ''
+})
+
+function openEqa(row) {
+  Object.assign(eForm, {
+    id: row?.id || null,
+    itemName: row?.itemName || '',
+    itemCode: row?.itemCode || '',
+    deptName: row?.deptName || '',
+    provider: row?.provider || '',
+    batchYear: row?.batchYear ?? new Date().getFullYear(),
+    roundNo: row?.roundNo || '',
+    sampleNo: row?.sampleNo || '',
+    targetValue: row?.targetValue ?? '',
+    sdValue: row?.sdValue ?? '',
+    myValue: row?.myValue ?? '',
+    tea: row?.tea ?? '',
+    reportDate: row?.reportDate || '',
+    remark: row?.remark || ''
+  })
+  eDlg.value = true
+}
+
+const eqaPreview = computed(() => {
+  const t = Number(eForm.targetValue)
+  const sd = Number(eForm.sdValue)
+  const my = Number(eForm.myValue)
+  const tea = Number(eForm.tea)
+  if (eForm.targetValue === '' || eForm.myValue === '' || !isFinite(t) || !isFinite(my) || t === 0) return ''
+  const bias = (Math.abs(my - t) * 100) / Math.abs(t)
+  let s = `偏差 ${bias.toFixed(2)}%`
+  if (isFinite(sd) && sd > 0) s += ` · SDI ${((my - t) / sd).toFixed(2)}`
+  if (isFinite(tea) && tea > 0) s += ` · ${bias <= tea ? '预判满意' : '预判不满意'}`
+  return s
+})
+
+async function saveEqa() {
+  if (!eForm.itemName.trim()) { ElMessage.warning('请填写项目名称'); return }
+  saving.value = true
+  const d = await safeCall(request.post('/admin/v2/qc/eqa/save', { ...eForm }, { silent: true }), null)
+  saving.value = false
+  if (!d) return
+  if (d.evaluation === 'UNSATISFACTORY') {
+    ElMessage({ type: 'error', message: `登记完成：预判不满意（SDI ${d.sdi ?? '—'}）。请尽快登记整改。`, duration: 6000 })
+  } else if (d.evaluation === 'PENDING') {
+    ElMessage({ type: 'warning', message: '已保存，但缺少靶值/TEa 无法自动评价，已标记「待评价」' })
+  } else {
+    ElMessage.success(eForm.id ? '已保存' : '已登记')
+  }
+  eDlg.value = false
+  reloadEqa()
+}
+
+async function removeEqa(row) {
+  try {
+    await ElMessageBox.confirm(`删除「${row.itemName}」这条 EQA 记录？`, '删除 EQA 记录', {
+      type: 'warning', confirmButtonText: '删除', cancelButtonText: '取消'
+    })
+  } catch (e) { return }
+  const r = await safeCall(request.post('/admin/v2/qc/eqa/delete', { id: row.id }, { silent: true }), null)
+  if (r) {
+    ElMessage.success('已删除')
+    eDlg.value = false
+    reloadEqa()
+  }
+}
+
+const rDlg = ref(false)
+const rRow = ref({})
+const rForm = reactive({ rectifyAction: '', operator: '' })
+
+function openRectify(row) {
+  rRow.value = row
+  rForm.rectifyAction = ''
+  rForm.operator = me.value
+  rDlg.value = true
+}
+
+async function saveRectify() {
+  if (!rForm.rectifyAction.trim()) { ElMessage.warning('请填写整改措施'); return }
+  saving.value = true
+  const d = await safeCall(request.post('/admin/v2/qc/eqa/rectify', {
+    id: rRow.value.id, rectifyAction: rForm.rectifyAction, operator: rForm.operator || me.value
+  }, { silent: true }), null)
+  saving.value = false
+  if (!d) return
+  ElMessage.success('已登记整改')
+  rDlg.value = false
+  reloadEqa()
+}
+
+// ---------------- 报告质量缺陷 ----------------
+const DEFECT_TYPES = [
+  { value: 'ITEM', label: '项目缺漏' },
+  { value: 'CONCLUSION', label: '结论错误' },
+  { value: 'SIGN', label: '签名缺失' },
+  { value: 'TAT', label: 'TAT 超时' },
+  { value: 'FORMAT', label: '格式/打印' }
+]
+
+const defTableRef = ref()
+const defTotal = ref(0)
+const defKeyword = ref('')
+const defType = ref('')
+const defStatus = ref('')
+const defKpi = reactive({ total: 0, monthCount: 0, openCount: 0, criticalCount: 0, rectifiedCount: 0, byType: [] })
+
+const defColumns = [
+  { prop: 'peNo', label: '体检号 / 姓名', minWidth: 150 },
+  { prop: 'deptName', label: '责任科室', width: 120 },
+  { prop: 'defectType', label: '缺陷类型', width: 120 },
+  { prop: 'foundTime', label: '发现时间', width: 150 },
+  { prop: 'foundBy', label: '发现人', width: 92 },
+  { prop: 'status', label: '状态', width: 100 }
+]
+
+function fetchDefect(params) {
+  return fetchList('/admin/v2/qc/defect/list', {
+    keyword: defKeyword.value || undefined,
+    type: defType.value || undefined,
+    status: defStatus.value || undefined,
+    page: params.pageNum,
+    size: params.pageSize
+  }).then((r) => {
+    defTotal.value = r.total
+    return r
+  })
+}
+
+function reloadDefect() {
+  defTableRef.value?.reload?.()
+  loadDefectSummary()
+}
+
+async function loadDefectSummary() {
+  const d = await safeCall(request.get('/admin/v2/qc/defect/summary', { silent: true }), null)
+  if (d) Object.assign(defKpi, d)
+}
+
+const dDlg = ref(false)
+const dForm = reactive({ peNo: '', personName: '', deptName: '', defectType: 'ITEM', defectLevel: 'MINOR', foundBy: '', remark: '' })
+
+function openDefect() {
+  Object.assign(dForm, { peNo: '', personName: '', deptName: '', defectType: 'ITEM', defectLevel: 'MINOR', foundBy: me.value, remark: '' })
+  dDlg.value = true
+}
+
+async function saveDefect() {
+  if (!dForm.peNo.trim() && !dForm.deptName.trim()) { ElMessage.warning('体检号与责任科室至少填一项'); return }
+  saving.value = true
+  const d = await safeCall(request.post('/admin/v2/qc/defect/save', { ...dForm }, { silent: true }), null)
+  saving.value = false
+  if (!d) return
+  ElMessage.success('已登记')
+  dDlg.value = false
+  reloadDefect()
+}
+
+const dfDlg = ref(false)
+const dfRow = ref({})
+const dfForm = reactive({ action: '', handleBy: '' })
+
+function openDefHandle(row) {
+  dfRow.value = row
+  dfForm.action = ''
+  dfForm.handleBy = me.value
+  dfDlg.value = true
+}
+
+async function saveDefHandle() {
+  if (!dfForm.action.trim()) { ElMessage.warning('请填写整改措施'); return }
+  saving.value = true
+  const d = await safeCall(request.post('/admin/v2/qc/defect/handle', {
+    id: dfRow.value.id, action: dfForm.action, handleBy: dfForm.handleBy || me.value
+  }, { silent: true }), null)
+  saving.value = false
+  if (!d) return
+  ElMessage.success('已整改')
+  dfDlg.value = false
+  reloadDefect()
+}
+
 // ---------------- 展示工具 ----------------
 function fmt(v) {
   if (v === null || v === undefined || v === '') return '—'
@@ -461,6 +1025,18 @@ function fmt(v) {
   return isFinite(n) ? String(Math.round(n * 10000) / 10000) : String(v)
 }
 function levelText(l) { return l === '1' ? '低值' : l === '3' ? '高值' : '中值' }
+function evalText(v) { return v === 'SATISFACTORY' ? '满意' : v === 'UNSATISFACTORY' ? '不满意' : '待评价' }
+function defTypeText(v) {
+  const hit = DEFECT_TYPES.find((t) => t.value === v)
+  return hit ? hit.label : (v || '—')
+}
+function levelTextDef(v) { return v === 'CRITICAL' ? '严重' : v === 'MAJOR' ? '较重' : '一般' }
+function defStatusText(v) { return v === 'OPEN' ? '待整改' : v === 'RECTIFIED' ? '已整改' : '已关闭' }
+const defTypeLine = computed(() => {
+  const list = defKpi.byType || []
+  if (!list.length) return '暂无登记'
+  return list.map((it) => `${defTypeText(it.type)} ${it.cnt}`).join(' · ')
+})
 function statusText(s) {
   return s === 'OUT_OF_CONTROL' ? '失控' : s === 'WARNING' ? '警告' : '在控'
 }
@@ -470,11 +1046,22 @@ function statusType(s) {
 
 onMounted(() => {
   loadSummary()
+  loadEqaSummary()
+  loadDefectSummary()
 })
 </script>
 
 <style scoped>
 .page { padding: 12px 14px 18px; }
+.qc-tabs :deep(.el-tabs__header) { margin-bottom: 10px; }
+.qc-tabs :deep(.el-tabs__item) { font-size: 13.5px; height: 34px; line-height: 34px; }
+.qc-ml { margin-left: 6px; }
+.qc-badge { display: inline-block; font-size: 11.5px; line-height: 1.7; padding: 0 8px; border-radius: 999px; white-space: nowrap; }
+.qc-badge.ok { color: #0f766e; background: #e6f7f4; }
+.qc-badge.bad { color: #dd4a3a; background: #fdecea; }
+.qc-badge.warn { color: #b45309; background: #fdf1e0; }
+.qc-badge.info { color: #5a6b80; background: #eef2f7; }
+.qc-blk { display: block; }
 .qc-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) 1.6fr; gap: 10px; margin-bottom: 12px; }
 .kpi { background: #fff; border: 1px solid #e6eef7; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
 .kpi .kv { font-size: 20px; font-weight: 700; color: #0b2340; line-height: 1.2; }
