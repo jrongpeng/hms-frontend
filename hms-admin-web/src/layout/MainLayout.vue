@@ -198,7 +198,7 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   Document, EditPen, Money, DataAnalysis, Tickets, Collection,
   Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer, Warning, Calendar, Files, Timer,
-  Connection, Aim, TrendCharts, MagicStick, Coin, Histogram, Tools
+  Connection, Aim, TrendCharts, MagicStick, Coin, Histogram, Tools, ChatDotRound
 } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import request from '@/utils/request'
@@ -520,7 +520,8 @@ const allMenus = [
   ] },
   { title: '健康管理', icon: FirstAidKit, perms: ['fu:task:assign'], children: [
     { path: '/chronic', title: '慢病随访', icon: FirstAidKit },
-    { path: '/followup', title: '随访工单', icon: Tickets }
+    { path: '/followup', title: '随访工单', icon: Tickets },
+    { path: '/feedback', title: '满意度与投诉', icon: ChatDotRound }
   ] },
   { title: '主数据管理', icon: Box, perms: ['kb:conclusion'], children: [
     { path: '/md/dept', title: '主数据·体检科室', icon: FirstAidKit },
