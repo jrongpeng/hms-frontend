@@ -1,0 +1,228 @@
+<template>
+  <div class="sa-page">
+    <div class="sa-head">
+      <div>
+        <h2 class="sa-title">签名与 C 端接入</h2>
+        <p class="sa-sub">电子签名/签章三模式与受检者自助三形态，配置来自「系统参数中心」，改这里即时落库并刷新缓存。</p>
+      </div>
+      <div class="sa-head-actions">
+        <el-button size="small" @click="goParam">去参数中心</el-button>
+        <el-button size="small" type="primary" @click="refreshAll">刷新状态</el-button>
+      </div>
+    </div>
+
+    <div class="sa-grid">
+      <!-- 签名 / 签章 -->
+      <section class="sa-card">
+        <header class="sa-card-hd">
+          <span class="sa-card-title">电子签名 / 签章</span>
+          <span class="sa-chip" :class="sign.ready ? 'ok' : 'warn'">
+            {{ sign.ready ? '已就绪' : '待配置' }}
+          </span>
+        </header>
+        <div class="sa-modes">
+          <button
+            v-for="m in signModeOptions"
+            :key="m.value"
+            class="sa-mode"
+            :class="{ active: sign.mode === m.value }"
+            @click="saveParam('sign.mode', m.value)"
+          >{{ m.label }}</button>
+        </div>
+        <dl class="sa-kv">
+          <div><dt>当前模式</dt><dd>{{ sign.modeText || '—' }}</dd></div>
+          <div><dt>第三方服务商</dt><dd>{{ sign.provider || '未配置' }}</dd></div>
+          <div><dt>证书别名</dt><dd>{{ sign.certAlias || '未配置' }}</dd></div>
+        </dl>
+        <div v-if="sign.missing && sign.missing.length" class="sa-alert">
+          <span class="sa-alert-t">还缺：</span>
+          <span v-for="m in sign.missing" :key="m" class="sa-alert-i">{{ m }}</span>
+        </div>
+        <p class="sa-note">{{ sign.note }}</p>
+      </section>
+
+      <!-- C 端 -->
+      <section class="sa-card">
+        <header class="sa-card-hd">
+          <span class="sa-card-title">C 端（受检者自助）</span>
+          <span class="sa-chip" :class="cend.ready ? 'ok' : 'warn'">
+            {{ cend.ready ? '已就绪' : '待配置' }}
+          </span>
+        </header>
+        <div class="sa-modes">
+          <button
+            v-for="m in cendModeOptions"
+            :key="m.value"
+            class="sa-mode"
+            :class="{ active: cend.mode === m.value }"
+            @click="saveParam('c.end.mode', m.value)"
+          >{{ m.label }}</button>
+        </div>
+        <dl class="sa-kv">
+          <div><dt>当前形态</dt><dd>{{ cend.modeText || '—' }}</dd></div>
+          <div><dt>AppID</dt><dd>{{ cend.appid || '未配置' }}</dd></div>
+          <div><dt>对外地址</dt><dd class="sa-ellip" :title="cend.baseUrl">{{ cend.baseUrl || '未配置' }}</dd></div>
+        </dl>
+        <div v-if="cend.missing && cend.missing.length" class="sa-alert">
+          <span class="sa-alert-t">还缺：</span>
+          <span v-for="m in cend.missing" :key="m" class="sa-alert-i">{{ m }}</span>
+        </div>
+        <p class="sa-note">{{ cend.note }}</p>
+      </section>
+    </div>
+
+    <!-- 入口二维码 -->
+    <section class="sa-card sa-qr">
+      <header class="sa-card-hd">
+        <span class="sa-card-title">C 端入口二维码</span>
+        <span class="sa-hint">按「对外地址」拼链接，导检单与短信可直接用</span>
+      </header>
+      <div class="sa-qr-wrap">
+        <div class="sa-qr-box">
+          <div class="sa-qr-img">
+            <img v-if="entryQr" :src="entryQr" alt="C 端入口二维码" />
+            <span v-else class="sa-qr-empty">{{ cend.baseUrl ? '点击生成' : '未配置对外地址' }}</span>
+          </div>
+          <div class="sa-qr-meta">
+            <div class="sa-qr-label">入口页</div>
+            <div class="sa-qr-url">{{ cend.entryUrl || '—' }}</div>
+          </div>
+        </div>
+        <div class="sa-qr-box">
+          <div class="sa-qr-img">
+            <img v-if="reportQr" :src="reportQr" alt="报告查询二维码" />
+            <span v-else class="sa-qr-empty">输入体检号后生成</span>
+          </div>
+          <div class="sa-qr-meta">
+            <div class="sa-qr-line">
+              <el-input
+                v-model="visitNo"
+                size="small"
+                placeholder="输入体检号"
+                clearable
+                style="width: 200px"
+                @keyup.enter="genReportQr"
+              />
+              <el-button size="small" type="primary" @click="genReportQr">生成</el-button>
+            </div>
+            <div class="sa-qr-url">{{ reportUrl || '—' }}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script setup>
+import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { integrationApi } from '@/api'
+import { v2Api, v2Try } from '@/utils/v2'
+
+const router = useRouter()
+const sign = ref({ mode: '', modeText: '', provider: '', certAlias: '', ready: false, missing: [], note: '' })
+const cend = ref({ mode: '', modeText: '', appid: '', baseUrl: '', ready: false, missing: [], note: '', entryUrl: '', reportUrl: '' })
+const entryQr = ref('')
+const reportQr = ref('')
+const reportUrl = ref('')
+const visitNo = ref('')
+
+const signModeOptions = [
+  { value: 'GM', label: '国密 SM2/SM3' },
+  { value: 'RSA', label: 'RSA SHA-256' },
+  { value: 'THIRD', label: '第三方签章' }
+]
+const cendModeOptions = [
+  { value: 'MINIAPP', label: '微信小程序' },
+  { value: 'MP_H5', label: '公众号 H5' },
+  { value: 'H5', label: '独立 H5' }
+]
+
+async function loadSign() {
+  try {
+    const d = await integrationApi.signStatus()
+    if (d) sign.value = { ...sign.value, ...d }
+  } catch (e) { /* 接口不可用时保持空态 */ }
+}
+async function loadCend() {
+  try {
+    const d = await integrationApi.cStatus()
+    if (d) cend.value = { ...cend.value, ...d }
+    if (cend.value.baseUrl) await genEntryQr()
+    else entryQr.value = ''
+  } catch (e) { /* 同上 */ }
+}
+async function genEntryQr() {
+  try {
+    const d = await integrationApi.cQrcode('entry')
+    entryQr.value = d?.dataUrl || ''
+  } catch (e) { entryQr.value = '' }
+}
+async function genReportQr() {
+  if (!cend.value.baseUrl) { ElMessage.warning('请先在参数中心配置 C 端对外地址'); return }
+  if (!visitNo.value.trim()) { ElMessage.warning('请先输入体检号'); return }
+  const d = await integrationApi.cQrcode('report', visitNo.value.trim())
+  reportQr.value = d?.dataUrl || ''
+  reportUrl.value = d?.url || ''
+}
+async function saveParam(key, value) {
+  if (!value) return
+  const res = await v2Try(v2Api.paramSave(key, value), null)
+  if (res) {
+    ElMessage.success('已保存')
+    await refreshAll()
+  } else {
+    ElMessage.error('保存失败，参数可能被锁定或值非法')
+  }
+}
+async function refreshAll() {
+  await loadSign()
+  await loadCend()
+}
+function goParam() {
+  router.push('/system')
+}
+onMounted(refreshAll)
+</script>
+
+<style scoped>
+.sa-page { padding: 14px 16px 20px; }
+.sa-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.sa-title { margin: 0; font-size: 17px; font-weight: 700; color: #0b2340; }
+.sa-sub { margin: 6px 0 14px; font-size: 12.5px; color: #6b7c93; }
+.sa-head-actions { display: flex; gap: 8px; }
+.sa-head-actions .el-button--primary { background: #0f766e; border-color: #0f766e; }
+.sa-head-actions .el-button--primary:hover { background: #0e6d66; border-color: #0e6d66; }
+.sa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.sa-card { background: #fff; border: 1px solid #e6eef7; border-radius: 12px; padding: 14px 16px 16px; }
+.sa-card-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.sa-card-title { font-size: 14px; font-weight: 700; color: #0b2340; }
+.sa-chip { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+.sa-chip.ok { color: #0f766e; background: #e6f7f4; }
+.sa-chip.warn { color: #b45309; background: #fdf3e3; }
+.sa-modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.sa-mode { padding: 5px 12px; font-size: 12.5px; border-radius: 8px; border: 1px solid #dbe6f2; background: #f7fafd; color: #44576e; cursor: pointer; }
+.sa-mode.active { border-color: #0f766e; background: #0f766e; color: #fff; font-weight: 600; }
+.sa-kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.sa-kv dt { font-size: 11.5px; color: #8896a8; }
+.sa-kv dd { margin: 3px 0 0; font-size: 12.5px; color: #243b53; font-weight: 600; }
+.sa-ellip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sa-alert { margin-top: 12px; padding: 8px 10px; border-radius: 8px; background: #fdf3e3; font-size: 12px; color: #92400e; line-height: 1.7; }
+.sa-alert-t { font-weight: 700; }
+.sa-alert-i { margin-right: 10px; }
+.sa-note { margin: 12px 0 0; font-size: 12px; color: #6b7c93; line-height: 1.75; }
+.sa-qr { margin-top: 14px; }
+.sa-hint { font-size: 12px; color: #8896a8; }
+.sa-qr-wrap { display: flex; gap: 26px; flex-wrap: wrap; }
+.sa-qr-box { display: flex; align-items: center; gap: 14px; }
+.sa-qr-img { width: 112px; height: 112px; border: 1px dashed #dbe6f2; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #fafcff; }
+.sa-qr-img img { width: 106px; height: 106px; display: block; }
+.sa-qr-empty { font-size: 11.5px; color: #9aa8ba; text-align: center; padding: 0 8px; }
+.sa-qr-meta { display: flex; flex-direction: column; gap: 8px; }
+.sa-qr-label { font-size: 12.5px; font-weight: 600; color: #243b53; }
+.sa-qr-line { display: flex; gap: 8px; align-items: center; }
+.sa-qr-line .el-button { background: #0f766e; border-color: #0f766e; color: #fff; }
+.sa-qr-line .el-button:hover { background: #0e6d66; border-color: #0e6d66; }
+.sa-qr-url { font-size: 12px; color: #5b6b80; max-width: 320px; word-break: break-all; }
+</style>

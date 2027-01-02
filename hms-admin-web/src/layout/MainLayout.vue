@@ -554,6 +554,7 @@ const allMenus = [
     { path: '/system', title: '系统参数', icon: Setting },
     { path: '/system/user-center', title: '用户与权限', icon: User },
     { path: '/integration/lis', title: '接口对接', icon: Connection },
+    { path: '/integration/sign-access', title: '签名与C端接入', icon: Connection },
     { path: '/system/exam-type', title: '体检类型', icon: Collection },
     { path: '/system/oper-log', title: '操作日志', icon: List },
     { path: '/system/slip-design', title: '单据设计', icon: Tickets },

@@ -269,3 +269,10 @@ export const lisApi = {
   // 链路自检
   selftest: (data) => request.post('/admin/v2/lis/selftest', data || {})
 }
+
+/** 接入中心：电子签名/签章模式与 C 端交付形态 */
+export const integrationApi = {
+  signStatus: () => request.get('/admin/v2/integration/sign/status', { silent: true }),
+  cStatus: () => request.get('/admin/v2/integration/c/status', { silent: true }),
+  cQrcode: (target = 'entry', no = '') => request.get('/admin/v2/integration/c/qrcode', { params: { target, no }, silent: true })
+}
