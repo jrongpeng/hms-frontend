@@ -229,8 +229,13 @@
              padding: 9px 12px; font-size: 12px; color: #33475f; line-height: 1.8; margin-bottom: 10px; }
   .cmp-sum b { color: var(--teal-d); }
   .cmp-tools { display: flex; gap: 8px; margin-bottom: 10px; }
-  .gap-hd { background: #f4f8fc; border-left: 3px solid var(--teal); border-radius: 8px;
-            padding: 9px 12px; font-size: 12px; color: #33475f; line-height: 1.8; margin-bottom: 10px; }
+  .fam-link { color: var(--teal-d); font-weight: 600; cursor: pointer; font-size: 12px; }
+  .fam-list { display: flex; flex-direction: column; gap: 8px; }
+  .fam-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; }
+  .fam-row .t { font-size: 13px; color: var(--ink); }
+  .fam-row .s { margin-top: 4px; font-size: 11.5px; color: var(--muted); line-height: 1.6; word-break: break-all; }
+  .fam-row .a { margin-top: 7px; display: flex; justify-content: flex-end; }
+  .gap-hd { background: #f4f8fc; border-left: 3px solid var(--teal); border-radius: 8px;            padding: 9px 12px; font-size: 12px; color: #33475f; line-height: 1.8; margin-bottom: 10px; }
   .gap-hd b { color: var(--teal-d); }
   .gap-list { display: flex; flex-direction: column; gap: 8px; }
   .gap-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; }
@@ -447,6 +452,16 @@
     </div>
   </div>
 
+  <!-- 家庭档案 -->
+  <div class="sheet hide" id="sheetFam">
+    <div class="sheet-hd"><button id="famBack">‹ 返回</button><b>家人档案</b><button id="famClose">关闭</button></div>
+    <div class="sheet-bd">
+      <div class="tip" id="famNote" style="margin-bottom:10px"></div>
+      <div class="fam-list" id="famList"></div>
+      <div style="padding:12px 0 4px"><button class="btn ghost" id="famDone" style="width:100%">关闭</button></div>
+    </div>
+  </div>
+
   <!-- 加项推荐 -->
   <div class="sheet hide" id="sheetGap">
     <div class="sheet-hd"><button id="gapBack">‹ 返回</button><b>这个套餐够查吗</b><button id="gapClose">关闭</button></div>
@@ -553,9 +568,57 @@
       '<div class="row"><b>' + esc(d.nameMasked || '') + '　' + esc(d.sex || '') + '　' + esc(d.age == null ? '' : d.age) + ' 岁</b>' +
       '<span class="chip ' + (ready ? 'ok' : 'warn') + '">' + esc(d.reportStatusName || '报告未出') + '</span></div>' +
       '<div class="row"><span>体检号</span><b>' + esc(d.no) + '</b></div>' +
-      '<div class="row"><span>体检日期</span><b>' + esc(d.examDate || '—') + '</b></div>';
+      '<div class="row"><span>体检日期</span><b>' + esc(d.examDate || '—') + '</b></div>' +
+      '<div class="row"><span>家人档案</span><a class="fam-link" id="famLink">切换 ›</a></div>';
     $('repWho').innerHTML = $('who').innerHTML;
+    var fl = $('famLink');
+    if (fl) fl.addEventListener('click', openFamily);
   }
+
+  // ------------------------------------------------------------ 家庭档案
+  function openFamily() {
+    show($('sheetFam'));
+    $('famList').innerHTML = '<div class="empty">正在加载…</div>';
+    api('/c/portal/family?token=' + encodeURIComponent(state.token)).then(function (j) {
+      if (j.code !== '0') { $('famList').innerHTML = '<div class="empty">' + esc(j.message || '加载失败') + '</div>'; return; }
+      var d = j.data || {};
+      var list = d.list || [];
+      state.famPhone4 = d.phone4 || '';
+      $('famNote').textContent = d.note || '';
+      if (!list.length) { $('famList').innerHTML = '<div class="empty">这个手机号下只有你一个体检号</div>'; return; }
+      $('famList').innerHTML = list.map(function (p) {
+        return '<div class="fam-row">' +
+          '<div class="t"><b>' + esc(p.nameMask || '') + '</b>　' + esc(p.sexName || '') + '　' + esc(p.age || '') + ' 岁' +
+          (p.current ? '<span class="chip ok" style="margin-left:6px">当前</span>' : '') + '</div>' +
+          '<div class="s">体检号 ' + esc(p.peNo) + ' · 最近体检 ' + esc(p.lastExamDate || '—') + ' · 共 ' + (p.orderCount || 0) + ' 单</div>' +
+          (p.current ? '' : '<div class="a"><button class="btn small" data-sw="' + esc(p.peNo) + '">切到这个档案</button></div>') +
+          '</div>';
+      }).join('');
+      Array.prototype.forEach.call($('famList').querySelectorAll('[data-sw]'), function (el) {
+        el.addEventListener('click', function () { switchFamily(el.getAttribute('data-sw')); });
+      });
+    });
+  }
+  function switchFamily(peNo) {
+    var p4 = state.famPhone4 || $('phone4').value.trim();
+    if (!/^\d{4}$/.test(p4)) { $('famNote').textContent = '需要手机号后四位才能切换，请重新登录后再试'; return; }
+    post('/c/report/auth', { no: peNo, phone4: p4 }).then(function (j) {
+      if (j.code !== '0') { $('famNote').textContent = j.message || '切换失败，请重新验证身份'; return; }
+      var d = j.data || {};
+      state.token = d.token || ''; state.no = d.no || peNo; state.person = d;
+      state.pkgSel = null; state.cmp = []; state.cmpData = null; state.cancelNo = ''; state.reschedNo = '';
+      hide($('sheetFam'));
+      if ($('reschedBar')) { hide($('reschedBar')); $('reschedBar').innerHTML = ''; }
+      renderWho(d);
+      loadPackages(); loadAvailable(); loadMine(); loadMemberBadge();
+      switchTab('appoint');
+      tip($('bookOk'), '已切换到 ' + (d.nameMasked || peNo) + ' 的档案');
+    });
+  }
+  ['famBack', 'famClose', 'famDone'].forEach(function (k) {
+    var el = $(k);
+    if (el) el.addEventListener('click', function () { hide($('sheetFam')); });
+  });
 
   // ------------------------------------------------------------ 预约：套餐
   var PKG_PAGE = 4; // 一屏 4 个套餐，「换一批」翻页
