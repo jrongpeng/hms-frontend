@@ -130,7 +130,7 @@
   .empty { padding: 22px 0; text-align: center; color: var(--muted); font-size: 12.5px; }
 
   /* 快捷入口三宫格 */
-  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
   .qb { border: 1px solid var(--line); border-radius: 12px; padding: 10px 6px; text-align: center; background: #fbfdff; cursor: pointer; }
   .qb:active { background: #f2fbf9; }
   .qb b { display: block; font-size: 13px; color: var(--navy); }
@@ -230,6 +230,13 @@
   .cmp-sum b { color: var(--teal-d); }
   .cmp-tools { display: flex; gap: 8px; margin-bottom: 10px; }
   .fam-link { color: var(--teal-d); font-weight: 600; cursor: pointer; font-size: 12px; }
+  .q-list { display: flex; flex-direction: column; gap: 8px; }
+  .q-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; }
+  .q-row .h { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .q-row .h b { font-size: 13px; color: var(--ink); }
+  .q-row .no { font-size: 20px; font-weight: 700; color: var(--teal-d); letter-spacing: .5px; }
+  .q-row .s { margin-top: 4px; font-size: 11.5px; color: var(--muted); line-height: 1.7; }
+  .q-row .s em { font-style: normal; color: #b5751a; }
   .fam-list { display: flex; flex-direction: column; gap: 8px; }
   .fam-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; }
   .fam-row .t { font-size: 13px; color: var(--ink); }
@@ -309,6 +316,7 @@
         <div class="qb" id="openQuiz"><div class="ic">问</div><b>帮我选套餐</b><i>答 5 题</i></div>
         <div class="qb" id="openMember"><div class="ic">卡</div><b>会员卡</b><i id="qbMember">积分 —</i></div>
         <div class="qb" id="openPrecheck"><div class="ic">须</div><b>检前须知</b><i>6 条注意</i></div>
+        <div class="qb" id="openQueue"><div class="ic">号</div><b>今日排队</b><i id="qbQueue">未取号</i></div>
       </div>
 
       <div class="picked hide" id="picked"></div>
@@ -452,6 +460,17 @@
     </div>
   </div>
 
+  <!-- 今日排队 -->
+  <div class="sheet hide" id="sheetQueue">
+    <div class="sheet-hd"><button id="qBack">‹ 返回</button><b>今日排队</b><button id="qClose">关闭</button></div>
+    <div class="sheet-bd">
+      <div class="gap-hd" id="qHead">正在查询今日取号情况…</div>
+      <div class="q-list" id="qList"></div>
+      <div class="tip" id="qNote"></div>
+      <div style="padding:12px 0 4px"><button class="btn" id="qDone" style="width:100%">知道了</button></div>
+    </div>
+  </div>
+
   <!-- 家庭档案 -->
   <div class="sheet hide" id="sheetFam">
     <div class="sheet-hd"><button id="famBack">‹ 返回</button><b>家人档案</b><button id="famClose">关闭</button></div>
@@ -553,6 +572,7 @@
       loadAvailable();
       loadMine();
       loadMemberBadge();
+      loadQueueBadge();
       if (fbNoFromUrl()) switchTab('feedback');
     }).catch(function () {
       btn.disabled = false; btn.textContent = '进入我的体检';
@@ -574,6 +594,52 @@
     var fl = $('famLink');
     if (fl) fl.addEventListener('click', openFamily);
   }
+
+  // ------------------------------------------------------------ 今日排队
+  function loadQueueBadge() {
+    if (!state.token) return;
+    api('/c/portal/queue?token=' + encodeURIComponent(state.token)).then(function (j) {
+      if (j.code !== '0') { $('qbQueue').textContent = '未取号'; return; }
+      var d = j.data || {};
+      $('qbQueue').textContent = (d.total || 0) === 0 ? '未取号'
+        : ('等待 ' + (d.waiting || 0) + ' · 完成 ' + (d.done || 0));
+    });
+  }
+  function openQueue() {
+    show($('sheetQueue'));
+    $('qList').innerHTML = '';
+    $('qHead').textContent = '正在查询今日取号情况…';
+    api('/c/portal/queue?token=' + encodeURIComponent(state.token)).then(function (j) {
+      if (j.code !== '0') { $('qHead').textContent = j.message || '查询失败'; return; }
+      var d = j.data || {};
+      var list = d.list || [];
+      $('qHead').innerHTML = '今天共 <b>' + (d.total || 0) + '</b> 张票，等待中 <b>' + (d.waiting || 0) +
+        '</b> 张，已完成 <b>' + (d.done || 0) + '</b> 张（' + esc(d.date || '') + '）';
+      $('qNote').textContent = d.note || '';
+      if (!list.length) { $('qList').innerHTML = '<div class="empty">今天还没有取号</div>'; return; }
+      $('qList').innerHTML = list.map(function (t) {
+        var cls = t.status === 4 ? 'ok' : (t.status === 5 ? 'gray' : 'warn');
+        return '<div class="q-row"><div class="h"><b>' + esc(t.deptName) + '</b>' +
+          '<span class="chip ' + cls + '">' + esc(t.statusText) + '</span></div>' +
+          '<div class="h" style="margin-top:2px"><span class="no">' + esc(t.ticketNo) + '</span>' +
+          '<span style="font-size:11.5px;color:var(--muted)">' + (t.roomNo ? esc(t.roomNo) + ' 号检查室' : '') + '</span></div>' +
+          '<div class="s">' +
+          (t.status === 1 ? '前面还有 <em>' + (t.aheadCount || 0) + '</em> 人' : '') +
+          (t.status === 2 ? '已呼号，请到 ' + esc(t.roomNo || '') + ' 号检查室' : '') +
+          (t.currentTicket && t.status === 1 ? ' · 科室当前叫号 <em>' + esc(t.currentTicket) + '</em>' : '') +
+          (t.issuedAt ? ' · 取号 ' + esc(t.issuedAt) : '') +
+          (t.finishAt ? ' · 完成 ' + esc(t.finishAt) : '') +
+          (t.priority && t.priorityReason ? ' · 优先：' + esc(t.priorityReason) : '') +
+          '</div></div>';
+      }).join('');
+      loadQueueBadge();
+    });
+  }
+  ['qBack', 'qClose', 'qDone'].forEach(function (k) {
+    var el = $(k);
+    if (el) el.addEventListener('click', function () { hide($('sheetQueue')); });
+  });
+  if ($('openQueue')) $('openQueue').addEventListener('click', openQueue);
 
   // ------------------------------------------------------------ 家庭档案
   function openFamily() {
