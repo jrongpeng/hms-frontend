@@ -94,6 +94,8 @@
             <el-table-column prop="payableAmount" label="应收" width="90" />
             <el-table-column prop="statusName" label="状态" width="90" />
           </el-table>
+          <el-pagination class="pager" small background layout="total, prev, pager, next" :total="settleTotal"
+            :page-size="settleSize" :current-page="settleCurrent" @current-change="loadSettlePage" />
         </div>
       </el-col>
       <el-col :span="12">
@@ -111,6 +113,8 @@
               </template>
             </el-table-column>
           </el-table>
+          <el-pagination class="pager" small background layout="total, prev, pager, next" :total="applyTotal"
+            :page-size="applySize" :current-page="applyCurrent" @current-change="loadApplyPage" />
         </div>
       </el-col>
     </el-row>
@@ -153,6 +157,13 @@ const approveDlg = ref(false)
 const items = ref([])
 const settlements = ref([])
 const applies = ref([])
+// S2-P1-1：结算单与审批单改服务端分页
+const settleTotal = ref(0)
+const settleCurrent = ref(1)
+const settleSize = ref(10)
+const applyTotal = ref(0)
+const applyCurrent = ref(1)
+const applySize = ref(10)
 
 const baseItems = []
 
@@ -225,7 +236,8 @@ async function recalc() {
 }
 async function submitSettlement() {
   // V2.0：超出个人最大折扣率时前端前置拦截，必须先提交审批；存在已通过的审批单才放行结算
-  const approved = applies.value.some((a) => a.visitNo === visitNo.value && a.approveStatus === 1)
+  // S2-P1-1：审批单已分页，改问后端是否已有通过的审批（不再依赖整表）
+  const approved = (await v2Try(v2Api.discountApproved(visitNo.value), false)) === true
   if (needApprove.value && !approved) {
     approveDlg.value = true
     ElMessage.warning('折扣超出个人最大折扣率，请提交审批申请')
@@ -248,8 +260,10 @@ async function submitSettlement() {
 }
 function onSettled(bill) {
   settlements.value.unshift(bill)
+  settleTotal.value += 1
   logAction(PAGE, 'settlement.submit', `生成结算单 ${bill.settlementNo}，应收 ${bill.payableAmount}`)
   ElMessage.success(`结算成功：${bill.settlementNo}`)
+  loadSettlePage(1)
 }
 async function voidSettlement() {
   const last = settlements.value.find((s) => s.status === 1)
@@ -268,6 +282,7 @@ async function submitApply() {
     approveStatus: 0, approveStatusName: '待审批'
   })
   applies.value.unshift(apply)
+  applyTotal.value += 1
   logAction(PAGE, 'discount.apply', `提交折扣审批申请 ${apply.id}`)
   approveDlg.value = false
   ElMessage.success('审批申请已推送（管理员 / 主任 / 护士长），通过后即可结算')
@@ -282,9 +297,31 @@ async function approve(row, pass) {
   ElMessage.success(pass ? '审批通过，可重新点击结算' : '审批已拒绝，维持原价')
   void target
 }
-async function loadApplies() {
-  applies.value = await v2Try(v2Api.discountApplyList(), applies.value)
+async function loadSettlePage(p = 1) {
+  settleCurrent.value = p
+  const res = await v2Try(v2Api.settlementPage({ current: p, size: settleSize.value }), null)
+  if (res && Array.isArray(res.records)) {
+    settlements.value = res.records
+    settleTotal.value = Number(res.total) || 0
+    return
+  }
+  // 后端不可用时回退旧的整表接口
   settlements.value = await v2Try(v2Api.settlementList(), settlements.value)
+  settleTotal.value = settlements.value.length
+}
+async function loadApplyPage(p = 1) {
+  applyCurrent.value = p
+  const res = await v2Try(v2Api.discountApplyPage({ current: p, size: applySize.value }), null)
+  if (res && Array.isArray(res.records)) {
+    applies.value = res.records
+    applyTotal.value = Number(res.total) || 0
+    return
+  }
+  applies.value = await v2Try(v2Api.discountApplyList(), applies.value)
+  applyTotal.value = applies.value.length
+}
+async function loadApplies() {
+  await Promise.all([loadSettlePage(settleCurrent.value), loadApplyPage(applyCurrent.value)])
 }
 
 function exportItems() {
@@ -317,4 +354,5 @@ onMounted(async () => {
 .card-title { font-weight:600; margin-bottom:14px; }
 .overall-form { border-top:1px dashed #e5e9f0; padding-top:12px; }
 .payable { color:#1668dc; font-size:16px; }
+.pager { margin-top:8px; justify-content:flex-end; }
 </style>

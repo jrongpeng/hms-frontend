@@ -21,17 +21,29 @@ const columns = [
   { prop: 'resultCode', label: '结果', width: 80 }
 ]
 async function fetchRows(params = {}) {
+  const pn = Number(params.pageNum) || 1
+  const ps = Number(params.pageSize) || 10
+  // S2-P1-1：改服务端分页，sys_oper_log 只增不减，不再一次拉 500 条再前端切片
+  const res = await v2Try(v2Api.operLogPage({
+    pageCode: params.pageCode || '',
+    buttonCode: params.buttonCode || '',
+    keyword: params.keyword || '',
+    current: pn,
+    size: ps
+  }), null)
+  if (res && Array.isArray(res.records)) {
+    return { list: res.records, total: Number(res.total) || 0 }
+  }
+  // 后端不可用时就地回退：仍按全量拉取 + 前端切片
   const remote = await v2Try(v2Api.operLogList(params), [])
   let rows = Array.isArray(remote) ? remote : []
-  const ignore = new Set(['pageNum', 'pageSize', 'orderBy', 'orderType', '_t'])
+  const ignore = new Set(['pageNum', 'pageSize', 'orderBy', 'orderType', '_t', 'current', 'size'])
   rows = rows.filter((r) => Object.keys(params).every((k) => {
     if (ignore.has(k)) return true
     const v = params[k]
     if (v === '' || v == null || typeof v === 'object') return true
     return String(r[k] ?? '').includes(String(v))
   }))
-  const pn = Number(params.pageNum) || 1
-  const ps = Number(params.pageSize) || 10
   return { list: rows.slice((pn - 1) * ps, pn * ps), total: rows.length }
 }
 function resetQuery() {

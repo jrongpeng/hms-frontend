@@ -84,7 +84,10 @@ export const v2Api = {
   settlementSubmit: (data) => post('/settlement/submit', { ...ctx('settlement', 'settlement.submit'), ...data }),
   settlementVoid: (data) => post('/settlement/void', { ...ctx('settlement', 'settlement.void'), ...data }),
   settlementList: (visitNo) => get('/settlement/list', { visitNo }),
+  settlementPage: (params) => get('/settlement/page', params),
   discountApplyList: () => get('/discount-apply/list'),
+  discountApplyApproved: (visitNo) => get('/discount-apply/approved', { visitNo }),
+  discountApplyPage: (params) => get('/discount-apply/page', params),
   discountApplyCreate: (data) => post('/discount-apply/create', { ...ctx('settlement', 'discount.apply'), ...data }),
   discountApplyApprove: (data) => post('/discount-apply/approve', { ...ctx('settlement', 'discount.approve'), ...data }),
   // 团体合同与名单导入配对
@@ -122,6 +125,7 @@ export const v2Api = {
   deptOptions: () => get('/catalog/dept-options'),
   // 全量操作日志
   operLogList: (params) => get('/oper-log/list', params),
+  operLogPage: (params) => get('/oper-log/page', params),
   operLogWrite: (data) => post('/oper-log/write', { ...ctx(), ...data }),
   // V3：导检单 / 条码单拖拽设计模板
   slipFields: () => get('/slip/fields'),
