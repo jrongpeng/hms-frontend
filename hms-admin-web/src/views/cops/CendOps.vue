@@ -30,6 +30,7 @@
           <el-radio-button label="member">会员卡台账</el-radio-button>
           <el-radio-button label="quiz">问卷台账</el-radio-button>
           <el-radio-button label="dist">等级与推荐分布</el-radio-button>
+          <el-radio-button label="content">C 端内容</el-radio-button>
         </el-radio-group>
 
         <el-input v-if="tab === 'member'" v-model="kw" class="kw" clearable placeholder="会员号 / 体检号 / 姓名"
@@ -162,6 +163,37 @@
       </div>
     </section>
 
+    <!-- 四、C 端内容（改完立即生效，不用重启后端） -->
+    <section v-show="tab === 'content'" class="biz-card content-card">
+      <div class="sum">
+        C 端（小程序 / 公众号 H5 / 独立 H5）上展示的文案在这里改，<b>保存即生效</b>。
+        当前科普来源：<b :class="faqSource === 'param' ? 'ok-t' : 'muted'">
+          {{ faqSource === 'param' ? '自定义口径' : '内置默认' }}（{{ faqTotal }} 条）</b>
+      </div>
+      <div class="content-grid">
+        <div class="content-col">
+          <div class="dist-t">检前须知文案（参数 c.precheck.tips）</div>
+          <el-input v-model="content.tips" type="textarea" :rows="6"
+            placeholder="留空则回落到内置默认文案" />
+          <div class="muted">C 端「检前须知」标题下的一段说明；固定的 6 条注意事项始终展示。</div>
+        </div>
+        <div class="content-col">
+          <div class="dist-t">常见异常科普（参数 c.faq.items，JSON 数组）</div>
+          <el-input v-model="content.faq" type="textarea" :rows="10"
+            placeholder='[{"q":"标题","a":"说明"}]' />
+          <div class="muted">
+            格式 <code>[{"q":"标题","a":"说明"}]</code>，正文可写 <code>&lt;i&gt;下一步：&lt;/i&gt;</code> 强调异常项口径；
+            留空则回落内置 8 条（页面不会空白）。
+          </div>
+        </div>
+      </div>
+      <div class="content-actions">
+        <el-button :icon="Refresh" @click="loadContent">重新读取</el-button>
+        <el-button :icon="MagicStick" @click="fillFaq">把当前口径贴进编辑框</el-button>
+        <el-button type="primary" :loading="contentSaving" @click="saveContent">保存并生效</el-button>
+      </div>
+    </section>
+
     <!-- 积分明细抽屉 -->
     <el-drawer v-model="pointDrawer" title="积分明细" size="600px" :destroy-on-close="true">
       <div class="dr">
@@ -201,8 +233,10 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Download, Refresh } from '@element-plus/icons-vue'
+import { Download, Refresh, MagicStick } from '@element-plus/icons-vue'
 import { cOpsApi, LEVEL_TAG } from '@/utils/cOps'
+import { configApi } from '@/api'
+import request from '@/utils/request'
 
 const tab = ref('member')
 const loading = ref(false)
@@ -219,6 +253,11 @@ const pointLoading = ref(false)
 const cur = reactive({})
 const points = reactive({ rows: [] })
 const adj = reactive({ changePoints: null, remark: '' })
+
+const content = reactive({ tips: '', faq: '' })
+const contentSaving = ref(false)
+const faqSource = ref('builtin')
+const faqTotal = ref(0)
 
 const convRate = computed(() => {
   const total = Number(ov.quizTotal) || 0
@@ -281,7 +320,74 @@ async function loadQuiz() {
 function onTab() {
   if (tab.value === 'member') loadMembers()
   else if (tab.value === 'quiz') loadQuiz()
+  else if (tab.value === 'content') loadContent()
   loadOverview()
+}
+
+// ---------------- C 端内容（参数化文案） ----------------
+async function loadContent() {
+  try {
+    const [tips, faq, live] = await Promise.all([
+      configApi.get('c.precheck.tips'),
+      configApi.get('c.faq.items'),
+      request.get('/c/portal/faq', { silent: true }).catch(() => null)
+    ])
+    content.tips = (tips && (tips.data || tips).value) || ''
+    content.faq = (faq && (faq.data || faq).value) || ''
+    const d = live && (live.data || live)
+    if (d) {
+      faqSource.value = d.source || 'builtin'
+      faqTotal.value = d.total || 0
+    }
+  } catch (e) {
+    ElMessage.warning('读取 C 端文案失败：' + ((e && e.message) || '接口异常'))
+  }
+}
+
+/** 把 C 端当前实际生效的口径（可能是内置）贴进编辑框，方便在它基础上改。 */
+async function fillFaq() {
+  try {
+    const r = await request.get('/c/portal/faq', { silent: true })
+    const d = r.data || r || {}
+    const list = (d.list || []).map((x) => ({ q: x.q, a: x.a }))
+    content.faq = JSON.stringify(list, null, 2)
+    ElMessage.success('已把当前生效的 ' + list.length + ' 条贴进编辑框，改完点「保存并生效」')
+  } catch (e) {
+    ElMessage.warning('读取当前口径失败：' + ((e && e.message) || '接口异常'))
+  }
+}
+
+async function saveContent() {
+  const raw = (content.faq || '').trim()
+  if (raw) {
+    let arr = null
+    try {
+      arr = JSON.parse(raw)
+    } catch (e) {
+      ElMessage.error('科普内容不是合法 JSON：' + e.message)
+      return
+    }
+    if (!Array.isArray(arr)) {
+      ElMessage.error('科普内容必须是 JSON 数组，形如 [{"q":"标题","a":"说明"}]')
+      return
+    }
+    const bad = arr.find((x) => !x || !String(x.q || '').trim())
+    if (bad) {
+      ElMessage.error('每条都必须有 q（标题）；缺标题的条目会被 C 端跳过')
+      return
+    }
+  }
+  contentSaving.value = true
+  try {
+    await configApi.save({ key: 'c.precheck.tips', value: content.tips || '' })
+    await configApi.save({ key: 'c.faq.items', value: raw })
+    ElMessage.success('已保存，C 端刷新即生效（不用重启后端）')
+    loadContent()
+  } catch (e) {
+    ElMessage.error('保存失败：' + ((e && e.message) || '接口异常'))
+  } finally {
+    contentSaving.value = false
+  }
 }
 
 function onPage(p) {
@@ -418,6 +524,13 @@ onMounted(async () => {
 .dist-wrap { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; align-content: start; }
 .dist-col { display: flex; flex-direction: column; gap: 6px; }
 .dist-t { font-size: 12px; font-weight: 700; color: #0b2340; }
+.content-card { gap: 0; }
+.content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 10px 12px 0; }
+.content-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.content-col .muted { font-size: 11.5px; color: #6b7280; line-height: 1.6; }
+.content-col :deep(textarea) { font-family: Consolas, 'Courier New', monospace; font-size: 12.5px; line-height: 1.6; }
+.content-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 12px 12px; }
+@media (max-width: 1100px) { .content-grid { grid-template-columns: 1fr; } }
 
 .dr { padding: 0 4px; }
 .dr-tip { background: #f4f8fc; border-left: 3px solid #0f766e; border-radius: 6px; padding: 8px 12px;
