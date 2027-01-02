@@ -491,7 +491,8 @@ const allMenus = [
   { title: '收费与财务', icon: Money, perms: ['exam:register:list'], children: [
     { path: '/cashier', title: '收费台', icon: Money },
     { path: '/invoice', title: '发票管理', icon: Tickets },
-    { path: '/shift', title: '班结对账', icon: Printer }
+    { path: '/shift', title: '班结对账', icon: Printer },
+    { path: '/settle/medicare', title: '医保结算', icon: Tickets }
   ] },
   { title: '预约与排期', icon: Calendar, perms: ['exam:register:list'], children: [
     { path: '/appointment', title: '预约与排期', icon: Calendar }

@@ -52,6 +52,8 @@ const routes = [
       { path: 'cashier', name: 'Cashier', component: () => import('@/views/cashier/Cashier.vue'), meta: { title: '收费台', perms: ['exam:register:list'] } },
       { path: 'invoice', name: 'Invoice', component: () => import('@/views/cashier/Invoice.vue'), meta: { title: '发票管理', perms: ['exam:register:list'] } },
       { path: 'shift', name: 'CashierShift', component: () => import('@/views/cashier/Shift.vue'), meta: { title: '班结对账', perms: ['exam:register:list'] } },
+      // V2.0 N5 医保结算：医保目录映射 + 医保结算单（医保区段）+ 拒付台账
+      { path: 'settle/medicare', name: 'MedicareSettle', component: () => import('@/views/settle/Medicare.vue'), meta: { title: '医保结算', perms: ['exam:register:list'] } },
       // V2.0 预约与排期：号源排期看板 + 预约单（预约/改约/取消/爽约/到检核销）+ 可约日历
       { path: 'appointment', name: 'Appointment', component: () => import('@/views/appointment/Appointment.vue'), meta: { title: '预约与排期', perms: ['exam:register:list'] } },
       // V2.0 排队叫号：分诊取号 / 科室队列 / 检查室呼号 / 大屏 / 候检统计
