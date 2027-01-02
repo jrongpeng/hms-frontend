@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <title>我的体检 · 智能体检</title>
+<link rel="icon" href="/favicon.png" />
 <style>
   :root {
     --navy: #0b2340; --teal: #14bfa9; --teal-d: #0f766e; --purple: #5b3f8f;
@@ -15,8 +16,9 @@
   .wrap { max-width: 460px; margin: 0 auto; min-height: 100vh; background: #fff; display: flex; flex-direction: column; }
   .hd { background: linear-gradient(135deg, #0b2340, #123a63 60%, #0f766e); color: #fff; padding: 24px 20px 18px; }
   .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-  .logo { width: 34px; height: 34px; border-radius: 10px; background: rgba(20,191,169,.18); border: 1px solid rgba(20,191,169,.5);
-          display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; color: var(--teal); }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: rgba(20,191,169,.14); border: 1px solid rgba(20,191,169,.45);
+          display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .logo img { width: 25px; height: 25px; display: block; }
   .brand b { font-size: 14px; font-weight: 600; }
   .brand span { display: block; font-size: 10px; color: #86a8c4; letter-spacing: 1px; }
   .hd h1 { margin: 0; font-size: 19px; letter-spacing: .5px; }
@@ -121,13 +123,96 @@
           animation: sp .8s linear infinite; }
   @keyframes sp { to { transform: rotate(360deg); } }
   .empty { padding: 22px 0; text-align: center; color: var(--muted); font-size: 12.5px; }
+
+  /* 快捷入口三宫格 */
+  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .qb { border: 1px solid var(--line); border-radius: 12px; padding: 10px 6px; text-align: center; background: #fbfdff; cursor: pointer; }
+  .qb:active { background: #f2fbf9; }
+  .qb b { display: block; font-size: 13px; color: var(--navy); }
+  .qb i { display: block; font-size: 11px; font-style: normal; color: var(--muted); margin-top: 2px; }
+  .qb .ic { width: 27px; height: 27px; margin: 0 auto 6px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 700; background: #e6f7f4; color: var(--teal-d); }
+
+  /* 视图替换面板：问卷 / 会员卡 / 检前须知 */
+  .sheet { position: fixed; inset: 0; z-index: 20; background: #fff; display: flex; flex-direction: column;
+           max-width: 460px; margin: 0 auto; }
+  .sheet-hd { display: flex; align-items: center; gap: 10px; padding: 14px 16px;
+              background: linear-gradient(135deg, #0b2340, #123a63 70%, #0f766e); color: #fff; }
+  .sheet-hd b { flex: 1; font-size: 15px; text-align: center; }
+  .sheet-hd button { border: 0; background: transparent; color: #dbeaf6; font-size: 13.5px; padding: 4px 2px; cursor: pointer; }
+  .sheet-bd { flex: 1; overflow-y: auto; padding: 16px 18px 30px; }
+
+  /* 问卷 */
+  .qblk { margin-bottom: 16px; }
+  .qblk .qt { font-size: 13.5px; font-weight: 600; margin-bottom: 8px; }
+  .qblk .qt em { font-style: normal; color: var(--muted); font-weight: 400; font-size: 11.5px; margin-left: 5px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt { border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; font-size: 12.5px; background: #fff; cursor: pointer; }
+  .opt.on { border-color: var(--teal); background: #f2fbf9; color: var(--teal-d); font-weight: 600; }
+
+  /* 推荐结果 */
+  .rec { border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; margin-bottom: 10px; background: #fff; }
+  .rec.best { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(20,191,169,.14); }
+  .rec .t { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; font-weight: 600; }
+  .rec .t em { font-style: normal; color: #c2410c; font-weight: 700; }
+  .rec .tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .rec .tags span { padding: 2px 8px; border-radius: 6px; background: #f4f8fc; color: var(--muted); font-size: 11px; }
+  .rec .go { margin-top: 9px; display: flex; justify-content: flex-end; }
+
+  /* 会员卡 */
+  .mcard { border-radius: 16px; padding: 16px 18px; color: #fff; position: relative; overflow: hidden;
+           background: linear-gradient(135deg, #0b2340, #123a63 55%, #0f766e); box-shadow: 0 6px 18px rgba(11,35,64,.18); }
+  .mcard::after { content: ''; position: absolute; right: -34px; top: -34px; width: 130px; height: 130px; border-radius: 50%;
+                  background: radial-gradient(circle, rgba(20,191,169,.38), transparent 70%); }
+  .mcard .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .mcard .lv { padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: rgba(255,255,255,.18); }
+  .mcard .no { font-size: 11.5px; color: #9fc0d8; letter-spacing: 1px; }
+  .mcard .nm { margin-top: 10px; font-size: 17px; font-weight: 700; }
+  .mcard .sub { font-size: 11.5px; color: #b9d4e8; margin-top: 2px; }
+  .mcard .pts { text-align: right; position: relative; z-index: 1; }
+  .mcard .pts b { font-size: 24px; color: var(--teal); }
+  .mcard .pts span { display: block; font-size: 11px; color: #9fc0d8; }
+  .mcard .bar { margin-top: 12px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.18); overflow: hidden; }
+  .mcard .bar i { display: block; height: 100%; background: var(--teal); }
+  .mcard .nx { margin-top: 6px; font-size: 11px; color: #b9d4e8; display: flex; justify-content: space-between; }
+
+  .barcode-box { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; background: #fff; }
+  .barcode-box canvas { max-width: 100%; }
+  .barcode-box .code { font-size: 12px; color: var(--muted); letter-spacing: 1px; margin-top: 6px; }
+  .bene { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bene span { padding: 6px 11px; border-radius: 9px; background: #f2fbf9; color: var(--teal-d); font-size: 12px; }
+  .plist .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 8px 0; border-bottom: 1px solid #f0f5fa; }
+  .plist .row:last-child { border-bottom: 0; }
+  .plist .row em { font-style: normal; color: var(--teal-d); font-weight: 700; }
+  .plist .row span { color: var(--muted); font-size: 11.5px; }
+
+  /* 报告进度 */
+  .prog { margin-bottom: 12px; }
+  .prog .bar { height: 6px; border-radius: 3px; background: #eef2f7; overflow: hidden; }
+  .prog .bar i { display: block; height: 100%; background: linear-gradient(90deg, #14bfa9, #0f766e); }
+  .prog .txt { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+  .igrp { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: #fff; }
+  .igrp:last-child { margin-bottom: 0; }
+  .igrp .igh { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
+  .igrp .igh b { color: var(--navy); font-weight: 700; }
+  .igrp .igh em { font-style: normal; font-size: 11.5px; color: var(--muted); }
+  .igrp .ichips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .igrp .chip { font-size: 11.5px; line-height: 1; padding: 6px 9px; border-radius: 8px; background: #f2f6fb; color: #45607d; border: 1px solid #e3ebf4; }
+  .igrp .chip.done { background: #e8f7f4; color: #0f766e; border-color: #bfe9e1; }
+  .igrp .chip.done::before { content: "✓ "; font-weight: 700; }
+  .igrp .chip.skip { background: #f6f6f6; color: #98a6b6; border-color: #ececec; text-decoration: line-through; }
+
+  /* 已选套餐来源提示 */
+  .picked { margin: -2px 0 8px; padding: 8px 11px; border-radius: 9px; background: #e6f7f4; color: var(--teal-d);
+            font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
+  .picked b { font-weight: 600; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="hd">
     <div class="brand">
-      <div class="logo">＋</div>
+      <div class="logo"><img src="/logo-mark-white.png" alt="智能体检" /></div>
       <div><b>智能体检 · 我的体检</b><span>SMART HEALTH CHECK</span></div>
     </div>
     <h1>我的体检</h1>
@@ -165,6 +250,14 @@
     <div class="card" id="tab-appoint">
       <div class="person" id="who"></div>
 
+      <div class="quick">
+        <div class="qb" id="openQuiz"><div class="ic">问</div><b>帮我选套餐</b><i>答 5 题</i></div>
+        <div class="qb" id="openMember"><div class="ic">卡</div><b>会员卡</b><i id="qbMember">积分 —</i></div>
+        <div class="qb" id="openPrecheck"><div class="ic">须</div><b>检前须知</b><i>6 条注意</i></div>
+      </div>
+
+      <div class="picked hide" id="picked"></div>
+
       <div class="sec-t"><span>1. 选择套餐</span><span class="more" id="pkgRefresh">换一批</span></div>
       <div class="pkgs-hint" id="pkgHint"></div>
       <div class="pkgs" id="pkgs"></div>
@@ -188,6 +281,10 @@
     <!-- 报告 -->
     <div class="card hide" id="tab-report">
       <div class="person" id="repWho"></div>
+      <div class="prog hide" id="repProg">
+        <div class="bar"><i id="repProgBar" style="width:0%"></i></div>
+        <div class="txt"><span id="repProgTxt"></span><span id="repProgPct"></span></div>
+      </div>
       <div class="sec-t">检查项目</div>
       <div class="items" id="repItems"></div>
       <div class="sec-t">总检结论</div>
@@ -234,15 +331,61 @@
     </div>
   </div>
 
+  <!-- 问卷推荐套餐（视图替换，不用弹窗） -->
+  <div class="sheet hide" id="sheetQuiz">
+    <div class="sheet-hd"><button id="quizBack">‹ 返回</button><b>帮我选套餐</b><button id="quizClose">关闭</button></div>
+    <div class="sheet-bd">
+      <div class="muted" id="quizNote">按体检目的、年龄、既往情况、关注点和预算给您打分推荐；3 题就能出结果，答完更准。</div>
+      <div id="quizQs" style="margin-top:12px"></div>
+      <button class="btn" id="quizGo" disabled>生成推荐</button>
+      <div class="err hide" id="quizErr"></div>
+      <div id="quizResult" style="margin-top:16px"></div>
+      <div class="tip">推荐结果只作参考，具体项目以体检中心确认为准；如需调整可直接挑选其它套餐。</div>
+    </div>
+  </div>
+
+  <!-- 电子会员卡 -->
+  <div class="sheet hide" id="sheetMember">
+    <div class="sheet-hd"><button id="memBack">‹ 返回</button><b>电子会员卡</b><button id="memReload">刷新</button></div>
+    <div class="sheet-bd">
+      <div class="mcard" id="mcard"><div class="muted" style="color:#b9d4e8">正在加载会员卡…</div></div>
+      <div class="barcode-box">
+        <canvas id="mbar"></canvas>
+        <div class="code" id="mbarCode"></div>
+        <button class="btn ghost small" id="mQrRefresh" style="margin-top:10px">刷新核销码</button>
+      </div>
+      <div class="sec-t">会员权益</div>
+      <div class="bene" id="mBene"></div>
+      <div class="sec-t">积分明细</div>
+      <div class="plist" id="mPoints"></div>
+      <div class="tip" id="mRule"></div>
+    </div>
+  </div>
+
+  <!-- 检前须知 -->
+  <div class="sheet hide" id="sheetPrecheck">
+    <div class="sheet-hd"><button id="pcBack">‹ 返回</button><b>检前须知</b><button id="pcClose">关闭</button></div>
+    <div class="sheet-bd">
+      <div class="conclusion" id="pcText">正在加载…</div>
+      <div class="sec-t">需要特别注意</div>
+      <div class="items" id="pcItems"></div>
+      <div class="tip" id="pcTel"></div>
+      <div style="padding:12px 0 4px"><button class="btn" id="pcOk" style="width:100%">知道了，去预约体检</button></div>
+    </div>
+  </div>
+
   <div class="foot">本页仅展示本人信息，请勿截图转发他人</div>
 </div>
 
+<script src="/JsBarcode.all.min.js"></script>
 <script>
 (function () {
   var state = {
     token: '', no: '', mode: 'H5', wxReady: false,
-    pkgs: [], pkgsAll: [], pkgPage: 0, pkgId: null, days: [], daySel: '', slotSel: '', cancelNo: '',
-    score: 0, tags: [], ticket: null, reportReady: false
+    pkgs: [], pkgsAll: [], pkgPage: 0, pkgSel: null, days: [], daySel: '', slotSel: '', cancelNo: '',
+    score: 0, tags: [], ticket: null, reportReady: false,
+    quiz: { qs: [], answers: {}, loaded: false, recommend: [] },
+    member: null
   };
   var q = new URLSearchParams(location.search || '');
   var $ = function (id) { return document.getElementById(id); };
@@ -307,6 +450,7 @@
       loadPackages();
       loadAvailable();
       loadMine();
+      loadMemberBadge();
       if (fbNoFromUrl()) switchTab('feedback');
     }).catch(function () {
       btn.disabled = false; btn.textContent = '进入我的体检';
@@ -347,13 +491,16 @@
     $('pkgHint').textContent = '共 ' + total + ' 个套餐 · 第 ' + (state.pkgPage + 1) + '/' + pages + ' 批' +
       (total > PKG_PAGE ? '，点「换一批」看其它' : '');
     $('pkgs').innerHTML = state.pkgs.map(function (p) {
-      return '<div class="pkg' + (String(p.id) === String(state.pkgId) ? ' on' : '') + '" data-id="' + p.id + '">' +
+      return '<div class="pkg' + (state.pkgSel && String(p.id) === String(state.pkgSel.id) ? ' on' : '') + '" data-id="' + p.id + '">' +
         '<div class="t"><span>' + esc(p.name) + '</span><em>' + money(p.price) + '</em></div>' +
         '<div class="d">' + esc(p.category || '') + (p.crowd ? ' · ' + esc(p.crowd) : '') + '</div></div>';
     }).join('');
     Array.prototype.forEach.call($('pkgs').querySelectorAll('.pkg'), function (el) {
       el.addEventListener('click', function () {
-        state.pkgId = el.getAttribute('data-id');
+        var id = el.getAttribute('data-id');
+        var hit = state.pkgsAll.filter(function (x) { return String(x.id) === String(id); })[0];
+        state.pkgSel = hit ? { id: hit.id, name: hit.name, price: hit.price } : { id: id, name: '', price: null };
+        hide($('picked'));
         renderPkgs(); syncBook();
       });
     });
@@ -415,24 +562,24 @@
   }
   function syncBook() {
     var btn = $('bookBtn');
-    var p = state.pkgsAll.filter(function (x) { return String(x.id) === String(state.pkgId); })[0];
+    var p = state.pkgSel;
     if (p) {
       var parts = [];
       if (state.daySel) parts.push(state.daySel);
       if (state.slotSel) parts.push(state.slotSel);
-      btn.textContent = '提交预约 · ' + p.name + (parts.length ? '（' + parts.join(' ') + '）' : '');
+      btn.textContent = '提交预约 · ' + (p.name || '已选套餐') + (parts.length ? '（' + parts.join(' ') + '）' : '');
     } else {
       btn.textContent = '提交预约';
     }
-    btn.disabled = !(state.pkgId && state.daySel && state.slotSel);
+    btn.disabled = !(state.pkgSel && state.daySel && state.slotSel);
   }
 
   $('bookBtn').addEventListener('click', function () {
     hide($('bookErr')); hide($('bookOk'));
-    if (!state.pkgId || !state.daySel || !state.slotSel) { tip($('bookErr'), '请先选套餐、日期和时段'); return; }
+    if (!state.pkgSel || !state.daySel || !state.slotSel) { tip($('bookErr'), '请先选套餐、日期和时段'); return; }
     var btn = $('bookBtn'); btn.disabled = true; btn.textContent = '提交中…';
     post('/c/appoint/book', {
-      token: state.token, packageId: Number(state.pkgId),
+      token: state.token, packageId: Number(state.pkgSel.id),
       appointDate: state.daySel, timeSlot: state.slotSel, remark: $('remark').value.trim()
     }).then(function (j) {
       if (j.code !== '0') { syncBook(); tip($('bookErr'), j.message || '预约失败'); return; }
@@ -501,13 +648,8 @@
       state.reportReady = !!d.reportReady;
       renderWho(d);
       var items = d.items || [];
-      $('repItems').innerHTML = items.length ? items.map(function (i) {
-        var st = i.execStatus || '';
-        var stTxt = (st === '2' || st === 'DONE' || st === '已完成') ? '已完成' : (st ? '待检' : '');
-        return '<div class="item"><span>' + esc(i.itemName) +
-          (i.dept ? '<span class="dept">　' + esc(i.dept) + '</span>' : '') +
-          '</span><span class="muted">' + esc(stTxt) + '</span></div>';
-      }).join('') : '<div class="item"><span class="muted">暂无检查项目</span></div>';
+      $('repItems').innerHTML = items.length ? renderItemGroups(items) : '<div class="item"><span class="muted">暂无检查项目</span></div>';
+      renderProgress(items);
       $('repConclusion').textContent = d.conclusion || d.conclusionTip || '报告尚未出具';
       var dl = $('repDl');
       dl.disabled = !state.reportReady;
@@ -642,6 +784,275 @@
       btn.disabled = false; btn.textContent = '提交评价';
       tip($('fbErr'), '网络异常，请稍后再试');
     });
+  });
+
+  // ------------------------------------------------------------ 报告进度
+  /** exec_status 口径：0/null 未检、1 已检、2 弃检（见 V3Controller） */
+  function itemState(i) {
+    var st = ((i && i.execStatus) || '') + '';
+    if (st === '1' || st === 'DONE' || st === '已检' || st === '已完成') return 'done';
+    if (st === '2' || st === 'SKIP' || st === '弃检') return 'skip';
+    return 'wait';
+  }
+  function isDoneItem(i) { return itemState(i) === 'done'; }
+  function isSkipItem(i) { return itemState(i) === 'skip'; }
+
+  function renderItemGroups(items) {
+    var order = [], map = {};
+    (items || []).forEach(function (i) {
+      var k = i.dept || '其他';
+      if (!map[k]) { map[k] = []; order.push(k); }
+      map[k].push(i);
+    });
+    return order.map(function (k) {
+      var arr = map[k];
+      var valid = arr.filter(function (i) { return !isSkipItem(i); });
+      var done = valid.filter(isDoneItem).length;
+      var chips = arr.map(function (i) {
+        var st = itemState(i);
+        var cls = st === 'done' ? ' done' : (st === 'skip' ? ' skip' : '');
+        return '<span class="chip' + cls + '">' + esc(i.itemName) + (st === 'skip' ? '（弃检）' : '') + '</span>';
+      }).join('');
+      return '<div class="igrp"><div class="igh"><b>' + esc(k) + '</b><em>' + done + '/' + valid.length + ' 已完成</em></div>' +
+        '<div class="ichips">' + chips + '</div></div>';
+    }).join('');
+  }
+
+  function renderProgress(items) {
+    var list = items || [];
+    if (!list.length) { hide($('repProg')); return; }
+    var valid = list.filter(function (i) { return !isSkipItem(i); });
+    var skipped = list.length - valid.length;
+    var done = valid.filter(isDoneItem).length;
+    var base = valid.length || 1;
+    var pct = Math.round(done * 100 / base);
+    $('repProgBar').style.width = pct + '%';
+    $('repProgTxt').textContent = '已完成 ' + done + ' / ' + valid.length + ' 项' + (skipped ? ' · 弃检 ' + skipped + ' 项' : '');
+    $('repProgPct').textContent = pct + '%';
+    show($('repProg'));
+  }
+
+  // ------------------------------------------------------------ 视图面板（替换式，非弹窗）
+  function openSheet(id) { show($(id)); document.body.style.overflow = 'hidden'; }
+  function closeSheet(id) { hide($(id)); document.body.style.overflow = ''; }
+  function needLogin() {
+    if (state.token) return true;
+    tip($('err'), '请先验证体检号后再打开');
+    return false;
+  }
+  $('quizBack').addEventListener('click', function () { closeSheet('sheetQuiz'); });
+  $('quizClose').addEventListener('click', function () { closeSheet('sheetQuiz'); });
+  $('memBack').addEventListener('click', function () { closeSheet('sheetMember'); });
+  $('pcBack').addEventListener('click', function () { closeSheet('sheetPrecheck'); });
+  $('pcClose').addEventListener('click', function () { closeSheet('sheetPrecheck'); });
+  var _pcOk = $('pcOk');
+  if (_pcOk) _pcOk.addEventListener('click', function () {
+    closeSheet('sheetPrecheck');
+    if (state.token) switchTab('appoint');
+  });
+
+  // ------------------------------------------------------------ 问卷推荐套餐
+  $('openQuiz').addEventListener('click', function () {
+    if (!needLogin()) return;
+    openSheet('sheetQuiz');
+    if (!state.quiz.loaded) loadQuiz();
+  });
+
+  function loadQuiz() {
+    $('quizQs').innerHTML = '<div class="empty">题目加载中…</div>';
+    hide($('quizErr'));
+    api('/c/portal/quiz/questions').then(function (j) {
+      if (j.code !== '0') { $('quizQs').innerHTML = '<div class="empty">' + esc(j.message || '问卷加载失败') + '</div>'; return; }
+      state.quiz.qs = (j.data || {}).questions || [];
+      state.quiz.loaded = true;
+      if ((j.data || {}).note) $('quizNote').textContent = j.data.note;
+      renderQuiz();
+    }).catch(function () { $('quizQs').innerHTML = '<div class="empty">网络异常，请稍后再试</div>'; });
+  }
+
+  function renderQuiz() {
+    $('quizQs').innerHTML = state.quiz.qs.map(function (q) {
+      var picked = state.quiz.answers[q.key];
+      var pickedArr = Array.isArray(picked) ? picked : (picked ? [picked] : []);
+      var opts = (q.options || []).map(function (o) {
+        var on = pickedArr.indexOf(o.value) >= 0 ? ' on' : '';
+        return '<div class="opt' + on + '" data-q="' + esc(q.key) + '" data-v="' + esc(o.value) + '" data-m="' + (q.multi ? '1' : '0') + '">' + esc(o.label) + '</div>';
+      }).join('');
+      return '<div class="qblk"><div class="qt">' + esc(q.title) + (q.multi ? '<em>可多选</em>' : '') + '</div><div class="opts">' + opts + '</div></div>';
+    }).join('');
+    Array.prototype.forEach.call($('quizQs').querySelectorAll('.opt'), function (el) {
+      el.addEventListener('click', function () {
+        var key = el.getAttribute('data-q'), v = el.getAttribute('data-v'), multi = el.getAttribute('data-m') === '1';
+        if (multi) {
+          var cur = state.quiz.answers[key];
+          var arr = Array.isArray(cur) ? cur.slice() : [];
+          if (v === 'NONE') { arr = ['NONE']; }
+          else {
+            var i = arr.indexOf('NONE'); if (i >= 0) arr.splice(i, 1);
+            var k = arr.indexOf(v); if (k >= 0) arr.splice(k, 1); else arr.push(v);
+          }
+          state.quiz.answers[key] = arr;
+        } else {
+          state.quiz.answers[key] = v;
+        }
+        renderQuiz();
+      });
+    });
+    syncQuizBtn();
+  }
+
+  function syncQuizBtn() {
+    var a = state.quiz.answers;
+    var ok = !!(a.purpose && a.age && a.budget);
+    $('quizGo').disabled = !ok;
+    $('quizGo').textContent = ok ? '生成推荐' : '请先答第 1、2、5 题';
+  }
+
+  $('quizGo').addEventListener('click', function () {
+    hide($('quizErr'));
+    var btn = $('quizGo'); btn.disabled = true; btn.textContent = '打分中…';
+    post('/c/portal/quiz/submit', { token: state.token, answers: state.quiz.answers }).then(function (j) {
+      btn.disabled = false; btn.textContent = '生成推荐';
+      if (j.code !== '0') { tip($('quizErr'), j.message || '推荐失败'); syncQuizBtn(); return; }
+      var d = j.data || {};
+      state.quiz.recommend = d.recommend || [];
+      renderRecommend(d);
+      syncQuizBtn();
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = '生成推荐';
+      tip($('quizErr'), '网络异常，请稍后再试');
+    });
+  });
+
+  function renderRecommend(d) {
+    var list = d.recommend || [];
+    if (!list.length) {
+      $('quizResult').innerHTML = '<div class="empty">' + esc(d.tip || '暂时没有合适的套餐，可放宽预算或直接联系前台') + '</div>';
+      return;
+    }
+    $('quizResult').innerHTML = '<div class="sec-t"><span>为您推荐（按匹配度排序）</span><span class="muted">预算上限 ' + money(d.cap) + '</span></div>' +
+      list.map(function (p) {
+        var tags = (p.reasons || []).map(function (r) { return '<span>' + esc(r) + '</span>'; }).join('');
+        return '<div class="rec' + (p.best ? ' best' : '') + '">' +
+          '<div class="t"><span>' + (p.best ? '★ ' : '') + esc(p.name) + '</span><em>' + money(p.price) + '</em></div>' +
+          '<div class="muted" style="font-size:11.5px;margin-top:3px">' + esc(p.category || '') +
+          (p.crowd ? ' · ' + esc(p.crowd) : '') + (p.comboCount ? ' · 含 ' + p.comboCount + ' 项检查组合' : '') +
+          ' · 匹配分 ' + p.score + '</div>' +
+          '<div class="tags">' + tags + '</div>' +
+          '<div class="go"><button class="btn small" data-pick="' + p.id + '" data-name="' + esc(p.name) + '" data-price="' + p.price + '">选这个预约</button></div>' +
+          '</div>';
+      }).join('');
+    Array.prototype.forEach.call($('quizResult').querySelectorAll('[data-pick]'), function (el) {
+      el.addEventListener('click', function () {
+        state.pkgSel = {
+          id: el.getAttribute('data-pick'),
+          name: el.getAttribute('data-name'),
+          price: el.getAttribute('data-price')
+        };
+        closeSheet('sheetQuiz');
+        switchTab('appoint');
+        $('picked').innerHTML = '<span>已选：<b>' + esc(state.pkgSel.name) + '</b> ' + money(state.pkgSel.price) + '</span><span>来自智能推荐</span>';
+        show($('picked'));
+        renderPkgs(); syncBook();
+        var pk = $('pkgs');
+        if (pk && pk.scrollIntoView) pk.scrollIntoView({ block: 'center' });
+      });
+    });
+  }
+
+  // ------------------------------------------------------------ 电子会员卡
+  function loadMemberBadge() {
+    if (!state.token) return;
+    api('/c/portal/member/card?token=' + encodeURIComponent(state.token)).then(function (j) {
+      if (j.code !== '0') { $('qbMember').textContent = '—'; return; }
+      state.member = j.data || {};
+      $('qbMember').textContent = state.member.levelName + ' ' + state.member.points + ' 分';
+    });
+  }
+
+  $('openMember').addEventListener('click', function () {
+    if (!needLogin()) return;
+    openSheet('sheetMember');
+    loadMember();
+  });
+  $('memReload').addEventListener('click', loadMember);
+
+  function loadMember() {
+    api('/c/portal/member/card?token=' + encodeURIComponent(state.token)).then(function (j) {
+      if (j.code !== '0') {
+        $('mcard').innerHTML = '<div style="color:#b9d4e8">' + esc(j.message || '会员卡加载失败') + '</div>';
+        return;
+      }
+      var m = j.data || {};
+      state.member = m;
+      $('qbMember').textContent = m.levelName + ' ' + m.points + ' 分';
+      var th = { GOLD: 1000, PLATINUM: 3000, DIAMOND: 8000 };
+      var lo = { SILVER: 0, GOLD: 1000, PLATINUM: 3000 };
+      var target = m.nextLevel ? (th[m.nextLevel] || 0) : 0;
+      var basePt = lo[m.level] || 0;
+      var pct = target > basePt ? Math.min(100, Math.round((m.pointsTotal - basePt) * 100 / (target - basePt))) : 100;
+      var nextTxt = m.nextLevel ? ('还差 ' + m.nextNeedPoints + ' 分升 ' + m.nextLevelName) : '已是最高等级';
+      $('mcard').innerHTML =
+        '<div class="top"><div><span class="lv">' + esc(m.levelName) + '</span>' +
+        '<div class="no" style="margin-top:6px">NO. ' + esc(m.memberNo) + '</div></div>' +
+        '<div class="pts"><b>' + m.points + '</b><span>可用积分</span></div></div>' +
+        '<div class="nm">' + esc(m.nameMasked || '') + '</div>' +
+        '<div class="sub">入会 ' + esc(m.joinDate || '') + ' · 有效期至 ' + esc(m.expireDate || '') + '</div>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="nx"><span>累计 ' + m.pointsTotal + ' 分</span><span>' + esc(nextTxt) + '</span></div>';
+      $('mBene').innerHTML = (m.benefits || []).map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('');
+      $('mRule').textContent = m.ruleText || '';
+      renderBarcode(m.verifyCode || '');
+      loadMemberPoints();
+    }).catch(function () { $('mcard').innerHTML = '<div style="color:#b9d4e8">网络异常，请稍后再试</div>'; });
+  }
+
+  function loadMemberPoints() {
+    api('/c/portal/member/points?token=' + encodeURIComponent(state.token)).then(function (j) {
+      if (j.code !== '0') { $('mPoints').innerHTML = '<div class="empty">' + esc(j.message || '积分明细加载失败') + '</div>'; return; }
+      var list = (j.data || {}).list || [];
+      if (!list.length) { $('mPoints').innerHTML = '<div class="empty">还没有积分记录</div>'; return; }
+      $('mPoints').innerHTML = list.map(function (r) {
+        var plus = Number(r.changePoints) >= 0;
+        return '<div class="row"><span><b style="color:var(--navy);font-weight:500">' + esc(r.typeName) + '</b><br>' +
+          esc(r.remark || '') + '<br><span>' + esc(r.time) + '</span></span>' +
+          '<em>' + (plus ? '+' : '') + r.changePoints + '</em></div>';
+      }).join('');
+    });
+  }
+
+  function renderBarcode(code) {
+    $('mbarCode').textContent = code ? ('核销码 ' + code) : '';
+    var cv = $('mbar');
+    if (!cv || !code || typeof JsBarcode !== 'function') return;
+    cv.width = 460; cv.height = 110;
+    try {
+      JsBarcode(cv, code, { format: 'CODE128', width: 2, height: 58, displayValue: false, margin: 6,
+        lineColor: '#0b2340', background: '#ffffff' });
+    } catch (e) {
+      $('mbarCode').textContent = '核销码生成失败，请点「刷新核销码」重试（' + code + '）';
+    }
+  }
+
+  $('mQrRefresh').addEventListener('click', function () {
+    api('/c/portal/member/qr?token=' + encodeURIComponent(state.token)).then(function (j) {
+      if (j.code !== '0') { $('mbarCode').textContent = j.message || '刷新失败'; return; }
+      renderBarcode((j.data || {}).verifyCode || '');
+    });
+  });
+
+  // ------------------------------------------------------------ 检前须知
+  $('openPrecheck').addEventListener('click', function () {
+    openSheet('sheetPrecheck');
+    api('/c/portal/precheck/tips').then(function (j) {
+      if (j.code !== '0') { $('pcText').textContent = j.message || '加载失败'; return; }
+      var d = j.data || {};
+      $('pcText').textContent = d.text || '';
+      $('pcItems').innerHTML = (d.items || []).map(function (t, i) {
+        return '<div class="item"><span>' + (i + 1) + '. ' + esc(t) + '</span></div>';
+      }).join('');
+      $('pcTel').textContent = (d.centerName ? d.centerName : '') + (d.tel ? '　咨询电话 ' + d.tel : '');
+    }).catch(function () { $('pcText').textContent = '网络异常，请稍后再试'; });
   });
 
   // ------------------------------------------------------------ 启动

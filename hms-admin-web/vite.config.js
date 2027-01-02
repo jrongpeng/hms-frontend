@@ -21,6 +21,8 @@ export default defineConfig({
         '/c/appoint': { target, changeOrigin: true },
         '/c/interpret': { target, changeOrigin: true },
         '/c/feedback': { target, changeOrigin: true },
+        // C 端增强（问卷推荐套餐 / 电子会员卡 / 检前须知），统一挂在 /c/portal 前缀下
+        '/c/portal': { target, changeOrigin: true },
         // C 端微信授权（公众号网页授权 / 小程序登录 / 绑定）：注意只代理接口前缀，
         // 不能写成 '/c'，否则 /c-report.html 等静态页也会被转发到后端
         '/c/wx': { target, changeOrigin: true },

@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <title>体检报告查询</title>
+<link rel="icon" href="/favicon.png" />
 <style>
   :root {
     --navy: #0b2340;
@@ -23,8 +24,9 @@
   .hd h1 { margin: 0; font-size: 19px; letter-spacing: .5px; }
   .hd p { margin: 6px 0 0; font-size: 12px; color: #b9d4e8; }
   .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-  .logo { width: 34px; height: 34px; border-radius: 10px; background: rgba(20,191,169,.18); border: 1px solid rgba(20,191,169,.5);
-          display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; color: var(--teal); }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: rgba(20,191,169,.14); border: 1px solid rgba(20,191,169,.45);
+          display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .logo img { width: 25px; height: 25px; display: block; }
   .brand b { font-size: 14px; font-weight: 600; }
   .brand span { display: block; font-size: 10px; color: #86a8c4; letter-spacing: 1px; }
 
@@ -83,7 +85,7 @@
 <div class="wrap">
   <div class="hd">
     <div class="brand">
-      <div class="logo">＋</div>
+      <div class="logo"><img src="/logo-mark-white.png" alt="智能体检" /></div>
       <div><b>智能体检 · 报告查询</b><span>SMART HEALTH CHECK</span></div>
     </div>
     <h1>体检报告查询</h1>

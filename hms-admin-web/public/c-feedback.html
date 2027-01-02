@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <title>体检服务评价 · 智能体检</title>
+<link rel="icon" href="/favicon.png" />
 <style>
   :root { --navy:#0b2340; --teal:#14bfa9; --teal-d:#0f766e; --ice:#f4f8fc; --line:#e3edf7; --muted:#6b7c93; --err:#b42318; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -12,8 +13,9 @@
   .wrap { max-width:460px; margin:0 auto; min-height:100vh; background:#fff; display:flex; flex-direction:column; }
   .hd { background:linear-gradient(135deg,#0b2340,#123a63 60%,#0f766e); color:#fff; padding:24px 20px 20px; }
   .brand { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
-  .logo { width:34px; height:34px; border-radius:10px; background:rgba(20,191,169,.18); border:1px solid rgba(20,191,169,.5);
-    display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:700; color:var(--teal); }
+  .logo { width:34px; height:34px; border-radius:10px; background:rgba(20,191,169,.14); border:1px solid rgba(20,191,169,.45);
+    display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .logo img { width:25px; height:25px; display:block; }
   .brand b { font-size:14px; font-weight:600; }
   .brand span { display:block; font-size:10px; color:#86a8c4; letter-spacing:1px; }
   .hd h1 { margin:0; font-size:19px; }
@@ -47,7 +49,7 @@
 <div class="wrap">
   <div class="hd">
     <div class="brand">
-      <div class="logo">＋</div>
+      <div class="logo"><img src="/logo-mark-white.png" alt="智能体检" /></div>
       <div><b id="centerName">智能体检 · 服务评价</b><span>SMART HEALTH CHECK</span></div>
     </div>
     <h1>体检服务评价</h1>
