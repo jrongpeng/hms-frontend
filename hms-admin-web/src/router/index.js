@@ -103,6 +103,8 @@ const routes = [
       { path: 'md/item', name: 'MdItem', component: () => import('@/views/md/ItemMaster.vue'), meta: { title: '主数据·体检项目', perms: ['kb:conclusion'] } },
       { path: 'md/combo', name: 'MdCombo', component: () => import('@/views/md/ComboMaster.vue'), meta: { title: '主数据·组合项目', perms: ['kb:conclusion'] } },
       { path: 'md/package', name: 'MdPackage', component: () => import('@/views/md/PackageMaster.vue'), meta: { title: '主数据·体检套餐', perms: ['kb:conclusion'] } },
+      // N7 套餐版本与改价审批：版本快照 / 改价单据 / 按日期还原价格
+      { path: 'md/pkg-version', name: 'MdPkgVersion', component: () => import('@/views/md/PkgVersion.vue'), meta: { title: '套餐版本与改价', perms: ['kb:conclusion'] } },
       // 主数据管理：操作人员（工号/姓名/角色/权限/体检科室/可检科室/签名/折扣权限）
       { path: 'md/operator', name: 'MdOperator', component: () => import('@/views/md/OperatorMaster.vue'), meta: { title: '主数据·操作人员', perms: ['kb:conclusion'] } },
       // 主数据·检查单（检查单主子表：名称/编号/试管颜色/试管价格 + 组合项目明细）

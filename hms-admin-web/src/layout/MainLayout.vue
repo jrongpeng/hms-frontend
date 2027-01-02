@@ -528,6 +528,7 @@ const allMenus = [
     { path: '/md/item', title: '主数据·体检项目', icon: Grid },
     { path: '/md/combo', title: '主数据·组合项目', icon: Grid },
     { path: '/md/package', title: '主数据·体检套餐', icon: Box },
+    { path: '/md/pkg-version', title: '套餐版本与改价', icon: Money },
     { path: '/md/operator', title: '主数据·操作人员', icon: User },
     { path: '/md/check-sheet', title: '主数据·检查单', icon: Tickets },
     { path: '/md/slip-template', title: '主数据·套打模板', icon: Printer },
