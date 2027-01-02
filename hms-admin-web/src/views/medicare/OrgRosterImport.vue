@@ -64,9 +64,10 @@
       </div>
       <el-form :inline="true" :model="rosterFilter" class="filter-form">
         <el-form-item label="关键字"><el-input v-model="rosterFilter.keyword" clearable placeholder="姓名/身份证" style="width:200px" @keyup.enter="loadRoster" /></el-form-item>
-        <el-form-item><el-button type="primary" @click="loadRoster">查询</el-button></el-form-item>
+        <el-form-item><el-button type="primary" @click="loadRoster">查询</el-button>
+      <el-button :icon="Download" @click="exportMain">导出</el-button></el-form-item>
       </el-form>
-      <el-table :data="rosters" border size="small" v-loading="rosterLoading" row-key="rosterId">
+      <el-table class="exp-main" :data="rosters" border size="small" v-loading="rosterLoading" row-key="rosterId">
         <el-table-column prop="rosterId" label="ID" width="110" />
         <el-table-column label="姓名" width="100">
           <template #default="{ row }"><span :style="{ color: colorOfRow(row), fontWeight: 600 }">{{ row.personName }}</span></template>
@@ -103,6 +104,13 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { exportElTableCsv } from '@/utils/exportTable'
+/* 顶部「导出」：按 DOM 导出当前页表格（已导入名册） */
+function exportMain () {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '导入名册_当前页' })
+  if (r.ok) ElMessage.success(`已导出当前页 ${r.rows} 行`)
+  else ElMessage.warning(r.msg || '导出失败')
+}
 import * as XLSX from 'xlsx'
 import { Upload, Download, Check, Refresh } from '@element-plus/icons-vue'
 import { medApi, medTry, logAction, sexText, statusTagType } from '@/utils/medicare'

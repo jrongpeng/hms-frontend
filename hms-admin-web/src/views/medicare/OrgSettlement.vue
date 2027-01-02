@@ -157,9 +157,10 @@
             <el-option label="已作废" :value="3" />
           </el-select>
         </el-form-item>
-        <el-form-item><el-button type="primary" @click="reload">查询</el-button></el-form-item>
+        <el-form-item><el-button type="primary" @click="reload">查询</el-button>
+      <el-button :icon="Download" @click="exportMain">导出</el-button></el-form-item>
       </el-form>
-      <el-table :data="list" border size="small" v-loading="loading" row-key="settlementId">
+      <el-table class="exp-main" :data="list" border size="small" v-loading="loading" row-key="settlementId">
         <el-table-column prop="settlementNo" label="结算单号" width="190" />
         <el-table-column prop="orgName" label="单位" min-width="180" show-overflow-tooltip />
         <el-table-column label="结算周期" width="210">
@@ -231,7 +232,14 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Refresh, Search } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
+/* 顶部「导出」：按 DOM 导出当前页表格（结算单） */
+function exportMain () {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '集采结算单_当前页' })
+  if (r.ok) ElMessage.success(`已导出当前页 ${r.rows} 行`)
+  else ElMessage.warning(r.msg || '导出失败')
+}
+import { Plus, Refresh, Search, Download } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 import { medApi, medTry, logAction, money } from '@/utils/medicare'
 import { colorOfRow } from '@/utils/personStatus'

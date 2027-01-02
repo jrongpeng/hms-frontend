@@ -12,9 +12,10 @@
             <el-option v-for="o in orgs" :key="o.value" :label="o.label" :value="o.value" />
           </el-select>
         </el-form-item>
-        <el-form-item><el-button :icon="Refresh" @click="reload">刷新</el-button></el-form-item>
+        <el-form-item><el-button :icon="Refresh" @click="reload">刷新</el-button>
+      <el-button :icon="Download" @click="exportMain">导出</el-button></el-form-item>
       </el-form>
-      <el-table :data="list" border size="small" v-loading="loading" row-key="orgComboId">
+      <el-table class="exp-main" :data="list" border size="small" v-loading="loading" row-key="orgComboId">
         <el-table-column prop="orgName" label="单位" min-width="180" show-overflow-tooltip />
         <el-table-column prop="comboName" label="单位套餐名称" min-width="180" show-overflow-tooltip />
         <el-table-column prop="comboCode" label="基础套餐编码" width="140" />
@@ -105,7 +106,14 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Refresh, Search } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
+/* 顶部「导出」：按 DOM 导出当前页表格 */
+function exportMain () {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '机构组合设置_当前页' })
+  if (r.ok) ElMessage.success(`已导出当前页 ${r.rows} 行`)
+  else ElMessage.warning(r.msg || '导出失败')
+}
+import { Plus, Refresh, Search, Download } from '@element-plus/icons-vue'
 import { medApi, medTry, logAction, money } from '@/utils/medicare'
 import { regApi } from '@/utils/reg'
 import ComboPicker from '@/components/reg/ComboPicker.vue'
