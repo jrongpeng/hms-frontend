@@ -206,6 +206,40 @@
   .picked { margin: -2px 0 8px; padding: 8px 11px; border-radius: 9px; background: #e6f7f4; color: var(--teal-d);
             font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
   .picked b { font-weight: 600; }
+
+  /* 套餐对比 */
+  .pk-foot { margin-top: 7px; display: flex; justify-content: flex-end; gap: 8px; }
+  .cpick { font-size: 11px; line-height: 1; padding: 5px 10px; border-radius: 999px;
+           border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; }
+  .cpick.on { border-color: var(--teal); background: #e6f7f4; color: var(--teal-d); font-weight: 600; }
+  .cmp-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 16; max-width: 460px; margin: 0 auto;
+             padding: 10px 16px 12px; background: rgba(255,255,255,.95); border-top: 1px solid var(--line);
+             box-shadow: 0 -4px 16px rgba(11,35,64,.08); display: flex; align-items: center; gap: 10px; }
+  .cmp-bar .txt { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--muted); }
+  .cmp-bar .txt b { color: var(--teal-d); font-size: 13px; white-space: nowrap; }
+  .cmp-bar .btn { width: auto; padding: 10px 16px; margin: 0; font-size: 13.5px; }
+  .cmp-bar .clr { font-size: 11.5px; color: var(--muted); text-decoration: underline; cursor: pointer; }
+
+  .cmp-sum { background: #f4f8fc; border-left: 3px solid var(--teal); border-radius: 8px;
+             padding: 9px 12px; font-size: 12px; color: #33475f; line-height: 1.8; margin-bottom: 10px; }
+  .cmp-sum b { color: var(--teal-d); }
+  .cmp-tools { display: flex; gap: 8px; margin-bottom: 10px; }
+  .cmp-tools .tg { font-size: 11.5px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+                   background: #fff; color: var(--muted); cursor: pointer; }
+  .cmp-tools .tg.on { border-color: var(--teal); background: #e6f7f4; color: var(--teal-d); font-weight: 600; }
+  .cmp-tbl { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+  .cmp-hd { display: grid; background: #eef4fa; font-size: 11px; color: #33475f; font-weight: 700; }
+  .cmp-hd div { padding: 8px 6px; text-align: center; line-height: 1.3; word-break: break-all; }
+  .cmp-hd div:first-child { text-align: left; padding-left: 10px; }
+  .cmp-row { display: grid; border-top: 1px solid #f0f5fa; font-size: 12px; align-items: center; }
+  .cmp-row div { padding: 7px 6px; text-align: center; }
+  .cmp-row div:first-child { text-align: left; padding-left: 10px; }
+  .cmp-row .nm { color: var(--navy); line-height: 1.35; }
+  .cmp-row .nm em { font-style: normal; display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .cmp-row.diff { background: #fffaf3; }
+  .cmp-row .y { color: var(--teal-d); font-weight: 700; }
+  .cmp-row .n { color: #cfd8e3; }
+  .cmp-row .only { color: #c2410c; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -276,6 +310,12 @@
 
       <div class="sec-t"><span>我的预约</span><span class="more" id="mineRefresh">刷新</span></div>
       <div id="mine"></div>
+    </div>
+
+    <!-- 套餐对比浮条（选满 2 个套餐后出现） -->
+    <div class="cmp-bar hide" id="cmpBar">
+      <div class="txt"><b id="cmpCnt">已选 2 个套餐</b><span class="clr" id="cmpClr">清空</span></div>
+      <button class="btn" id="cmpGo">开始对比</button>
     </div>
 
     <!-- 报告 -->
@@ -374,6 +414,21 @@
     </div>
   </div>
 
+  <!-- 套餐对比 -->
+  <div class="sheet hide" id="sheetCmp">
+    <div class="sheet-hd"><button id="cmpBack">‹ 返回</button><b>套餐对比</b><button id="cmpClose">关闭</button></div>
+    <div class="sheet-bd">
+      <div class="cmp-sum" id="cmpSum">正在对比…</div>
+      <div class="cmp-tools">
+        <div class="tg on" id="cmpOnlyDiff">只看差异</div>
+        <div class="tg" id="cmpAll">全部组合</div>
+      </div>
+      <div class="cmp-tbl" id="cmpTbl"></div>
+      <div class="tip" id="cmpNote"></div>
+      <div style="padding:12px 0 4px"><button class="btn" id="cmpDone" style="width:100%">看完，去选日期</button></div>
+    </div>
+  </div>
+
   <div class="foot">本页仅展示本人信息，请勿截图转发他人</div>
 </div>
 
@@ -385,7 +440,8 @@
     pkgs: [], pkgsAll: [], pkgPage: 0, pkgSel: null, days: [], daySel: '', slotSel: '', cancelNo: '',
     score: 0, tags: [], ticket: null, reportReady: false,
     quiz: { qs: [], answers: {}, loaded: false, recommend: [] },
-    member: null
+    member: null,
+    cmp: [], cmpData: null, cmpOnlyDiff: true
   };
   var q = new URLSearchParams(location.search || '');
   var $ = function (id) { return document.getElementById(id); };
@@ -425,6 +481,8 @@
     if (name === 'report') loadReport();
     if (name === 'interpret') loadInterpret();
     if (name === 'feedback') loadFeedback();
+    var _bar = $('cmpBar');
+    if (_bar) { if (name === 'appoint') renderCmpBar(); else hide(_bar); }
     window.scrollTo(0, 0);
   }
   Array.prototype.forEach.call(tabs, function (b) {
@@ -491,9 +549,12 @@
     $('pkgHint').textContent = '共 ' + total + ' 个套餐 · 第 ' + (state.pkgPage + 1) + '/' + pages + ' 批' +
       (total > PKG_PAGE ? '，点「换一批」看其它' : '');
     $('pkgs').innerHTML = state.pkgs.map(function (p) {
+      var on = state.cmp.indexOf(String(p.id)) >= 0;
       return '<div class="pkg' + (state.pkgSel && String(p.id) === String(state.pkgSel.id) ? ' on' : '') + '" data-id="' + p.id + '">' +
         '<div class="t"><span>' + esc(p.name) + '</span><em>' + money(p.price) + '</em></div>' +
-        '<div class="d">' + esc(p.category || '') + (p.crowd ? ' · ' + esc(p.crowd) : '') + '</div></div>';
+        '<div class="d">' + esc(p.category || '') + (p.crowd ? ' · ' + esc(p.crowd) : '') + '</div>' +
+        '<div class="pk-foot"><span class="cpick' + (on ? ' on' : '') + '" data-cmp="' + p.id + '">' + (on ? '✓ 已加入对比' : '＋ 加入对比') + '</span></div>' +
+        '</div>';
     }).join('');
     Array.prototype.forEach.call($('pkgs').querySelectorAll('.pkg'), function (el) {
       el.addEventListener('click', function () {
@@ -504,6 +565,97 @@
         renderPkgs(); syncBook();
       });
     });
+    Array.prototype.forEach.call($('pkgs').querySelectorAll('.cpick'), function (el) {
+      el.addEventListener('click', function (e) {
+        e.stopPropagation();
+        toggleCmp(el.getAttribute('data-cmp'));
+      });
+    });
+    renderCmpBar();
+  }
+
+  // ------------------------------------------------------------ 套餐对比
+  function toggleCmp(id) {
+    var key = String(id);
+    var i = state.cmp.indexOf(key);
+    if (i >= 0) {
+      state.cmp.splice(i, 1);
+    } else {
+      if (state.cmp.length >= 3) { tip2('最多同时对比 3 个套餐'); return; }
+      state.cmp.push(key);
+    }
+    state.cmpData = null;
+    renderPkgs();
+  }
+  function renderCmpBar() {
+    var bar = $('cmpBar');
+    if (!bar) return;
+    if (state.cmp.length >= 2) {
+      $('cmpCnt').textContent = '已选 ' + state.cmp.length + ' 个套餐';
+      show(bar);
+    } else {
+      hide(bar);
+    }
+  }
+  function openCmp() {
+    if (state.cmp.length < 2) return;
+    show($('mask'));
+    $('maskTxt').textContent = '正在对比套餐…';
+    api('/c/portal/package/compare?ids=' + state.cmp.join(',')).then(function (j) {
+      hide($('mask'));
+      if (j.code !== '0') { tip2(j.message || '对比失败'); return; }
+      state.cmpData = j.data || {};
+      state.cmpOnlyDiff = true;
+      $('cmpOnlyDiff').classList.add('on');
+      $('cmpAll').classList.remove('on');
+      show($('sheetCmp'));
+      renderCmp();
+    });
+  }
+  function renderCmp() {
+    var d = state.cmpData;
+    if (!d) return;
+    var pkgs = d.packages || [];
+    var cols = '1.55fr repeat(' + pkgs.length + ', .62fr)';
+    var rows = (d.rows || []).filter(function (r) { return state.cmpOnlyDiff ? r.count < pkgs.length : true; });
+    $('cmpSum').innerHTML = '对比 <b>' + pkgs.map(function (p) { return esc(p.name); }).join(' / ') + '</b>' +
+      '<br>共有 <b>' + (d.commonCount || 0) + '</b> 个组合' + pkgs.map(function (p) {
+        var only = (d.only && d.only[String(p.id)]) ? d.only[String(p.id)].length : 0;
+        return ' · ' + esc(p.name) + ' 独有 <b>' + only + '</b> 项';
+      }).join('');
+    var hd = '<div class="cmp-hd" style="grid-template-columns:' + cols + '"><div>组合 / 套餐</div>' +
+      pkgs.map(function (p) {
+        return '<div data-pick="' + p.id + '" title="点这里直接选这个套餐">' + esc(p.name) +
+          '<br><span style="font-weight:400;color:#8a9bb0">' + money(p.price) + '</span></div>';
+      }).join('') + '</div>';
+    var body = rows.map(function (r) {
+      var cells = pkgs.map(function (p) {
+        var has = r.has && r.has[String(p.id)];
+        return '<div class="' + (has ? (r.count === 1 ? 'only' : 'y') : 'n') + '">' + (has ? '✓' : '·') + '</div>';
+      }).join('');
+      return '<div class="cmp-row' + (r.count < pkgs.length ? ' diff' : '') + '" style="grid-template-columns:' + cols + '">' +
+        '<div class="nm">' + esc(r.comboName) + (r.dept ? '<em>' + esc(r.dept) + '</em>' : '') + '</div>' + cells + '</div>';
+    }).join('');
+    $('cmpTbl').innerHTML = hd + (body || '<div class="cmp-row" style="grid-template-columns:1fr;border-top:0"><div class="nm" style="text-align:center;color:var(--muted)">这三个套餐没有差异项，选哪个按价格定就行</div></div>');
+    $('cmpNote').textContent = (d.note || '') + ' 共 ' + (d.total || 0) + ' 个组合，当前显示 ' + rows.length + ' 行。';
+    Array.prototype.forEach.call($('cmpTbl').querySelectorAll('[data-pick]'), function (el) {
+      el.style.cursor = 'pointer';
+      el.addEventListener('click', function () {
+        var id = el.getAttribute('data-pick');
+        var p = pkgs.filter(function (x) { return String(x.id) === String(id); })[0];
+        if (p) {
+          state.pkgSel = { id: p.id, name: p.name, price: p.price };
+          hide($('picked'));
+          renderPkgs(); syncBook();
+        }
+        closeSheet('sheetCmp');
+      });
+    });
+  }
+  function tip2(msg) {
+    // 轻提示：复用遮罩上的错误条不合理，这里直接落校验条
+    var el = $('bookErr');
+    if (el) { el.textContent = msg; el.classList.remove('hide'); setTimeout(function () { el.classList.add('hide'); }, 2600); }
   }
   $('pkgRefresh').addEventListener('click', function () {
     if (!state.pkgsAll.length) { loadPackages(); return; }
@@ -849,6 +1001,28 @@
   if (_pcOk) _pcOk.addEventListener('click', function () {
     closeSheet('sheetPrecheck');
     if (state.token) switchTab('appoint');
+  });
+
+  // ---- 套餐对比：浮条与面板
+  $('cmpGo').addEventListener('click', function () {
+    if (state.cmp.length < 2) { tip2('至少选 2 个套餐才能对比'); return; }
+    openCmp();
+  });
+  $('cmpClr').addEventListener('click', function () {
+    state.cmp = []; state.cmpData = null; renderPkgs();
+  });
+  $('cmpBack').addEventListener('click', function () { closeSheet('sheetCmp'); });
+  $('cmpClose').addEventListener('click', function () { closeSheet('sheetCmp'); });
+  $('cmpDone').addEventListener('click', function () { closeSheet('sheetCmp'); });
+  $('cmpOnlyDiff').addEventListener('click', function () {
+    state.cmpOnlyDiff = true;
+    $('cmpOnlyDiff').classList.add('on'); $('cmpAll').classList.remove('on');
+    renderCmp();
+  });
+  $('cmpAll').addEventListener('click', function () {
+    state.cmpOnlyDiff = false;
+    $('cmpAll').classList.add('on'); $('cmpOnlyDiff').classList.remove('on');
+    renderCmp();
   });
 
   // ------------------------------------------------------------ 问卷推荐套餐
