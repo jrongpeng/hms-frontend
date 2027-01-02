@@ -147,6 +147,8 @@ const routes = [
       { path: 'system/exam-type', name: 'ExamType', component: () => import('@/views/system/ExamType.vue'), meta: { title: '体检类型', perms: ['sys:config'] } },
       { path: 'system/oper-log', name: 'OperLog', component: () => import('@/views/system/OperLog.vue'), meta: { title: '操作日志', perms: ['sys:config'] } },
       { path: 'system/job-center', name: 'JobCenter', component: () => import('@/views/system/JobCenter.vue'), meta: { title: '定时任务', perms: ['sys:config'] } },
+      // N10 数据归档与备份：mysqldump 备份 / 年度归档导出 / 超期清理
+      { path: 'system/backup', name: 'Backup', component: () => import('@/views/system/Backup.vue'), meta: { title: '数据归档与备份', perms: ['sys:config'] } },
       // P1-5 用户 / 角色 / 数据权限：三个入口同一页面，页签内切换
       { path: 'system/user-center', name: 'UserCenter', component: () => import('@/views/system/UserCenter.vue'), meta: { title: '用户与权限', perms: ['sys:config'] } },
       { path: 'system/user', name: 'SysUser', component: () => import('@/views/system/UserCenter.vue'), meta: { title: '用户管理', perms: ['sys:config'] } },

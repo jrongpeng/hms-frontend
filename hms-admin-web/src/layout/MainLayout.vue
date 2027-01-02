@@ -568,6 +568,7 @@ const allMenus = [
     { path: '/system/exam-type', title: '体检类型', icon: Collection },
     { path: '/system/oper-log', title: '操作日志', icon: List },
     { path: '/system/job-center', title: '定时任务', icon: Timer },
+    { path: '/system/backup', title: '数据归档与备份', icon: Files },
     { path: '/system/slip-design', title: '单据设计', icon: Tickets },
     { path: '/system/jimu-report', title: '积木报表', icon: DataAnalysis },
     { path: '/system/jimu-drag', title: '积木大屏', icon: Monitor },
