@@ -1,6 +1,7 @@
 /** 路由：菜单按权限动态过滤，无权限路由不注册（不是置灰）。V2.0 新增九项优化页面。 */
 import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '@/store/user'
+import { demoVisibleCached } from '@/utils/demo'
 
 const routes = [
   { path: '/login', name: 'Login', component: () => import('@/views/Login.vue'), meta: { public: true } },
@@ -41,9 +42,9 @@ const routes = [
       // 科室体检1：按定稿原型 1:1 还原（单页工作台 + 结果模板联想 + 右侧票据抽屉 + 快捷操作可拖动）
       { path: 'dept-exam-1', name: 'DeptExam1', component: () => import('@/views/register/DeptExam1.vue'), meta: { title: '科室体检1', perms: ['exam:register:list'] } },
       // 科室体检1 二十版排版原型对比（第一批 v1–v5 / 第二批 v6–v15 / 第三批 v16–v20）
-      { path: 'dept-exam-versions', name: 'DeptExamVersions', component: () => import('@/views/register/DeptExamVersions.vue'), meta: { title: '科室体检1原型', perms: ['exam:register:list'] } },
+      { path: 'dept-exam-versions', name: 'DeptExamVersions', component: () => import('@/views/register/DeptExamVersions.vue'), meta: { title: '科室体检1原型', perms: ['exam:register:list'], demo: true } },
       // 科室体检1（表格式）：选定版二排版单独成页，功能与科室体检1一致
-      { path: 'dept-exam-tabular', name: 'DeptExamTabular', component: () => import('@/views/register/DeptExamTabular.vue'), meta: { title: '科室体检1（表格式）', perms: ['exam:register:list'] } },
+      { path: 'dept-exam-tabular', name: 'DeptExamTabular', component: () => import('@/views/register/DeptExamTabular.vue'), meta: { title: '科室体检1（表格式）', perms: ['exam:register:list'], demo: true } },
       // 电测听：纯音听阈（气导/骨导）详情原型（iframe 内嵌 /prototypes/audiometry.html）
       { path: 'audiometry', name: 'Audiometry', component: () => import('@/views/register/Audiometry.vue'), meta: { title: '电测听', perms: ['exam:register:list'] } },
       // V2.0 新增：登记结算与折扣审批
@@ -119,10 +120,10 @@ const routes = [
       { path: 'unit-register/roster', name: 'UnitRosterImport', component: () => import('@/views/unit/UnitRosterImport.vue'), meta: { title: '单位人员导入', perms: ['exam:register:list', 'kb:conclusion'] } },
       { path: 'unit-register/package', name: 'UnitPackageSetup', component: () => import('@/views/unit/UnitPackageSetup.vue'), meta: { title: '单位套餐', perms: ['exam:register:list', 'kb:conclusion'] } },
       // 单位四界面（登记/结算/人员导入/套餐）重设计网页原型：10 版可点原型，顶部标签切换
-      { path: 'unit-center-versions', name: 'UnitCenterVersions', component: () => import('@/views/unit/UnitCenterVersions.vue'), meta: { title: '单位界面原型（10版）', perms: ['exam:register:list', 'kb:conclusion'] } },
+      { path: 'unit-center-versions', name: 'UnitCenterVersions', component: () => import('@/views/unit/UnitCenterVersions.vue'), meta: { title: '单位界面原型（10版）', perms: ['exam:register:list', 'kb:conclusion'], demo: true } },
       // 单位档案与合同重设计原型（v2 排版）：编辑单位（报告抬头预览/证照识别/字段校验）与单位合同（锚点分区）
-      { path: 'unit-edit-proto', name: 'UnitEditProto', component: () => import('@/views/unit/UnitEditProto.vue'), meta: { title: '编辑单位原型', perms: ['exam:register:list', 'kb:conclusion'] } },
-      { path: 'unit-contract-proto', name: 'UnitContractProto', component: () => import('@/views/unit/UnitContractProto.vue'), meta: { title: '单位合同原型', perms: ['exam:register:list', 'kb:conclusion'] } },
+      { path: 'unit-edit-proto', name: 'UnitEditProto', component: () => import('@/views/unit/UnitEditProto.vue'), meta: { title: '编辑单位原型', perms: ['exam:register:list', 'kb:conclusion'], demo: true } },
+      { path: 'unit-contract-proto', name: 'UnitContractProto', component: () => import('@/views/unit/UnitContractProto.vue'), meta: { title: '单位合同原型', perms: ['exam:register:list', 'kb:conclusion'], demo: true } },
       // 基础数据清单（四份 xlsx 导入数据库）
       { path: 'kb/department', name: 'Department', component: () => import('@/views/kb/Department.vue'), meta: { title: '科室管理', perms: ['kb:conclusion'] } },
       { path: 'kb/diagnosis', name: 'Diagnosis', component: () => import('@/views/kb/Diagnosis.vue'), meta: { title: '诊断管理', perms: ['kb:conclusion'] } },
@@ -154,7 +155,7 @@ const routes = [
       { path: 'system/jimu-guide-slip', name: 'JimuGuideSlip', component: () => import('@/views/system/JimuReport.vue'), props: { reportCode: 'hms-guide-slip-000000000000001' }, meta: { title: '导检单报表', perms: ['exam:register:list'] } },
       { path: 'system/jimu-drag', name: 'JimuDrag', component: () => import('@/views/system/JimuReport.vue'), props: { mode: 'drag' }, meta: { title: '积木大屏', perms: ['sys:config'] } },
       { path: 'system/message', name: 'Message', component: () => import('@/views/system/Message.vue'), meta: { title: '消息管理', perms: ['sys:config:message'] } },
-      { path: 'system/kiosk', name: 'KioskConfig', component: () => import('@/views/system/KioskConfig.vue'), meta: { title: '自助机配置', perms: ['sys:config'] } },
+      { path: 'system/kiosk', name: 'KioskConfig', component: () => import('@/views/system/KioskConfig.vue'), meta: { title: '自助机配置', perms: ['sys:config'], demo: true } },
       // P1-6 LIS / PACS 接口对接：项目映射、报文日志、失败补偿、接入密钥
       { path: 'integration/lis', name: 'LisIntegration', component: () => import('@/views/integration/LisIntegration.vue'), meta: { title: '接口对接', perms: ['sys:config'] } },
       { path: 'integration/sign-access', name: 'SignAccess', component: () => import('@/views/integration/SignAccess.vue'), meta: { title: '签名与C端接入', perms: ['sys:config'] } },
@@ -170,7 +171,7 @@ const routes = [
       // 条码与样本流转（P1-7）：扫码台，采集→确认→送检→上机→回传
       { path: 'sample/scan', name: 'SampleScan', component: () => import('@/views/sample/SampleScan.vue'), meta: { title: '条码与样本流转', perms: ['exam:register:list'] } },
       // 体检智能关联：人体3D结构图（可复用组件 src/components/body3d）
-      { path: 'body3d', name: 'Body3D', component: () => import('@/views/Body3DDemo.vue'), meta: { title: '人体3D结构图' } }
+      { path: 'body3d', name: 'Body3D', component: () => import('@/views/Body3DDemo.vue'), meta: { title: '人体3D结构图', demo: true } }
     ]
   },
   // 叫号大屏：不套主框架（检查室电视/平板直接打开就是全屏队列），权限与「排队叫号」一致
@@ -184,6 +185,11 @@ router.beforeEach((to, from, next) => {
   const store = useUserStore()
   if (to.meta.public) return next()
   if (!store.logged) return next({ path: '/login', query: { redirect: to.fullPath } })
+  // P2-4 演示页收敛：参数 demo.visible=false 时，原型/演示页连同直接输入的 URL 一律拦回工作台
+  if (to.meta.demo && !demoVisibleCached()) {
+    try { sessionStorage.setItem('hms_demo_blocked', to.fullPath) } catch (e) { /* 忽略 */ }
+    return next({ path: '/dashboard' })
+  }
   const need = to.meta.perms || []
   if (need.length && !need.some((p) => store.hasPerm(p))) return next({ path: '/dashboard' })
   next()

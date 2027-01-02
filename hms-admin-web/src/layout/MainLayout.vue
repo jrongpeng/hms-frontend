@@ -95,6 +95,9 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h16" /></svg>
         </button>
         <TopRouteTabs class="header-tabs" />
+        <span v-if="route.meta && route.meta.demo" class="chip demo-chip" title="这是排版原型/演示页，正式发布时由系统参数 demo.visible 统一隐藏">
+          演示
+        </span>
         <button class="tog refresh-btn" :title="`刷新当前界面`" @click="refreshCurrent">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" /></svg>
         </button>
@@ -204,6 +207,7 @@ import MessageCenter from '@/components/MessageCenter.vue'
 import PositiveNoticeStack from '@/components/PositiveNoticeStack.vue'
 import ClearSuffix from '@/components/ui/ClearSuffix.vue'
 import TopRouteTabs from '@/components/TopRouteTabs.vue'
+import { demoState, isDemoPath } from '@/utils/demo'
 import { useRouteTabsStore, cacheKeyOfRoute } from '@/store/routeTabs'
 import { v2Api, v2Try, logAction } from '@/utils/v2'
 import { initStatusDict, refreshStatusColors } from '@/utils/personStatus'
@@ -589,6 +593,8 @@ const menus = computed(() => allMenus
     const kids = (g.children || [])
       .filter((c) => !c.perms || store.hasPerm(c.perms[0]))
       .filter((c) => !NUMBERED_ONLY_GROUPS.includes(g.title) || isNumberedEntry(c.title))
+      // P2-4：demo.visible=false 时原型/演示页整条从菜单消失（组内全被滤掉时外层 group 也会消失）
+      .filter((c) => demoState.visible || !isDemoPath(c.path))
     if (kids.length === 1) {
       const c = kids[0]
       return { path: c.path, title: c.title, icon: c.icon || g.icon }
@@ -822,6 +828,8 @@ async function onUserCommand(cmd) {
 .chip.off i { background:#C0392B; animation:chipPulse 1.2s infinite; }
 .chip.bad { color:#C0392B; background:#FDECEC; border-color:#F2C6C0; }
 .chip.bad i { background:#C0392B; }
+/* P2-4 演示页角标：紫底，和业务状态 chip 区分开 */
+.demo-chip { color:#5b3f8f; background:#f3eefb; border-color:#ddd0f2; font-weight:600; letter-spacing:.5px; }
 @keyframes chipPulse { 0%,100%{opacity:1} 50%{opacity:.3} }
 .sync-btn { height:24px; padding:0 10px; border-radius:4px; font-size:11.5px; cursor:pointer;
   color:#0A646C; background:#EAF6F7; border:1px solid #BFE2E5; white-space:nowrap; }
