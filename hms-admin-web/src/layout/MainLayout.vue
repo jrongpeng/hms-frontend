@@ -198,7 +198,7 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   Document, EditPen, Money, DataAnalysis, Tickets, Collection,
   Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer, Warning, Calendar, Files, Timer,
-  Connection, Aim, TrendCharts, MagicStick, Coin, Histogram, Tools, ChatDotRound
+  Connection, Aim, TrendCharts, MagicStick, Coin, Histogram, Tools, ChatDotRound, Stamp
 } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import request from '@/utils/request'
@@ -512,7 +512,8 @@ const allMenus = [
   { title: '报告管理', icon: Document, perms: ['report:export'], children: [
     { path: '/report', title: '报告列表', icon: Document },
     { path: '/report-dispatch-1', title: '发放报告1', icon: Document },
-    { path: '/group-report-1', title: '健康团体报告1', icon: Collection }
+    { path: '/group-report-1', title: '健康团体报告1', icon: Collection },
+    { path: '/report-sign', title: '报告电子签名', icon: Stamp }
   ] },
   { title: '阳性告警', icon: FirstAidKit, perms: ['exam:result'], children: [
     { path: '/positive', title: '阳性告警', icon: FirstAidKit },
