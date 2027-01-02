@@ -195,7 +195,7 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   Document, EditPen, Money, DataAnalysis, Tickets, Collection,
   Setting, FirstAidKit, Box, Grid, Monitor, User, List, Bell, Headset, Printer, Warning, Calendar, Files, Timer,
-  Connection, Aim, TrendCharts, MagicStick, Coin, Histogram
+  Connection, Aim, TrendCharts, MagicStick, Coin, Histogram, Tools
 } from '@element-plus/icons-vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import request from '@/utils/request'
@@ -528,6 +528,7 @@ const allMenus = [
     { path: '/md/occ-factor', title: '职业病危害因素配置', icon: FirstAidKit },
     { path: '/md/occ-advice', title: '主数据·职业病处理意见', icon: FirstAidKit },
     { path: '/md/device', title: '主数据·设备台账', icon: Monitor },
+    { path: '/md/device-ops', title: '设备维保工单', icon: Tools },
     { path: '/md/reagent', title: '主数据·试剂台账', icon: Box },
     { path: '/md/asset-alert', title: '主数据·临期提醒台账', icon: Bell },
     { path: '/kb/diagnosis', title: '主数据·诊断管理', icon: FirstAidKit }

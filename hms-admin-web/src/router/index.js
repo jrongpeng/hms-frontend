@@ -107,6 +107,7 @@ const routes = [
       { path: 'md/occ-factor', name: 'MdOccFactor', component: () => import('@/views/md/OccFactor.vue'), meta: { title: '职业病危害因素配置', perms: ['kb:conclusion'] } },
     { path: 'md/occ-advice', name: 'MdOccAdvice', component: () => import('@/views/md/OccAdvice.vue'), meta: { title: '主数据·职业病处理意见', perms: ['kb:conclusion'] } },
     { path: 'md/device', name: 'MdDevice', component: () => import('@/views/md/DeviceMaster.vue'), meta: { title: '主数据·设备台账', perms: ['kb:conclusion'] } },
+    { path: 'md/device-ops', name: 'MdDeviceOps', component: () => import('@/views/md/DeviceOps.vue'), meta: { title: '设备维保工单', perms: ['kb:conclusion'] } },
     { path: 'md/reagent', name: 'MdReagent', component: () => import('@/views/md/ReagentMaster.vue'), meta: { title: '主数据·试剂台账', perms: ['kb:conclusion'] } },
     { path: 'md/asset-alert', name: 'MdAssetAlert', component: () => import('@/views/md/AssetAlert.vue'), meta: { title: '主数据·临期提醒台账', perms: ['kb:conclusion'] } },
       // 单位登记（受检单位主数据 v1.0）：24 字段两段式页面，供现场登记「选择单位」调用；归属登记管理二级菜单

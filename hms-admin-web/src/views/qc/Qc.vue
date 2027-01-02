@@ -604,7 +604,7 @@ function fetchMaterial(params) {
 }
 
 function reloadMaterial() {
-  tableRef.value?.reload?.()
+  tableRef.value?.load?.()
   loadSummary()
 }
 
@@ -824,7 +824,7 @@ function fetchEqa(params) {
 }
 
 function reloadEqa() {
-  eqaTableRef.value?.reload?.()
+  eqaTableRef.value?.load?.()
   loadEqaSummary()
 }
 
@@ -966,7 +966,7 @@ function fetchDefect(params) {
 }
 
 function reloadDefect() {
-  defTableRef.value?.reload?.()
+  defTableRef.value?.load?.()
   loadDefectSummary()
 }
 
