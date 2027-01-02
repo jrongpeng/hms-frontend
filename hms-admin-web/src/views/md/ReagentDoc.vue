@@ -41,12 +41,15 @@
           </template>
           <template #col-createTime="{ row }">{{ (row.createTime || '').slice(0, 10) || '—' }}</template>
           <template #actions="{ row }">
-            <template v-if="row.status === 'DRAFT'">
-              <el-button link @click="openIn(row)">改</el-button>
-              <el-button link type="primary" @click="confirmIn(row)">确认</el-button>
-              <el-button link type="danger" @click="cancelDoc('in', row)">作废</el-button>
+            <!-- el-table 会在 hidden-columns 里用空行渲染一次列模板，空行不渲染按钮，避免幽灵「详情」 -->
+            <template v-if="row && (row.orderId ?? row.id)">
+              <template v-if="row.status === 'DRAFT'">
+                <el-button link @click="openIn(row)">改</el-button>
+                <el-button link type="primary" @click="confirmIn(row)">确认</el-button>
+                <el-button link type="danger" @click="cancelDoc('in', row)">作废</el-button>
+              </template>
+              <el-button v-else link type="primary" @click="openInDetail(row)">详情</el-button>
             </template>
-            <el-button v-else link type="primary" @click="openInDetail(row)">详情</el-button>
           </template>
         </ProTable>
       </el-tab-pane>
@@ -78,12 +81,14 @@
           </template>
           <template #col-createTime="{ row }">{{ (row.createTime || '').slice(0, 10) || '—' }}</template>
           <template #actions="{ row }">
-            <template v-if="row.status === 'DRAFT'">
-              <el-button link @click="openOut(row)">改</el-button>
-              <el-button link type="primary" @click="confirmOut(row)">确认</el-button>
-              <el-button link type="danger" @click="cancelDoc('out', row)">作废</el-button>
+            <template v-if="row && (row.orderId ?? row.id)">
+              <template v-if="row.status === 'DRAFT'">
+                <el-button link @click="openOut(row)">改</el-button>
+                <el-button link type="primary" @click="confirmOut(row)">确认</el-button>
+                <el-button link type="danger" @click="cancelDoc('out', row)">作废</el-button>
+              </template>
+              <el-button v-else link type="primary" @click="openOutDetail(row)">详情</el-button>
             </template>
-            <el-button v-else link type="primary" @click="openOutDetail(row)">详情</el-button>
           </template>
         </ProTable>
       </el-tab-pane>
@@ -115,12 +120,14 @@
           </template>
           <template #col-createTime="{ row }">{{ (row.createTime || '').slice(0, 10) || '—' }}</template>
           <template #actions="{ row }">
-            <template v-if="row.status === 'DRAFT'">
-              <el-button link @click="openTake(row)">改</el-button>
-              <el-button link type="primary" @click="confirmTake(row)">确认</el-button>
-              <el-button link type="danger" @click="cancelDoc('take', row)">作废</el-button>
+            <template v-if="row && (row.orderId ?? row.id)">
+              <template v-if="row.status === 'DRAFT'">
+                <el-button link @click="openTake(row)">改</el-button>
+                <el-button link type="primary" @click="confirmTake(row)">确认</el-button>
+                <el-button link type="danger" @click="cancelDoc('take', row)">作废</el-button>
+              </template>
+              <el-button v-else link type="primary" @click="openTakeDetail(row)">详情</el-button>
             </template>
-            <el-button v-else link type="primary" @click="openTakeDetail(row)">详情</el-button>
           </template>
         </ProTable>
       </el-tab-pane>
@@ -545,7 +552,7 @@ function onLoadError(e) {
 const inColumns = [
   { prop: 'orderNo', label: '入库单号', width: 158 },
   { prop: 'inType', label: '类型', width: 76 },
-  { prop: 'supplier', label: '供应商', minWidth: 108 },
+  { prop: 'supplier', label: '供应商', minWidth: 150 },
   { prop: 'invoiceNo', label: '随货单号', width: 126 },
   { prop: 'totalQty', label: '数量', width: 72, align: 'right' },
   { prop: 'totalAmount', label: '金额', width: 90, align: 'right' },
@@ -910,12 +917,19 @@ const detailGrid = computed(() => {
 })
 
 async function openDetail(kind, row) {
+  // 行数据可能来自不同数据源：单据主键统一按 orderId / id 兜底取，取不到直接提示不发请求
+  const oid = row && (row.orderId ?? row.id)
   detailKind.value = kind
   detailDrawer.value = true
-  detailLoading.value = true
   detail.value = null
+  if (oid === null || oid === undefined || oid === '') {
+    detailLoading.value = false
+    ElMessage.error('缺少单据ID，无法打开详情')
+    return
+  }
+  detailLoading.value = true
   try {
-    detail.value = await safeCall(request.get(`${D}/${kind}/detail`, { params: { id: row.orderId }, silent: true }), null)
+    detail.value = await safeCall(request.get(`${D}/${kind}/detail`, { params: { id: oid }, silent: true }), null)
   } finally {
     detailLoading.value = false
   }
