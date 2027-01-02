@@ -90,7 +90,7 @@
               <el-tag size="small" :type="RESULT_TAG[row.result] || 'info'">{{ row.resultName }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="detail" label="说明" min-width="220" show-overflow-tooltip />
+          <el-table-column prop="detail" label="说明" min-width="260" />
           <el-table-column prop="ip" label="IP" width="120" />
         </el-table>
       </div>

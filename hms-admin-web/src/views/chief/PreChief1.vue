@@ -503,7 +503,7 @@ function exportSheet() {
 .ktop .kgo { margin-left: auto; font-style: normal; font-size: 10.5px; color: #a8bac3; }
 .kpi:hover .kgo { color: var(--navy); }
 .knum { display: block; margin: 4px 0 2px; font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.ksub { display: block; font-size: 11px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ksub { display: block; font-size: 11px; color: var(--mut); line-height: 1.35; word-break: break-all; white-space: normal; }
 .kpi.t-primary { border-bottom-color: var(--navy); }
 .kpi.t-ok { border-bottom-color: var(--green); } .kpi.t-ok .dot { background: var(--green); }
 .kpi.t-warn { border-bottom-color: var(--amber); } .kpi.t-warn .dot { background: var(--amber); }
@@ -557,7 +557,7 @@ function exportSheet() {
 .pt tbody tr.on td:first-child { box-shadow: inset 3px 0 0 var(--navy); }
 .idc { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: var(--navy); letter-spacing: .2px; white-space: nowrap; }
 .nm { display: block; font-weight: 600; font-size: 12.5px; }
-.co { display: block; font-size: 11px; color: var(--mut); max-width: 168px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.co { display: block; font-size: 11px; color: var(--mut); max-width: 100%; line-height: 1.35; word-break: break-all; white-space: normal; }
 .cat { font-weight: 500; }
 .barwrap { display: flex; align-items: center; gap: 6px; }
 .bar { position: relative; width: 58px; height: 5px; border-radius: 3px; background: #e9eff2; overflow: hidden; }
