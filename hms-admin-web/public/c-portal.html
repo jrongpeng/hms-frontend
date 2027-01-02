@@ -129,6 +129,24 @@
   @keyframes sp { to { transform: rotate(360deg); } }
   .empty { padding: 22px 0; text-align: center; color: var(--muted); font-size: 12.5px; }
 
+  /* 体检进度条（页头卡片下一行） */
+  .prog { margin-bottom: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+          background: linear-gradient(135deg, #fbfdff, #f2fbf9); cursor: pointer; }
+  .prog .pg-t { display: flex; align-items: baseline; gap: 6px; font-size: 12.5px; color: var(--muted); }
+  .prog .pg-t b { font-size: 15px; color: var(--navy); }
+  .prog .pg-t em { margin-left: auto; font-style: normal; font-size: 11.5px; color: #b06f18; font-weight: 600; }
+  .prog .pg-t em.ok { color: var(--teal-d); }
+  .prog .pg-s { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .pg-bar { height: 6px; border-radius: 999px; background: #e8f0f7; overflow: hidden; margin: 8px 0 2px; }
+  .pg-bar i { display: block; height: 100%; width: 0; border-radius: 999px;
+              background: linear-gradient(90deg, #14bfa9, #0f766e); transition: width .35s; }
+  /* 进度面板 */
+  .pg-list { margin: 10px 0 4px; }
+  .pg-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: #fff; }
+  .pg-row .t { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--navy); }
+  .pg-row .t b { flex: 1; }
+  .pg-row .s { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
+
   /* 快捷入口三宫格 */
   .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
   .qb { border: 1px solid var(--line); border-radius: 12px; padding: 10px 6px; text-align: center; background: #fbfdff; cursor: pointer; }
@@ -326,6 +344,8 @@
     <div class="card" id="tab-appoint">
       <div class="person" id="who"></div>
 
+      <div class="prog hide" id="progBar"></div>
+
       <div class="quick">
         <div class="qb" id="openQuiz"><div class="ic">问</div><b>帮我选套餐</b><i>答 5 题</i></div>
         <div class="qb" id="openMember"><div class="ic">卡</div><b>会员卡</b><i id="qbMember">积分 —</i></div>
@@ -493,6 +513,18 @@
     </div>
   </div>
 
+  <!-- 体检进度 -->
+  <div class="sheet hide" id="sheetProg">
+    <div class="sheet-hd"><button id="pgBack">‹ 返回</button><b>体检进度</b><button id="pgClose">关闭</button></div>
+    <div class="sheet-bd">
+      <div class="gap-hd" id="pgHead">正在查询进度…</div>
+      <div class="pg-bar"><i id="pgFill"></i></div>
+      <div class="pg-list" id="pgList"></div>
+      <div class="tip" id="pgNote"></div>
+      <div style="padding:12px 0 4px"><button class="btn" id="pgDone" style="width:100%">知道了</button></div>
+    </div>
+  </div>
+
   <!-- 今日排队 -->
   <div class="sheet hide" id="sheetQueue">
     <div class="sheet-hd"><button id="qBack">‹ 返回</button><b>今日排队</b><button id="qClose">关闭</button></div>
@@ -606,6 +638,7 @@
       loadMine();
       loadMemberBadge();
       loadQueueBadge();
+      loadProgress();
       if (fbNoFromUrl()) switchTab('feedback');
     }).catch(function () {
       btn.disabled = false; btn.textContent = '进入我的体检';
@@ -699,6 +732,58 @@
   ['tkBack', 'tkClose', 'tkDone'].forEach(function (k) {
     var el = $(k);
     if (el) el.addEventListener('click', function () { hide($('sheetTick')); });
+  });
+
+  // ------------------------------------------------------------ 体检进度
+  function loadProgress() {
+    if (!state.token) return;
+    api('/c/portal/progress?token=' + encodeURIComponent(state.token)).then(function (j) {
+      var box = $('progBar');
+      if (!box) return;
+      if (j.code !== '0' || !(j.data || {}).total) { hide(box); return; }
+      var d = j.data;
+      var left = (d.deptTodo || 0) + (d.deptDoing || 0);
+      show(box);
+      box.innerHTML =
+        '<div class="pg-t"><span>体检进度</span>' +
+        '<b>' + (d.done || 0) + ' / ' + (d.total || 0) + ' 项</b>' +
+        '<em class="' + (d.allDone ? 'ok' : '') + '">' + (d.allDone ? '全部完成' : (left + ' 个科室待检')) + '</em></div>' +
+        '<div class="pg-bar"><i style="width:' + (d.percent || 0) + '%"></i></div>' +
+        '<div class="pg-s">' + (d.allDone ? '报告出来后短信通知，也可在「报告」页签自助查看' : '点这里看哪个科室还没做 ›') + '</div>';
+      box.onclick = openProgress;
+    }).catch(function () { hide($('progBar')); });
+  }
+  function openProgress() {
+    show($('sheetProg'));
+    $('pgList').innerHTML = '<div class="empty">正在加载…</div>';
+    $('pgHead').textContent = '正在查询进度…';
+    api('/c/portal/progress?token=' + encodeURIComponent(state.token)).then(function (j) {
+      if (j.code !== '0') { $('pgHead').textContent = j.message || '查询失败'; return; }
+      var d = j.data || {};
+      $('pgHead').innerHTML = esc(d.packageName || '') + ' · 体检日期 ' + esc(d.registerDate || '') +
+        '<br>共 <b>' + (d.total || 0) + '</b> 项，已完成 <b>' + (d.done || 0) + '</b> 项' +
+        ((d.discard || 0) ? '，弃检 <b>' + d.discard + '</b> 项' : '') +
+        '，还剩 <b>' + (d.todo || 0) + '</b> 项';
+      $('pgFill').style.width = (d.percent || 0) + '%';
+      $('pgNote').textContent = d.note || '';
+      var list = d.depts || [];
+      if (!list.length) { $('pgList').innerHTML = '<div class="empty">这一单没有需要做的项目</div>'; return; }
+      $('pgList').innerHTML = list.map(function (x) {
+        var cls = x.status === 'done' ? 'ok' : (x.status === 'doing' ? 'warn' : 'gray');
+        return '<div class="pg-row">' +
+          '<div class="t"><b>' + esc(x.deptName || '') + '</b>' +
+          '<span class="chip ' + cls + '">' + esc(x.statusText) + '</span></div>' +
+          '<div class="s">已完成 ' + (x.done || 0) + ' / ' + (x.total || 0) + ' 项' +
+          (x.discard ? ' · 弃检 ' + x.discard : '') + '</div>' +
+          (x.todoCount ? '<div class="s">待检：' + esc(x.todoPreview || '') +
+            (x.todoCount > 3 ? ' 等 ' + x.todoCount + ' 项' : '') + '</div>' : '') +
+          '</div>';
+      }).join('');
+    });
+  }
+  ['pgBack', 'pgClose', 'pgDone'].forEach(function (k) {
+    var el = $(k);
+    if (el) el.addEventListener('click', function () { hide($('sheetProg')); });
   });
 
   // ------------------------------------------------------------ 今日排队
