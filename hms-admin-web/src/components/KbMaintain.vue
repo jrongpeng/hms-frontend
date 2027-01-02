@@ -11,6 +11,11 @@
         <el-tag type="info">当前可见 {{ totalCount }} 条</el-tag>
       </template>
       <template #col-examType="s">{{ examTypeName(s.row.examType) }}</template>
+      <template #col-includeCodes="s">
+        <el-tooltip :content="s.row.includeCodes || ''" placement="top" :disabled="!s.row.includeCodes">
+          <span>{{ truncateInclude(s.row.includeCodes) }}</span>
+        </el-tooltip>
+      </template>
       <template #col-shareScopeName="s">
         <el-tag :type="s.row.shareScope === 1 ? 'warning' : 'success'" size="small">{{ s.row.shareScopeName }}</el-tag>
       </template>
@@ -153,6 +158,12 @@ const columns = [
   { prop: 'campusName', label: '院区', width: 100 }
 ]
 const examTypeName = (c) => examTypes.value.find((t) => t.itemCode === c)?.itemName || c || '-'
+// 包含项可能几十个组合名，列表里截断显示，完整内容走 tooltip
+function truncateInclude(text) {
+  const t = String(text || '')
+  if (t.length <= 24) return t
+  return `${t.slice(0, 24)}…（共 ${t.split('、').length} 项）`
+}
 
 const apiOf = () => props.type === 'exam-items' ? v2Api.kbExamItems : props.type === 'combo-items' ? v2Api.kbComboItems : v2Api.kbPackages
 
