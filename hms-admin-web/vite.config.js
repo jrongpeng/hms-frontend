@@ -17,6 +17,10 @@ export default defineConfig({
       return {
         '/admin': { target, changeOrigin: true },
         '/c/report': { target, changeOrigin: true },
+        // C 端闭环：自助预约 / 报告解读 / 扫码评价（同样只代理接口前缀，避免吃掉 /c-portal.html 等静态页）
+        '/c/appoint': { target, changeOrigin: true },
+        '/c/interpret': { target, changeOrigin: true },
+        '/c/feedback': { target, changeOrigin: true },
         // C 端微信授权（公众号网页授权 / 小程序登录 / 绑定）：注意只代理接口前缀，
         // 不能写成 '/c'，否则 /c-report.html 等静态页也会被转发到后端
         '/c/wx': { target, changeOrigin: true },

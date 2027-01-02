@@ -89,6 +89,8 @@ const routes = [
       { path: 'feedback', name: 'Feedback', component: () => import('@/views/feedback/Feedback.vue'), meta: { title: '满意度与投诉', perms: ['exam:result'] } },
       // N4 报告电子签名与验真：三模式（国密/RSA/第三方）、签名台账、重新取值验真
       { path: 'report-sign', name: 'ReportSign', component: () => import('@/views/report/ReportSign.vue'), meta: { title: '报告电子签名', perms: ['report:export'] } },
+      // N8 C 端闭环：报告解读工单（待答复 / 已答复 / 已关闭），答复即刻回显到 C 端
+      { path: 'report-interpret', name: 'ReportInterpret', component: () => import('@/views/report/ReportInterpret.vue'), meta: { title: '报告解读', perms: ['exam:result'] } },
       // 健康管理与慢病随访（P2-1）：风险分层 / 干预计划 / 随访记录
       { path: 'chronic', name: 'ChronicCare', component: () => import('@/views/chronic/ChronicCare.vue'), meta: { title: '健康管理·慢病随访', perms: ['fu:task:assign', 'exam:result'] } },
       // 知识库结论

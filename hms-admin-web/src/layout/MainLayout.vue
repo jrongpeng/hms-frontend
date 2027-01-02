@@ -513,7 +513,8 @@ const allMenus = [
     { path: '/report', title: '报告列表', icon: Document },
     { path: '/report-dispatch-1', title: '发放报告1', icon: Document },
     { path: '/group-report-1', title: '健康团体报告1', icon: Collection },
-    { path: '/report-sign', title: '报告电子签名', icon: Stamp }
+    { path: '/report-sign', title: '报告电子签名', icon: Stamp },
+    { path: '/report-interpret', title: '报告解读', icon: ChatDotRound }
   ] },
   { title: '阳性告警', icon: FirstAidKit, perms: ['exam:result'], children: [
     { path: '/positive', title: '阳性告警', icon: FirstAidKit },
