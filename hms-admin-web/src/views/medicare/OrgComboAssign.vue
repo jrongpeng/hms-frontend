@@ -18,6 +18,7 @@
         <el-form-item>
           <el-button type="primary" :icon="Search" @click="loadRoster">筛选名单</el-button>
           <el-button :icon="Refresh" @click="reset">重置</el-button>
+          <el-button :icon="Download" @click="exportRoster">导出名单</el-button>
         </el-form-item>
       </el-form>
       <el-form :inline="true" :model="assignForm" class="filter-form keep-form">
@@ -29,7 +30,7 @@
           <el-button type="success" :icon="Check" :loading="assigning" :disabled="!selected.length || !assignForm.orgComboId" @click="submitAssign">分配套餐（{{ selected.length }}）</el-button>
         </el-form-item>
       </el-form>
-<el-table :data="rosters" border size="small" v-loading="rosterLoading" row-key="rosterId" max-height="430"
+<el-table :data="rosters" class="exp-roster" border size="small" v-loading="rosterLoading" row-key="rosterId" max-height="430"
         @selection-change="(v) => selected = v">
         <el-table-column type="selection" width="46" />
         <el-table-column label="姓名" width="100">
@@ -50,8 +51,9 @@
       <div class="card-title">
         分配记录
         <el-tag size="small">共 {{ historyTotal }} 条</el-tag>
+        <el-button size="small" :icon="Download" style="float:right" @click="exportHist">导出记录</el-button>
       </div>
-      <el-table :data="history" border size="small" v-loading="historyLoading">
+      <el-table :data="history" class="exp-hist" border size="small" v-loading="historyLoading">
         <el-table-column prop="assignId" label="ID" width="110" />
         <el-table-column prop="orgName" label="单位" min-width="170" show-overflow-tooltip />
         <el-table-column prop="department" label="部门" width="130" />
@@ -71,8 +73,9 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Search, Refresh, Check } from '@element-plus/icons-vue'
+import { Search, Refresh, Check, Download } from '@element-plus/icons-vue'
 import { medApi, medTry, logAction, money, sexText, statusTagType } from '@/utils/medicare'
+import { exportElTableCsv } from '@/utils/exportTable'
 import { colorOfRow } from '@/utils/personStatus'
 
 const orgs = ref([])
@@ -159,6 +162,15 @@ async function loadHistory() {
     history.value = data.records || []
     historyTotal.value = Number(data.total || 0)
   } finally { historyLoading.value = false }
+}
+function exportRoster() {
+  if (!rosters.value.length) return ElMessage.warning('当前没有可导出的名单，请先选择受检单位并筛选')
+  const r = exportElTableCsv({ selector: '.exp-roster', fileName: '单位套餐分配名单_当前页' })
+  r.ok ? ElMessage.success(`已导出当前页 ${r.rows} 行`) : ElMessage.warning(r.msg)
+}
+function exportHist() {
+  const r = exportElTableCsv({ selector: '.exp-hist', fileName: '单位套餐分配记录_当前页' })
+  r.ok ? ElMessage.success(`已导出当前页 ${r.rows} 行`) : ElMessage.warning(r.msg)
 }
 onMounted(() => { loadOrgs(); loadHistory() })
 </script>

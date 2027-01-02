@@ -86,6 +86,7 @@
           <el-button v-if="tab === 'renewal'" :icon="Bell" :loading="scanning" title="按到期天数刷新预警并推站内提醒"
             @click="doScan">刷新预警</el-button>
           <el-button v-if="tab === 'occ'" :icon="Download" title="导出当前合规清单" @click="exportOcc">导出</el-button>
+          <el-button v-if="tab !== 'occ'" :icon="Download" @click="exportMain">导出</el-button>
           <el-button :icon="Refresh" @click="reloadAll">刷新</el-button>
         </div>
       </div>
@@ -93,7 +94,7 @@
       <!-- 团体年报 -->
       <div v-show="tab === 'annual'" class="list-table">
         <div class="tbl">
-        <el-table :data="units" v-loading="loading" height="100%" size="small" border>
+        <el-table :data="units" class="exp-main" v-loading="loading" height="100%" size="small" border>
           <el-table-column label="单位" min-width="180" show-overflow-tooltip>
             <template #default="{ row }">
               <el-button link type="primary" size="small" @click="openAnnual(row)">{{ row.unitName }}</el-button>
@@ -163,7 +164,7 @@
         </div>
         <div ref="trendRef" class="trend-chart"></div>
         <div class="list-table">
-          <el-table :data="trendMonths" size="small" border height="100%">
+          <el-table :data="trendMonths" class="exp-main" size="small" border height="100%">
             <el-table-column prop="month" label="月份" width="96" />
             <el-table-column prop="examined" label="参检人数" width="92" align="center" />
             <el-table-column prop="finished" label="完成总检" width="92" align="center" />
@@ -257,7 +258,7 @@
           <span class="warn">待跟进 <b>{{ renewalSummary.pending || 0 }}</b> 份</span>
         </div>
         <div class="tbl">
-        <el-table :data="renewals" v-loading="loading" height="100%" size="small" border>
+        <el-table :data="renewals" class="exp-main" v-loading="loading" height="100%" size="small" border>
           <el-table-column prop="contractNo" label="合同号" width="104">
             <template #default="{ row }"><span class="code">{{ row.contractNo }}</span></template>
           </el-table-column>
@@ -514,6 +515,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Bell, Download, Printer, Refresh } from '@element-plus/icons-vue'
+import { exportElTableCsv } from '@/utils/exportTable'
 import * as echarts from 'echarts'
 import {
   opsApi, ALERT_LEVEL_TAG, HANDLE_STATUS_NAME, RISK_LEVEL_NAME
@@ -802,6 +804,11 @@ function openMissing(row) {
   loadMissing()
 }
 
+function exportMain() {
+  const nameMap = { annual: '团体年报', units: '单位运营', trend: '月度趋势', renewal: '续约跟进' }
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: `企服运营_${nameMap[tab.value] || tab.value}_当前页` })
+  r.ok ? ElMessage.success(`已导出当前页 ${r.rows} 行`) : ElMessage.warning(r.msg)
+}
 function exportOcc() {
   const head = ['单位', '编码', '应检', '已检', '缺检', '阶段覆盖', '危害因素', '疑似职业病', '禁忌证相关', '复查逾期', '风险等级']
   const lines = occRows.value.map(r => [

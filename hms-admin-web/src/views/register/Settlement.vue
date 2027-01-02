@@ -32,8 +32,8 @@
 <el-row :gutter="14">
       <el-col :span="16">
         <div class="page-card">
-          <div class="card-title">本次项目与折扣明细</div>
-          <el-table :data="items" border size="small">
+          <div class="card-title">本次项目与折扣明细<el-button link type="primary" size="small" style="float:right" @click="exportItems">导出明细</el-button></div>
+          <el-table :data="items" class="exp-items" border size="small">
             <el-table-column prop="itemName" label="项目" min-width="160" />
             <el-table-column prop="price" label="原价(¥)" width="100" />
             <el-table-column label="单项折扣率(%)" width="160">
@@ -87,8 +87,8 @@
 <el-row :gutter="14" class="mt12">
       <el-col :span="12">
         <div class="page-card">
-          <div class="card-title">结算单</div>
-          <el-table :data="settlements" border size="small" max-height="240">
+          <div class="card-title">结算单<el-button link type="primary" size="small" style="float:right" @click="exportSettle">导出</el-button></div>
+          <el-table :data="settlements" class="exp-settle" border size="small" max-height="240">
             <el-table-column prop="settlementNo" label="结算单号" min-width="180" />
             <el-table-column prop="visitNo" label="体检号" min-width="160" />
             <el-table-column prop="payableAmount" label="应收" width="90" />
@@ -98,8 +98,8 @@
       </el-col>
       <el-col :span="12">
         <div class="page-card">
-          <div class="card-title">折扣审批单 <el-button link type="primary" size="small" @click="loadApplies">刷新</el-button></div>
-          <el-table :data="applies" border size="small" max-height="240">
+          <div class="card-title">折扣审批单 <el-button link type="primary" size="small" @click="loadApplies">刷新</el-button><el-button link type="primary" size="small" style="float:right" @click="exportApply">导出</el-button></div>
+          <el-table :data="applies" class="exp-apply" border size="small" max-height="240">
             <el-table-column prop="visitNo" label="体检号" min-width="150" />
             <el-table-column prop="applyDiscount" label="申请折扣率" width="110" />
             <el-table-column prop="approveStatusName" label="状态" width="90" />
@@ -135,6 +135,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { exportElTableCsv } from '@/utils/exportTable'
 import { v2Api, v2Try, logAction, defaultParams, loadParams } from '@/utils/v2'
 
 const PAGE = 'settlement'
@@ -286,11 +287,24 @@ async function loadApplies() {
   settlements.value = await v2Try(v2Api.settlementList(), settlements.value)
 }
 
+function exportItems() {
+  const r = exportElTableCsv({ selector: '.exp-items', fileName: '登记结算_项目折扣明细_当前页' })
+  r.ok ? ElMessage.success(`已导出当前页 ${r.rows} 行`) : ElMessage.warning(r.msg)
+}
+function exportSettle() {
+  const r = exportElTableCsv({ selector: '.exp-settle', fileName: '登记结算_结算单_当前页' })
+  r.ok ? ElMessage.success(`已导出当前页 ${r.rows} 行`) : ElMessage.warning(r.msg)
+}
+function exportApply() {
+  const r = exportElTableCsv({ selector: '.exp-apply', fileName: '登记结算_折扣审批单_当前页' })
+  r.ok ? ElMessage.success(`已导出当前页 ${r.rows} 行`) : ElMessage.warning(r.msg)
+}
+
 onMounted(async () => {
   const params = await loadParams()
   personalMax.value = Number(params['discount.personal.max'] || defaultParams['discount.personal.max'])
   const list = await v2Try(v2Api.visitList(200), [])
-  visits.value = (Array.isArray(list) ? list : []).map((v) => ({ visitNo: v.visitNo || v.no || '', name: v.name || '' })).filter((v) => v.visitNo)
+  visits.value = (Array.isArray(list) ? list : []).map((v) => ({ visitNo: v.visitNo || v.visit_no || v.no || '', name: v.name || '' })).filter((v) => v.visitNo)
   visitNo.value = visits.value[0]?.visitNo || ''
   if (visitNo.value) await loadItems()
   await loadApplies()

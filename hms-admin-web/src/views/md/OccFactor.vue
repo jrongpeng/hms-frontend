@@ -16,6 +16,7 @@
       <div class="h-right">
         <el-button :icon="DataLine" @click="openDiff">名称对照</el-button>
         <el-button :icon="Refresh" @click="reloadAll">刷新</el-button>
+        <el-button :icon="Download" @click="exportMain">导出</el-button>
       </div>
     </header>
 
@@ -46,7 +47,7 @@
           <span class="bar-tip">共 {{ total }} 项 · 展开行查看各阶段体检项目，点「配置」维护</span>
         </div>
         <div class="list-table">
-          <el-table :data="rows" v-loading="loading" height="100%" size="small" border
+          <el-table :data="rows" class="exp-main" v-loading="loading" height="100%" size="small" border
             :row-class-name="rowClass">
             <el-table-column type="expand">
               <template #default="{ row }">
@@ -599,6 +600,7 @@ import { ref, reactive, computed, onMounted, watch, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Plus, Refresh, Close, DataLine, Files, CopyDocument, Delete, Download } from '@element-plus/icons-vue'
 import { occApi, OCC_CATS, MATCH_TEXT } from '@/utils/occ'
+import { exportElTableCsv } from '@/utils/exportTable'
 
 const SCOPE_OPTIONS = ['化学因素类', '粉尘类', '物理因素类', '放射性因素类', '生物因素类', '其他因素类', '特殊作业类']
 const TYPE_OPTIONS = ['化学物质', '粉尘', '物理因素', '放射性因素', '生物因素', '特殊作业']
@@ -800,6 +802,10 @@ function reloadAll() {
   loadTree()
   loadStat()
   loadList()
+}
+function exportMain() {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '职业病危害因素_当前页' })
+  r.ok ? ElMessage.success(`已导出当前页 ${r.rows} 行`) : ElMessage.warning(r.msg)
 }
 function rowClass({ row }) {
   return Number(row.linkCount) ? '' : 'row-empty'

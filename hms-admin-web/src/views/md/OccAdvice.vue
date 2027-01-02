@@ -6,11 +6,12 @@
         <el-input v-model="keyword" placeholder="请输入建议内容、拼音简码或建议编码" clearable :prefix-icon="Search"
           class="kw" @keyup.enter="search" @clear="search" />
         <el-button :icon="Search" @click="search">搜索</el-button>
+        <el-button :icon="Download" @click="exportMain">导出</el-button>
         <span class="bar-tip">共 {{ total }} 条建议</span>
       </div>
 
       <div class="list-table">
-        <el-table :data="rows" v-loading="loading" height="100%" size="small" border
+        <el-table :data="rows" class="exp-main" v-loading="loading" height="100%" size="small" border
           :index="rowIndex" @row-dblclick="(r) => openEdit(r)">
           <el-table-column type="index" label="#" width="58" align="center" />
           <el-table-column prop="adviceCode" label="建议编码" width="126">
@@ -58,8 +59,9 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Search } from '@element-plus/icons-vue'
+import { Plus, Search, Download } from '@element-plus/icons-vue'
 import { occAdviceApi } from '@/utils/occ'
+import { exportElTableCsv } from '@/utils/exportTable'
 
 const rows = ref([])
 const total = ref(0)
@@ -89,6 +91,10 @@ async function loadList() {
   }
 }
 
+function exportMain() {
+  const r = exportElTableCsv({ selector: '.exp-main', fileName: '职业病处理建议_当前页' })
+  r.ok ? ElMessage.success(`已导出当前页 ${r.rows} 行`) : ElMessage.warning(r.msg)
+}
 function search() {
   pageNum.value = 1
   loadList()
