@@ -63,7 +63,7 @@
             <template #default="{ row }"><span class="code">{{ row.reagentCode }}</span></template>
           </el-table-column>
           <el-table-column prop="reagentName" label="试剂名称" min-width="150" show-overflow-tooltip />
-          <el-table-column prop="spec" label="规格" min-width="110" show-overflow-tooltip />
+          <el-table-column prop="spec" label="规格" min-width="160" />
           <el-table-column prop="manufacturer" label="生产厂家" width="100" show-overflow-tooltip />
           <el-table-column prop="storageCondition" label="储存" width="70" />
           <el-table-column label="批号 / 库存" width="100" align="center">

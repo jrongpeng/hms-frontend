@@ -86,6 +86,14 @@ body {
 .el-drawer { max-height: 100vh; }
 .el-drawer__body { overflow-y: auto; min-height: 0; }
 
+/* ---------------- 弹窗 / 抽屉顶部第一个字段的「标签被切一半」 ----------------
+   浮动标签是 translateY(-50%) 骑在输入框上边框线上，自身向上探出约 7.5px。
+   弹窗内容区默认 padding-top 为 0 时，第一个字段的标签上半截会被内容区
+   （overflow:auto）直接裁掉，看着就是「字只显示一半」。
+   做法：内容区顶部至少留 14px，标签整字落在内容区里；左侧仍保留 20px。 */
+.el-dialog__body { padding: 14px 20px 16px !important; }
+.el-drawer__body { padding-top: 14px; }
+
 /* ---------------- 统一提示弹窗（版一风格：纯文字 + 左侧文字按钮 + 右侧青绿主按钮） ----------------
    Element Plus 的 ElMessageBox（confirm / alert / prompt）全站统一：
    470 宽、12 圆角、无状态图标、标题 14.5 加粗、正文 12.5、取消=文字按钮靠左、确定=青绿实底靠右。 */

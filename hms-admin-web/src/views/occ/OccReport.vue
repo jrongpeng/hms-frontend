@@ -220,7 +220,7 @@
             </el-select>
           </el-form-item>
         </div>
-        <el-form-item label="疑似职业病 / 职业禁忌证名称">
+        <el-form-item label="疑似 / 禁忌病名">
           <el-select v-model="form.diseaseName" filterable remote clearable :remote-method="searchCatalog"
             :loading="catalogLoading" placeholder="从目录检索（也可直接输入）" style="width: 100%"
             @change="onPickDisease">
@@ -231,15 +231,15 @@
           </el-select>
         </el-form-item>
         <div class="grid2">
-          <el-form-item label="命中诊断（总检 / 体检结论）">
-            <el-input v-model="form.hitDiag" clearable placeholder="如：血铅偏高" />
+          <el-form-item label="命中诊断">
+            <el-input v-model="form.hitDiag" clearable placeholder="总检 / 体检结论，如：血铅偏高" />
           </el-form-item>
           <el-form-item label="命中危害因素">
             <el-input v-model="form.hitFactor" clearable placeholder="如：铅及其无机化合物" />
           </el-form-item>
         </div>
-        <el-form-item label="接触危害因素（随体检登记带出，可改）">
-          <el-input v-model="form.factorNames" clearable placeholder="多项用「、」分隔" />
+        <el-form-item label="接触危害因素">
+          <el-input v-model="form.factorNames" clearable placeholder="随体检登记带出，可改；多项用「、」分隔" />
         </el-form-item>
         <el-form-item label="判定依据（标准条款）">
           <el-input v-model="form.evidence" type="textarea" :rows="2"
@@ -274,8 +274,8 @@
             <el-radio :label="0">恢复待上报</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="备注（退回原因 / 上报说明）">
-          <el-input v-model="stateForm.remark" type="textarea" :rows="2" placeholder="选填" />
+        <el-form-item label="备注">
+          <el-input v-model="stateForm.remark" type="textarea" :rows="2" placeholder="退回原因 / 上报说明（选填）" />
         </el-form-item>
       </el-form>
       <template #footer>

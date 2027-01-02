@@ -605,7 +605,7 @@ async function preview() {
 .wm1 b { font-size: 15px; letter-spacing: .3px; }
 .wm1 span { font-size: 11.5px; color: var(--sub); }
 .wtag { font-style: normal; font-size: 10px; padding: 0 5px; border-radius: 3px; background: var(--amber-l); color: var(--amber); }
-.wm2 { margin-top: 2px; font-size: 11px; color: var(--mut); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.wm2 { margin-top: 2px; font-size: 11px; color: var(--mut); font-variant-numeric: tabular-nums; line-height: 1.35; word-break: break-all; white-space: normal; max-width: 100%; }
 .who-acts { margin-left: auto; display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 .tag { display: inline-block; padding: 1px 8px; border-radius: 20px; font-size: 10.5px; border: 1px solid; white-space: nowrap; }
 .tag.warn { background: var(--amber-l); color: var(--amber); border-color: #efdbb8; }

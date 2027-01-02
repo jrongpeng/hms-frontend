@@ -3334,7 +3334,7 @@ select.inp { appearance: none; padding-right: 18px;
 .brand { flex: 1 1 auto; min-width: 0; }
 .brand-txt { min-width: 0; overflow: hidden; }
 .brand-txt h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hd-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hd-meta { white-space: normal; word-break: break-all; }
 .hd-act { flex: none; align-items: center; }
 .hd-act .btn { white-space: nowrap; flex: none; }
 .sum-kv { align-items: flex-start; }

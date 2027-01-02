@@ -353,7 +353,7 @@ onMounted(refreshAll)
 .sa-kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
 .sa-kv dt { font-size: 11.5px; color: #8896a8; }
 .sa-kv dd { margin: 3px 0 0; font-size: 12.5px; color: #243b53; font-weight: 600; }
-.sa-ellip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sa-ellip { white-space: normal; word-break: break-all; line-height: 1.4; }
 .sa-alert { margin-top: 12px; padding: 8px 10px; border-radius: 8px; background: #fdf3e3; font-size: 12px; color: #92400e; line-height: 1.7; }
 .sa-alert-t { font-weight: 700; }
 .sa-alert-i { margin-right: 10px; }

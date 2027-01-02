@@ -193,8 +193,8 @@
             </el-select>
           </el-form-item>
         </div>
-        <el-form-item label="收件人（手机号 / openId / 体检号）" required>
-          <el-input v-model="sendForm.receiver" placeholder="例如 13800000000" :prefix-icon="Iphone" />
+        <el-form-item label="收件人" required>
+          <el-input v-model="sendForm.receiver" placeholder="手机号 / openId / 体检号，例如 13800000000" :prefix-icon="Iphone" />
         </el-form-item>
         <div v-if="sendVars.length" class="var-box">
           <div class="var-title">模板变量（{{ sendVars.join('、') }}）</div>
@@ -276,8 +276,8 @@
             <el-option v-for="p in providers" :key="p.value" :label="`${p.label}${p.ready ? '' : '（需开通）'}`" :value="p.value" />
           </el-select>
         </el-form-item>
-        <el-form-item v-if="needEndpoint" label="网关地址（HTTP POST JSON）" required>
-          <el-input v-model="chForm.endpoint" placeholder="https://your-gateway.example.com/sms/send" />
+        <el-form-item v-if="needEndpoint" label="网关地址" required>
+          <el-input v-model="chForm.endpoint" placeholder="HTTP POST JSON，如 https://your-gateway.example.com/sms/send" />
         </el-form-item>
         <div class="form-2">
           <el-form-item label="AccessKey / AppKey">

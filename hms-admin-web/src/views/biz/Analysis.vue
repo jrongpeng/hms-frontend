@@ -69,7 +69,7 @@
         <div class="tbl">
           <el-table :data="pkg.rows" v-loading="loading" size="small" border height="100%" empty-text="该年度没有套餐成交">
             <el-table-column prop="pkgCode" label="套餐编码" width="88" class-name="nowrap" />
-            <el-table-column prop="pkgName" label="套餐名称" min-width="170" show-overflow-tooltip />
+            <el-table-column prop="pkgName" label="套餐名称" min-width="260" />
             <el-table-column prop="orderCnt" label="成交单" width="66" align="center" />
             <el-table-column prop="personCnt" label="人数" width="58" align="center" />
             <el-table-column label="收费额" width="92" align="right">

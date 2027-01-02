@@ -288,9 +288,9 @@
               style="width:100%" />
           </el-form-item>
         </div>
-        <el-form-item label="时段（默认 12 个，上午 5 + 下午 4 + 早 3）">
+        <el-form-item label="时段">
           <el-select v-model="batchForm.timeSlots" multiple filterable allow-create collapse-tags
-            placeholder="不选则用默认时段" style="width:100%">
+            placeholder="不选则用默认时段（12 个：上午 5 + 下午 4 + 早 3）" style="width:100%">
             <el-option v-for="s in board.defaultSlots || []" :key="s" :value="s" :label="s" />
           </el-select>
         </el-form-item>
